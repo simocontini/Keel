@@ -24,7 +24,7 @@ import { recommendedSkillWarnings } from "../installer/recommended-skills.mjs";
 import { bootstrapProject, isBootstrapped } from "../installer/bootstrap.mjs";
 import { createFromStarter, NEXT_STEPS, STARTER_REPO } from "../installer/create.mjs";
 import { inspectLayout } from "../installer/layout.mjs";
-import { PROJECT_FILE, readProjectSettings } from "../installer/project.mjs";
+import { pendingDesignNotice, PROJECT_FILE, readProjectSettings } from "../installer/project.mjs";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
 
 /**
@@ -206,7 +206,10 @@ function runStatus(cwd) {
   }
   console.log(`Installed ${lock.framework} (running ${FRAMEWORK_VERSION}), profile ${lock.profile}, tools ${lock.tools.join(", ")}, gates ${lock.gates ? "on" : "off"}.`);
   for (const notice of recommendedSkillWarnings(cwd, lock.tools)) console.warn(`  i ${notice}`);
-  if (!isBootstrapped(readProjectSettings(cwd))) console.warn(`  ! ${PROJECT_FILE} is missing: run the bootstrap-mvp skill before product work.`);
+  const settings = readProjectSettings(cwd);
+  if (!isBootstrapped(settings)) console.warn(`  ! ${PROJECT_FILE} is missing: run the bootstrap-mvp skill before product work.`);
+  const designNotice = pendingDesignNotice(settings);
+  if (designNotice) console.warn(`  ! ${designNotice}`);
   const layout = inspectLayout(cwd, lock.profile);
   for (const directory of layout.unexpected) console.log(`  ! Unexpected layer ${directory}`);
   const errors = [...verify(cwd), ...layout.missing.map((directory) => `Missing directory ${directory}. Run 'keel init' to create the layout.`)];
