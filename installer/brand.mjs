@@ -42,22 +42,34 @@ export function buildBrandCss(accent) {
 }
 
 /**
- * Writes the brand stylesheet when the project has the web app installed. On a re-run it keeps a file
- * that no longer matches what the previous accent generated, such as hand edits or mapped custom tokens.
+ * Writes the brand stylesheet when the project has the web app installed. On a re-run it rewrites an
+ * existing file only while it still matches what the previous accent generated: hand edits, mapped
+ * custom tokens, or a previous accent that cannot be read keep the file.
  * @param {string} projectRoot project root
  * @param {string} accent hex colour
- * @param {{ dryRun: boolean, previousAccent?: string | null }} options report without writing; accent of the earlier bootstrap
+ * @param {{ dryRun: boolean, rerun?: boolean, previousAccent?: unknown }} options report without writing;
+ *   whether an earlier bootstrap is being replaced, and its recorded accent
  * @returns {{ path: string, action: string }[]}
  */
-export function applyBrand(projectRoot, accent, { dryRun, previousAccent = null }) {
+export function applyBrand(projectRoot, accent, { dryRun, rerun = false, previousAccent = null }) {
   const target = path.join(projectRoot, BRAND_FILE);
   if (!fs.existsSync(target) && !dryRun) return [];
   const content = buildBrandCss(accent);
   const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
   if (current === content) return [];
-  if (current !== null && previousAccent !== null && current !== buildBrandCss(previousAccent)) return [{ path: BRAND_FILE, action: "kept (edited)" }];
+  if (current !== null && rerun && !isGenerated(current, previousAccent)) return [{ path: BRAND_FILE, action: "kept (edited)" }];
   if (!dryRun) fs.writeFileSync(target, content);
   return [{ path: BRAND_FILE, action: "updated" }];
+}
+
+/**
+ * Reports whether a stylesheet is exactly what an accent generated.
+ * @param {string} css current stylesheet
+ * @param {unknown} accent recorded accent, possibly invalid
+ * @returns {boolean}
+ */
+function isGenerated(css, accent) {
+  return typeof accent === "string" && /^#[0-9a-f]{6}$/i.test(accent) && css === buildBrandCss(accent);
 }
 
 export const INDEX_FILE = "apps/web/index.html";

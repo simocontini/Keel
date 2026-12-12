@@ -159,7 +159,7 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   const date = now.toISOString().slice(0, 10);
   const approvals = approveBlueprintDependencies(projectRoot, { frameworkRoot: FRAMEWORK_ROOT, blueprints, version: FRAMEWORK_VERSION, date, dryRun });
   const brand = [
-    ...applyBrand(projectRoot, settings.design.accent, { dryRun, previousAccent: previous?.design?.accent ?? null }),
+    ...applyBrand(projectRoot, settings.design.accent, { dryRun, rerun: !firstRun, previousAccent: previous?.design?.accent }),
     ...applyLanguage(projectRoot, settings.design.locale, dryRun),
     ...applyProductName(projectRoot, settings.product.name, dryRun),
   ];
