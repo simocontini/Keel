@@ -54,12 +54,12 @@ pnpm exec keel bootstrap --name "Acme console" --summary "Back office for Acme o
 
 | Option | Values | Default |
 |---|---|---|
-| `--design` | `keel-admin-ui`, `custom` (needs `--source <path>`) | `keel-admin-ui` |
+| `--design` | `keel-admin-ui`, `custom` (needs `--source <path>`; the agent then maps the tokens, and `keel status` reports it until done) | `keel-admin-ui` |
 | `--accent` | hex colour | `#2557D6` |
 | `--logo` | path of an SVG inside the project | none |
 | `--assistant` | `yes`, `no` | `no` |
 | `--locale` | `it-tu`, `it-lei`, `en` | `it-tu` |
-| `--tools`, `--dry-run`, `--force` | as for `keel init`; `--force` replaces an existing project file | |
+| `--tools`, `--dry-run`, `--force` | as for `keel init`; `--force` replaces an existing project file and keeps a `brand.css` edited since the last bootstrap | |
 
 `keel status` warns while the project file is missing, and `keel-check project`
 fails when the file does not follow the schema or points to missing files. In the starter, `project.required` is

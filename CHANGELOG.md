@@ -5,6 +5,10 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Fixed
+- A bootstrap with `--design custom` records `design.tokensPending: true` in `.framework/project.json` until the agent has mapped the supplied tokens onto the web app. `keel status` reports the pending mapping, and `bootstrap-mvp`, `/keel-new` and `/keel-feature` resume it instead of treating the product as ready. The mapping commit sets the field to `false`.
+- `keel bootstrap --force` rewrites `apps/web/src/shared/ui/brand.css` only while it still matches what the previous accent generated. A file edited by hand or holding mapped custom tokens is kept and reported as `kept (edited)`.
+
 ## [0.5.0] - 2026-12-12
 
 ### Added

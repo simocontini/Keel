@@ -125,6 +125,19 @@ function installForBootstrap(projectRoot, blueprints, { tools, dryRun }) {
 }
 
 /**
+ * Reads the settings a forced bootstrap replaces, or null when the file is missing or malformed.
+ * @param {string} projectRoot project root
+ * @returns {any} parsed settings or null
+ */
+function readPreviousSettings(projectRoot) {
+  try {
+    return readProjectSettings(projectRoot);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Runs the bootstrap: validates the answers, installs the framework and writes the project file.
  * @param {string} projectRoot project root
  * @param {Parameters<typeof buildProjectSettings>[0] & { force?: boolean }} answers user answers
@@ -132,7 +145,8 @@ function installForBootstrap(projectRoot, blueprints, { tools, dryRun }) {
  * @returns {{ settings: object, log: { path: string, action: string }[] }}
  */
 export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, now = new Date() } = {}) {
-  const firstRun = answers.force ? !fs.existsSync(path.join(projectRoot, PROJECT_FILE)) : !isBootstrapped(readProjectSettings(projectRoot));
+  const previous = answers.force ? readPreviousSettings(projectRoot) : readProjectSettings(projectRoot);
+  const firstRun = answers.force ? !fs.existsSync(path.join(projectRoot, PROJECT_FILE)) : !isBootstrapped(previous);
   if (!answers.force && !firstRun) {
     throw new Error(`${PROJECT_FILE} already records a completed bootstrap. Change it through a reviewed PR, or pass --force to replace it.`);
   }
@@ -145,7 +159,7 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   const date = now.toISOString().slice(0, 10);
   const approvals = approveBlueprintDependencies(projectRoot, { frameworkRoot: FRAMEWORK_ROOT, blueprints, version: FRAMEWORK_VERSION, date, dryRun });
   const brand = [
-    ...applyBrand(projectRoot, settings.design.accent, dryRun),
+    ...applyBrand(projectRoot, settings.design.accent, { dryRun, previousAccent: previous?.design?.accent ?? null }),
     ...applyLanguage(projectRoot, settings.design.locale, dryRun),
     ...applyProductName(projectRoot, settings.product.name, dryRun),
   ];

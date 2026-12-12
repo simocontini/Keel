@@ -42,18 +42,20 @@ export function buildBrandCss(accent) {
 }
 
 /**
- * Writes the brand stylesheet when the project has the web app installed.
+ * Writes the brand stylesheet when the project has the web app installed. On a re-run it keeps a file
+ * that no longer matches what the previous accent generated, such as hand edits or mapped custom tokens.
  * @param {string} projectRoot project root
  * @param {string} accent hex colour
- * @param {boolean} dryRun report without writing
+ * @param {{ dryRun: boolean, previousAccent?: string | null }} options report without writing; accent of the earlier bootstrap
  * @returns {{ path: string, action: string }[]}
  */
-export function applyBrand(projectRoot, accent, dryRun) {
+export function applyBrand(projectRoot, accent, { dryRun, previousAccent = null }) {
   const target = path.join(projectRoot, BRAND_FILE);
   if (!fs.existsSync(target) && !dryRun) return [];
   const content = buildBrandCss(accent);
   const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
   if (current === content) return [];
+  if (current !== null && previousAccent !== null && current !== buildBrandCss(previousAccent)) return [{ path: BRAND_FILE, action: "kept (edited)" }];
   if (!dryRun) fs.writeFileSync(target, content);
   return [{ path: BRAND_FILE, action: "updated" }];
 }

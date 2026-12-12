@@ -67,6 +67,7 @@ function validateDesign(design) {
   if (typeof design.accent !== "string" || !HEX_COLOR.test(design.accent)) errors.push("design.accent must be a hex colour such as #2557D6.");
   if (typeof design.assistant !== "boolean") errors.push("design.assistant must be true or false.");
   if (!LOCALES.includes(design.locale)) errors.push(`design.locale must be one of: ${LOCALES.join(", ")}.`);
+  if (design.tokensPending !== undefined && typeof design.tokensPending !== "boolean") errors.push("design.tokensPending must be true or false when present.");
   return [...errors, ...validateDesignPaths(design)];
 }
 
@@ -111,9 +112,20 @@ export function buildProjectSettings(answers, { version, now }) {
       assistant: answers.assistant ?? false,
       locale: answers.locale ?? "it-tu",
       source: answers.source ?? null,
+      ...(answers.design === "custom" ? { tokensPending: true } : {}),
     },
     bootstrap: { completedAt: now.toISOString(), framework: version },
   };
+}
+
+/**
+ * Says what custom design work is still pending, for `keel status`.
+ * @param {unknown} settings parsed `.framework/project.json`, or null
+ * @returns {string | null} notice, or null when nothing is pending
+ */
+export function pendingDesignNotice(settings) {
+  if (settings?.design?.system !== "custom" || settings.design.tokensPending !== true) return null;
+  return `Custom design tokens from ${settings.design.source} are not applied yet: finish the mapping step of the bootstrap-mvp skill (/keel-new).`;
 }
 
 /**
