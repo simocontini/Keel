@@ -5,13 +5,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
-### Changed
-- `keel bootstrap` shows the product name, not the package name, in the web app's page title and home heading, and starts the product's own `CHANGELOG.md` instead of keeping the starter's history.
-- `keel status` reports the optional skill sets it does not find (Spec Kit, Superpowers, BMad) in one notice line marked `i`, which says Keel works without them, instead of three warnings.
-- `bootstrap-mvp` guides the GitHub step for people new to it: with a signed-in `gh` it proposes `gh repo create` and asks before running it, otherwise it gives the steps on github.com; the user can also stay local and push later.
-- Projects kept local without GitHub can continue: `bootstrap-mvp` brings the bootstrap onto local `main`, `/keel-feature` and `/keel-done` use local `main` when `origin/main` does not exist, and `/keel-done` merges locally only after the user has reviewed the change and asked for it.
-
-## [0.5.0] - 2026-12-09
+## [0.5.0] - 2026-12-12
 
 ### Added
 - Claude Code plugin `keel` in the `keel` marketplace (ADR-0010), for people new to Keel: install it with `/plugin marketplace add simocontini/Keel` and `/plugin install keel@keel`, then run `/keel-new` in an empty folder. Five commands that run only when the user types them: `/keel-new` checks Node.js, pnpm and Git and runs `keel new` and `bootstrap-mvp` (or offers `adopt-keel` for existing code), `/keel-feature` goes from spec to tests and code, `/keel-fix` finds the root cause and adds a regression test, `/keel-done` runs every check, reviews and opens the PR, `/keel-help` says where the project is and which command is next. The plugin also carries every Keel skill, copied from `skills/` with `pnpm run sync:plugin-skills` and checked by a test, and a `SessionStart` hook that suggests the next command in an empty folder, a starter that is not bootstrapped or a Keel project. It depends on `keel-guard`, which installs with it. The READMEs open with a "Start here" / "Inizia qui" section on this path.
@@ -25,6 +19,10 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
   `AGENTS.md`, the existing skills, the workflow and getting started guides and the TST and DEP standards call them, and the skill test checks every caller. Adapted skills carry the upstream licence in `NOTICE.md`.
 
 ### Changed
+- `keel bootstrap` shows the product name, not the package name, in the web app's page title and home heading, and starts the product's own `CHANGELOG.md` instead of keeping the starter's history.
+- `keel status` reports the optional skill sets it does not find (Spec Kit, Superpowers, BMad) in one notice line marked `i`, which says Keel works without them, instead of three warnings.
+- `bootstrap-mvp` guides the GitHub step for people new to it: with a signed-in `gh` it proposes `gh repo create` and asks before running it, otherwise it gives the steps on github.com; the user can also stay local and push later.
+- Projects kept local without GitHub can continue: `bootstrap-mvp` brings the bootstrap onto local `main`, `/keel-feature` and `/keel-done` use local `main` when `origin/main` does not exist, and `/keel-done` merges locally only after the user has reviewed the change and asked for it.
 - `.claude/settings.json` pins the `keel` marketplace to the release tag of the installed framework (`ref: v<version>`), so the plugin skills match the vendored rules; `keel sync` updates the tag. Package, marketplace and both plugins are at 0.5.0.
 - Claude Code takes the Keel skills from the `keel` plugin: `keel init` and `keel sync` no longer write `.claude/skills/`, and `.claude/settings.json` enables `keel@keel` next to `keel-guard@keel`. `keel sync` removes the `.claude/skills/` files an earlier version installed while they still match `.framework/lock.json`, with their empty folders, and reports edited ones as conflicts to move by hand. It never touches a lock entry that is absolute, contains `..` or resolves outside the project through a symbolic link. `keel status` still looks in `.claude/skills/` for Claude Code's own copies of the recommended external skills. Codex, Cursor, Copilot and Replit keep `.agents/skills/`. DOC-9 no longer lists `.claude/skills`, and `templates/AGENTS.md` points Claude Code to `/keel-new` for the bootstrap. Migration: run `pnpm exec keel sync`, commit the result, and install the plugin when Claude Code offers it.
 - The spec template numbers the acceptance criteria, so plans and tests can refer to them, and adds an optional `## Plan` section.
