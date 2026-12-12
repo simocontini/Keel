@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { APPROVALS_FILE, blueprintDeclarations, missingApprovals } from "../installer/approvals.mjs";
 import { bootstrapProject } from "../installer/bootstrap.mjs";
 import { BRAND_FILE, buildBrandCss, HOME_FILE, INDEX_FILE } from "../installer/brand.mjs";
 import { FRAMEWORK_ROOT } from "../installer/index.mjs";
+import { PROJECT_FILE, validateProjectSettings } from "../installer/project.mjs";
 
 const WEB = path.join(FRAMEWORK_ROOT, "blueprints/web-vite-shadcn/files/apps/web");
 const NOW = new Date("2026-12-08T10:00:00.000Z");
@@ -138,5 +140,53 @@ describe("keel-admin-ui blueprint", () => {
     assert.ok(fs.existsSync(path.join(custom, "apps/web/src/shared/ui/theme.css")));
     assert.ok(!fs.existsSync(path.join(custom, "apps/web/src/shared/ui/DataTable.tsx")));
     assert.match(read(path.join(custom, INDEX_FILE)), /<html lang="it"/);
+  });
+});
+
+describe("custom design follow-up and forced re-runs", () => {
+  const BIN = path.join(FRAMEWORK_ROOT, "bin/keel.mjs");
+  const starter = (prefix) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "keel-starter" }));
+    return dir;
+  };
+  const answers = { name: "Demo console", summary: "Back office for demo operators." };
+
+  it("records that custom design tokens are still to be applied", () => {
+    const custom = starter("keel-pending-");
+    fs.mkdirSync(path.join(custom, "design"));
+    const { settings } = bootstrapProject(custom, { ...answers, design: "custom", source: "design/" }, { now: NOW });
+    assert.equal(settings.design.tokensPending, true);
+    const { settings: plain } = bootstrapProject(starter("keel-plain-"), answers, { now: NOW });
+    assert.equal(plain.design.tokensPending, undefined);
+    assert.ok(validateProjectSettings({ ...settings, design: { ...settings.design, tokensPending: "yes" } }).some((error) => error.includes("tokensPending")));
+    assert.deepEqual(validateProjectSettings({ ...settings, design: { ...settings.design, tokensPending: false } }), []);
+  });
+
+  it("reports pending custom tokens in keel status until the skill clears them", () => {
+    const custom = starter("keel-status-");
+    fs.mkdirSync(path.join(custom, "design"));
+    bootstrapProject(custom, { ...answers, design: "custom", source: "design/" }, { now: NOW });
+    const pending = spawnSync(process.execPath, [BIN, "status"], { cwd: custom, encoding: "utf8" });
+    assert.match(pending.stderr, /Custom design tokens from design\/ are not applied yet/);
+    const file = path.join(custom, PROJECT_FILE);
+    const settings = JSON.parse(read(file));
+    fs.writeFileSync(file, JSON.stringify({ ...settings, design: { ...settings.design, tokensPending: false } }));
+    const done = spawnSync(process.execPath, [BIN, "status"], { cwd: custom, encoding: "utf8" });
+    assert.doesNotMatch(done.stderr, /Custom design tokens/);
+  });
+
+  it("rewrites brand.css on a forced re-run only while it is still the generated file", () => {
+    const untouched = starter("keel-brand-");
+    bootstrapProject(untouched, { ...answers, accent: "#0A7F5A" }, { now: NOW });
+    bootstrapProject(untouched, { ...answers, accent: "#B42318", force: true }, { now: NOW });
+    assert.match(read(path.join(untouched, BRAND_FILE)), /--accent: #B42318;/);
+    const edited = starter("keel-brand-");
+    bootstrapProject(edited, { ...answers, accent: "#0A7F5A" }, { now: NOW });
+    const mine = `${read(path.join(edited, BRAND_FILE))}\n/* tuned by hand */\n`;
+    fs.writeFileSync(path.join(edited, BRAND_FILE), mine);
+    const { log } = bootstrapProject(edited, { ...answers, accent: "#B42318", force: true }, { now: NOW });
+    assert.equal(read(path.join(edited, BRAND_FILE)), mine);
+    assert.ok(log.some((entry) => entry.path === BRAND_FILE && entry.action === "kept (edited)"));
   });
 });
