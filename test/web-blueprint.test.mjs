@@ -189,4 +189,16 @@ describe("custom design follow-up and forced re-runs", () => {
     assert.equal(read(path.join(edited, BRAND_FILE)), mine);
     assert.ok(log.some((entry) => entry.path === BRAND_FILE && entry.action === "kept (edited)"));
   });
+
+  it("keeps brand.css on a forced re-run when the previous accent cannot be read", () => {
+    for (const broken of ["{ not json", JSON.stringify({ design: { accent: 42 } })]) {
+      const dir = starter("keel-brand-");
+      bootstrapProject(dir, { ...answers, accent: "#0A7F5A" }, { now: NOW });
+      const before = read(path.join(dir, BRAND_FILE));
+      fs.writeFileSync(path.join(dir, PROJECT_FILE), broken);
+      const { log } = bootstrapProject(dir, { ...answers, accent: "#B42318", force: true }, { now: NOW });
+      assert.equal(read(path.join(dir, BRAND_FILE)), before, broken);
+      assert.ok(log.some((entry) => entry.path === BRAND_FILE && entry.action === "kept (edited)"), broken);
+    }
+  });
 });
