@@ -39,18 +39,20 @@ function hasBmad(cwd, dirs) {
 }
 
 /**
- * Lists skill sets without visible project markers. Hosts may also have user-level plugins.
+ * Lists skill sets without visible project markers in one advisory notice. Hosts may also have
+ * user-level plugins, and Keel works without any of them.
  * @param {string} cwd consumer repository
  * @param {string[]} tools installed Keel adapter names
- * @returns {string[]} advisory status messages
+ * @returns {string[]} zero or one advisory status message
  */
 export function recommendedSkillWarnings(cwd, tools) {
   const dirs = [...new Set(tools.flatMap((tool) => [SKILL_DIRS[tool], NATIVE_SKILL_DIRS[tool]]).filter(Boolean))];
   const catalog = [
-    [hasSpecKit(cwd, dirs), "Recommended GitHub Spec Kit"],
-    [hasSuperpowers(cwd, dirs, tools), "Optional Superpowers"],
-    [hasBmad(cwd, dirs), "Optional BMad Method"],
+    [hasSpecKit(cwd, dirs), "GitHub Spec Kit (recommended)"],
+    [hasSuperpowers(cwd, dirs, tools), "Superpowers"],
+    [hasBmad(cwd, dirs), "BMad Method"],
   ];
-  return catalog.filter(([present]) => !present).map(([, label]) =>
-    `${label} was not detected in project files. Check the host catalogue and .framework/methodology/recommended-skills.en.md.`);
+  const missing = catalog.filter(([present]) => !present).map(([, label]) => label);
+  if (missing.length === 0) return [];
+  return [`Optional skill sets not found in project files: ${missing.join(", ")}. Keel works without them; see .framework/methodology/recommended-skills.en.md.`];
 }

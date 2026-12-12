@@ -219,7 +219,7 @@ For an exceptional case, put a visible `Tests-Waiver: <specific reason>` line an
 
 ## 10. Review the recommended skill sets
 
-On first opening a project, read the [recommended skills guide](methodology/recommended-skills.en.md). `keel status` warns when it cannot detect a skill set in project files. Check host-level plugins and ask before installing anything. Keel governs the feature workflow.
+On first opening a project, read the [recommended skills guide](methodology/recommended-skills.en.md). When any of these skill sets is not found in project files, `keel status` prints one notice line (`i`) that lists them; Keel works without them. Check host-level plugins and ask before installing anything. Keel governs the feature workflow.
 
 The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature workflow and its expected results. The [MVP rehearsal](mvp-rehearsal.en.md) checks that any coding agent starts a product from the starter with the same questions, folders and gates.
 

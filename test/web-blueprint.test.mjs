@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { APPROVALS_FILE, blueprintDeclarations, missingApprovals } from "../installer/approvals.mjs";
 import { bootstrapProject } from "../installer/bootstrap.mjs";
-import { BRAND_FILE, buildBrandCss, INDEX_FILE } from "../installer/brand.mjs";
+import { BRAND_FILE, buildBrandCss, HOME_FILE, INDEX_FILE } from "../installer/brand.mjs";
 import { FRAMEWORK_ROOT } from "../installer/index.mjs";
 
 const WEB = path.join(FRAMEWORK_ROOT, "blueprints/web-vite-shadcn/files/apps/web");
@@ -81,6 +81,13 @@ describe("blueprint dependency approvals", () => {
       assert.ok(fs.existsSync(path.join(dir, file)), file);
     }
     assert.match(read(path.join(dir, BRAND_FILE)), /--accent: #0A7F5A;/);
+    assert.match(read(path.join(dir, INDEX_FILE)), /<title>Demo console<\/title>/);
+    assert.match(read(path.join(dir, HOME_FILE)), /\{"Demo console"\}/);
+    const quoted = fs.mkdtempSync(path.join(os.tmpdir(), "keel-web-"));
+    fs.writeFileSync(path.join(quoted, "package.json"), JSON.stringify({ name: "keel-starter" }));
+    bootstrapProject(quoted, { name: 'Caffè & "Co" <beta>', summary: "Orders for the bar." }, { now: NOW });
+    assert.match(read(path.join(quoted, INDEX_FILE)), /<title>Caffè &amp; &quot;Co&quot; &lt;beta&gt;<\/title>/);
+    assert.ok(read(path.join(quoted, HOME_FILE)).includes('{"Caffè & \\"Co\\" <beta>"}'));
     assert.match(read(path.join(dir, "apps/web/package.json")), /"name": "@demo-console\/web"/);
     const approvals = JSON.parse(read(path.join(dir, APPROVALS_FILE))).dependencies;
     assert.equal(approvals.length, blueprintDeclarations(FRAMEWORK_ROOT, "web-vite-shadcn").length);

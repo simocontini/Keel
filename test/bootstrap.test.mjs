@@ -107,13 +107,27 @@ describe("keel bootstrap", () => {
     const dir = createProject();
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true }));
     spawnSync(process.execPath, [BIN, "init"], { cwd: dir, encoding: "utf8" });
+    fs.writeFileSync(path.join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n\n### Changed\n- Starter history: framework pinned to abc1234.\n");
     assert.match(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /^# AGENTS\.md — keel-starter\n/);
     bootstrapProject(dir, ANSWERS, { now: NOW });
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
     assert.equal(manifest.name, "demo-console");
     assert.equal(manifest.private, true);
     assert.match(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /^# AGENTS\.md — Demo console\n/);
+    const changelog = fs.readFileSync(path.join(dir, "CHANGELOG.md"), "utf8");
+    assert.doesNotMatch(changelog, /Starter history/);
+    assert.match(changelog, /## \[Unreleased\]\n\n### Added\n- Demo console created from the Keel starter \(framework v/);
     assert.equal(toPackageName("  Ops & Billing!  "), "ops-billing");
+  });
+
+  it("keeps the product changelog when a forced bootstrap runs again", () => {
+    const dir = createProject();
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true }));
+    const answers = { ...ANSWERS, name: "Keel starter" };
+    bootstrapProject(dir, answers, { now: NOW });
+    fs.appendFileSync(path.join(dir, "CHANGELOG.md"), "- Bookings feature.\n");
+    bootstrapProject(dir, { ...answers, force: true }, { now: NOW });
+    assert.match(fs.readFileSync(path.join(dir, "CHANGELOG.md"), "utf8"), /- Bookings feature\.\n/);
   });
 
   it("replaces the starter's placeholder test script with the blueprint's", () => {

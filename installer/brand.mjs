@@ -76,3 +76,53 @@ export function applyLanguage(projectRoot, locale, dryRun) {
   if (!dryRun) fs.writeFileSync(target, content);
   return [{ path: INDEX_FILE, action: "updated" }];
 }
+
+export const HOME_FILE = "apps/web/src/features/home/HomePage.tsx";
+
+/**
+ * Escapes text for an HTML element body.
+ * @param {string} text plain text
+ * @returns {string}
+ */
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+
+/**
+ * Replaces the first match in a file when the pattern still holds the generated value.
+ * @param {string} projectRoot project root
+ * @param {string} file project-relative path
+ * @param {{ pattern: RegExp, replacer: (match: string, ...groups: string[]) => string }} change text to replace and how
+ * @param {boolean} dryRun report without writing
+ * @returns {{ path: string, action: string }[]}
+ */
+function replaceGenerated(projectRoot, file, { pattern, replacer }, dryRun) {
+  const target = path.join(projectRoot, file);
+  if (!fs.existsSync(target)) return [];
+  const current = fs.readFileSync(target, "utf8");
+  const content = current.replace(pattern, replacer);
+  if (current === content) return [];
+  if (!dryRun) fs.writeFileSync(target, content);
+  return [{ path: file, action: "updated" }];
+}
+
+/**
+ * Shows the product name, not the package name, in the web app's page title and home heading.
+ * Only the page title and a heading that is still a string literal change; other edits stay.
+ * @param {string} projectRoot project root
+ * @param {string} productName product.name from .framework/project.json
+ * @param {boolean} dryRun report without writing
+ * @returns {{ path: string, action: string }[]}
+ */
+export function applyProductName(projectRoot, productName, dryRun) {
+  return [
+    ...replaceGenerated(projectRoot, INDEX_FILE, {
+      pattern: /<title>[^<]*<\/title>/,
+      replacer: () => `<title>${escapeHtml(productName)}</title>`,
+    }, dryRun),
+    ...replaceGenerated(projectRoot, HOME_FILE, {
+      pattern: /(<h1 [^>]*>)\{"(?:[^"\\]|\\.)*"\}(<\/h1>)/,
+      replacer: (_, open, close) => `${open}{${JSON.stringify(productName)}}${close}`,
+    }, dryRun),
+  ];
+}

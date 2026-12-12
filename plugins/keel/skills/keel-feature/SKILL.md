@@ -13,7 +13,7 @@ The user may be new to software development. Reply in the user's language, say i
 1. Run `pnpm exec keel status`. If Keel is not installed (no `.framework/lock.json`), or this is the Keel starter (`package.json` named `keel-starter`) without a completed bootstrap in `.framework/project.json`, stop and suggest `/keel-new`. A project adopted with `adopt-keel` has the lock and no `project.json`: it is ready.
 2. Run `git status`. If there are uncommitted changes, show them and ask whether to finish them first with `/keel-done` (which moves changes made on the target branch to a new branch) or to set them aside with `git stash`. Do not discard anything.
 3. If the description above is empty, ask what the feature should let someone do, and for whom.
-4. Create a branch from the up-to-date target branch (`baseRef` in `.framework/config.json`, default `main`), named `feat/<feature>` with a short kebab-case name.
+4. Create a branch from the up-to-date target branch (`baseRef` in `.framework/config.json`, default `main`), named `feat/<feature>` with a short kebab-case name. When that ref does not exist (`git rev-parse --verify <baseRef>` fails, as with `origin/main` in a project kept local), branch from local `main` instead.
 
 ## 2. Agree on what to build
 Follow the `write-spec` skill: it writes `docs/features/<feature>.md` with numbered acceptance criteria, asking the user one question at a time. Show the user the criteria in plain words and wait for their approval before any code. For a feature with more than a few steps, follow `plan-work` next and show the plan's steps.

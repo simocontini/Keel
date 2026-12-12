@@ -28,4 +28,4 @@ List the current folder, hidden files included, and pick the one case that appli
 Follow the `bootstrap-mvp` skill step by step from its first section. Use what the user wrote above only as their own words for the product and the first feature: still ask every question in the skill and wait for each answer.
 
 ## 4. Hand over
-When the first pull request is open, tell the user in two or three sentences what now exists, how to see it running (the command from the project's README), and that `/keel-feature` starts the next feature and `/keel-help` shows where the project is.
+When the first pull request is open, or the user chose to stay local for now, tell the user in two or three sentences what now exists, how to see it running (the command from the project's README), and that `/keel-feature` starts the next feature and `/keel-help` shows where the project is.

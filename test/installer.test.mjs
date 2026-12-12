@@ -203,9 +203,8 @@ describe("keel init", () => {
     const before = fs.readdirSync(dir).sort();
     const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
     assert.equal(status.status, 0, status.stderr);
-    assert.match(status.stderr, /Recommended GitHub Spec Kit was not detected/);
-    assert.match(status.stderr, /Optional Superpowers was not detected/);
-    assert.match(status.stderr, /Optional BMad Method was not detected/);
+    const skillLines = status.stderr.split("\n").filter((line) => line.includes("skill sets"));
+    assert.deepEqual(skillLines, ["  i Optional skill sets not found in project files: GitHub Spec Kit (recommended), Superpowers, BMad Method. Keel works without them; see .framework/methodology/recommended-skills.en.md."]);
     assert.deepEqual(fs.readdirSync(dir).sort(), before);
     assert.ok(read(dir, ".framework/methodology/recommended-skills.it.md").includes("v1.4.8"));
   });
@@ -230,7 +229,7 @@ describe("keel init", () => {
     });
     install(dir, { tools: ["claude"] });
     const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
-    assert.doesNotMatch(status.stderr, /Optional Superpowers was not detected/);
+    assert.match(status.stderr, /skill sets not found in project files: GitHub Spec Kit \(recommended\), BMad Method\./);
   });
 
   it("reports stale managed files from an older framework version", () => {

@@ -225,7 +225,7 @@ In un caso eccezionale inserisci la riga visibile `Tests-Waiver: <motivazione sp
 
 ## 10. Verificare le skill consigliate
 
-Alla prima apertura del progetto, leggi la [guida alle skill consigliate](methodology/recommended-skills.it.md). `keel status` emette un avviso quando non rileva un set di skill nei file del progetto. Controlla i plugin dello strumento e chiedi conferma prima di installare. La procedura di sviluppo segue le regole keel.
+Alla prima apertura del progetto, leggi la [guida alle skill consigliate](methodology/recommended-skills.it.md). Se uno di questi set di skill manca dai file del progetto, `keel status` stampa una sola riga informativa (`i`) che li elenca; Keel funziona anche senza. Controlla i plugin dello strumento e chiedi conferma prima di installare. La procedura di sviluppo segue le regole keel.
 
 La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo e i risultati attesi. La [prova di un nuovo MVP](mvp-rehearsal.it.md) verifica che qualsiasi agente parta dallo starter con le stesse domande, cartelle e controlli.
 

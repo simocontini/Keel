@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { approveBlueprintDependencies } from "./approvals.mjs";
-import { applyBrand, applyLanguage } from "./brand.mjs";
+import { applyBrand, applyLanguage, applyProductName } from "./brand.mjs";
 import { readText } from "./files.mjs";
 import { BLUEPRINTS, FRAMEWORK_ROOT, FRAMEWORK_VERSION, install, readLock } from "./index.mjs";
 import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjectSettings, writeProjectSettings } from "./project.mjs";
@@ -66,18 +66,38 @@ function withoutPlaceholderTest(manifest) {
 }
 
 /**
- * Renames a project still named after the starter: package name and AGENTS.md title. Also drops
- * the starter's placeholder test script.
+ * Starts the product's own changelog: the starter's entries describe the template, not the product.
+ * @param {string} productName product name from the answers
+ * @returns {string} CHANGELOG.md text
+ */
+export function productChangelog(productName) {
+  return [
+    "# Changelog",
+    "",
+    "All notable changes to this project. Format: Keep a Changelog; versioning: SemVer.",
+    "",
+    "## [Unreleased]",
+    "",
+    "### Added",
+    `- ${productName} created from the Keel starter (framework v${FRAMEWORK_VERSION}).`,
+    "",
+  ].join("\n");
+}
+
+/**
+ * Renames a project still named after the starter: package name, AGENTS.md title and, on the
+ * first bootstrap only, a fresh CHANGELOG.md. Also drops the starter's placeholder test script.
  * @param {string} projectRoot project root
  * @param {string} productName product name from the answers
- * @param {boolean} dryRun report without writing
+ * @param {{ dryRun: boolean, firstRun: boolean }} options report without writing; no earlier bootstrap
  * @returns {{ path: string, action: string }[]}
  */
-function renameStarter(projectRoot, productName, dryRun) {
+function renameStarter(projectRoot, productName, { dryRun, firstRun }) {
   const manifestFile = path.join(projectRoot, "package.json");
   const manifest = JSON.parse(readText(manifestFile) ?? "{}");
   if (manifest.name !== STARTER_NAME) return [];
   const log = [{ path: "package.json", action: "updated" }];
+  if (firstRun) log.push({ path: "CHANGELOG.md", action: "updated" });
   const agentsFile = path.join(projectRoot, "AGENTS.md");
   const agents = readText(agentsFile);
   const title = `# AGENTS.md — ${STARTER_NAME}\n`;
@@ -85,6 +105,7 @@ function renameStarter(projectRoot, productName, dryRun) {
   if (dryRun) return log;
   fs.writeFileSync(manifestFile, `${JSON.stringify({ ...withoutPlaceholderTest(manifest), name: toPackageName(productName) }, null, 2)}\n`);
   if (agents?.startsWith(title)) fs.writeFileSync(agentsFile, `# AGENTS.md — ${productName}\n${agents.slice(title.length)}`);
+  if (firstRun) fs.writeFileSync(path.join(projectRoot, "CHANGELOG.md"), productChangelog(productName));
   return log;
 }
 
@@ -111,18 +132,23 @@ function installForBootstrap(projectRoot, blueprints, { tools, dryRun }) {
  * @returns {{ settings: object, log: { path: string, action: string }[] }}
  */
 export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, now = new Date() } = {}) {
-  if (!answers.force && isBootstrapped(readProjectSettings(projectRoot))) {
+  const firstRun = answers.force ? !fs.existsSync(path.join(projectRoot, PROJECT_FILE)) : !isBootstrapped(readProjectSettings(projectRoot));
+  if (!answers.force && !firstRun) {
     throw new Error(`${PROJECT_FILE} already records a completed bootstrap. Change it through a reviewed PR, or pass --force to replace it.`);
   }
   const settings = buildProjectSettings(answers, { version: FRAMEWORK_VERSION, now });
   const errors = validateProjectSettings(settings);
   if (errors.length > 0) throw new Error(`Invalid bootstrap answers:\n- ${errors.join("\n- ")}`);
-  const renamed = renameStarter(projectRoot, settings.product.name, dryRun);
+  const renamed = renameStarter(projectRoot, settings.product.name, { dryRun, firstRun });
   const blueprints = blueprintsForDesign(settings.design.system);
   const log = installForBootstrap(projectRoot, blueprints, { tools, dryRun });
   const date = now.toISOString().slice(0, 10);
   const approvals = approveBlueprintDependencies(projectRoot, { frameworkRoot: FRAMEWORK_ROOT, blueprints, version: FRAMEWORK_VERSION, date, dryRun });
-  const brand = [...applyBrand(projectRoot, settings.design.accent, dryRun), ...applyLanguage(projectRoot, settings.design.locale, dryRun)];
+  const brand = [
+    ...applyBrand(projectRoot, settings.design.accent, dryRun),
+    ...applyLanguage(projectRoot, settings.design.locale, dryRun),
+    ...applyProductName(projectRoot, settings.product.name, dryRun),
+  ];
   if (!dryRun) writeProjectSettings(projectRoot, settings);
   return { settings, log: [...renamed, ...log, ...approvals, ...brand, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
 }

@@ -5,6 +5,12 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Changed
+- `keel bootstrap` shows the product name, not the package name, in the web app's page title and home heading, and starts the product's own `CHANGELOG.md` instead of keeping the starter's history.
+- `keel status` reports the optional skill sets it does not find (Spec Kit, Superpowers, BMad) in one notice line marked `i`, which says Keel works without them, instead of three warnings.
+- `bootstrap-mvp` guides the GitHub step for people new to it: with a signed-in `gh` it proposes `gh repo create` and asks before running it, otherwise it gives the steps on github.com; the user can also stay local and push later.
+- Projects kept local without GitHub can continue: `bootstrap-mvp` brings the bootstrap onto local `main`, `/keel-feature` and `/keel-done` use local `main` when `origin/main` does not exist, and `/keel-done` merges locally only after the user has reviewed the change and asked for it.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added

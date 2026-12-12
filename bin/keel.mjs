@@ -205,7 +205,7 @@ function runStatus(cwd) {
     return 1;
   }
   console.log(`Installed ${lock.framework} (running ${FRAMEWORK_VERSION}), profile ${lock.profile}, tools ${lock.tools.join(", ")}, gates ${lock.gates ? "on" : "off"}.`);
-  for (const warning of recommendedSkillWarnings(cwd, lock.tools)) console.warn(`  ! ${warning}`);
+  for (const notice of recommendedSkillWarnings(cwd, lock.tools)) console.warn(`  i ${notice}`);
   if (!isBootstrapped(readProjectSettings(cwd))) console.warn(`  ! ${PROJECT_FILE} is missing: run the bootstrap-mvp skill before product work.`);
   const layout = inspectLayout(cwd, lock.profile);
   for (const directory of layout.unexpected) console.log(`  ! Unexpected layer ${directory}`);
