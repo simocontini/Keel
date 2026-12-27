@@ -1,25 +1,32 @@
 import "./admin-ui.css";
-import type { MouseEventHandler, ReactNode } from "react";
+import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
 import { Icon } from "./Icon.tsx";
 import { Spinner } from "./Spinner.tsx";
 import type { IconName } from "./types.ts";
 
-export interface ButtonProps {
+/** Other button attributes and the ref reach the element, so that it can open a Menu. */
+export interface ButtonProps extends Omit<ComponentPropsWithRef<"button">, "className"> {
   variant?: "primary" | "secondary" | "ghost" | "accent" | "assist" | "danger";
   /** `md` = control-lg (page header), `sm` = control-md (toolbars, forms, dialogs). */
   size?: "md" | "sm";
   icon?: IconName;
   loading?: boolean;
-  disabled?: boolean;
   /** Renders a link styled as a button. */
   href?: string;
   type?: "button" | "submit";
-  onClick?: MouseEventHandler<HTMLButtonElement>;
   children: ReactNode;
 }
 
+/**
+ * Stops a second submission. The button stays focusable, so the focus is not lost while it loads.
+ * @param event click, also the one the browser sends for Enter in a field
+ */
+function ignoreClick(event: MouseEvent) {
+  event.preventDefault();
+}
+
 /** Button whose label starts with a verb, in sentence case. One `primary` per view. */
-export function Button({ variant = "secondary", size = "md", icon, loading = false, disabled = false, href, type = "button", onClick, children }: ButtonProps) {
+export function Button({ variant = "secondary", size = "md", icon, loading = false, disabled = false, href, type = "button", onClick, children, ...rest }: ButtonProps) {
   const className = `k-btn k-btn--${variant}${size === "sm" ? " k-btn--sm" : ""}`;
   const content = (
     <>
@@ -27,7 +34,7 @@ export function Button({ variant = "secondary", size = "md", icon, loading = fal
       {children}
     </>
   );
-  if (href !== undefined && !disabled) {
+  if (href !== undefined && !disabled && !loading) {
     return (
       <a className={className} href={href}>
         {content}
@@ -35,7 +42,7 @@ export function Button({ variant = "secondary", size = "md", icon, loading = fal
     );
   }
   return (
-    <button className={className} type={type} disabled={disabled} aria-busy={loading || undefined} onClick={loading ? undefined : onClick}>
+    <button {...rest} className={className} type={type} disabled={disabled} aria-busy={loading || undefined} aria-disabled={loading || undefined} onClick={loading ? ignoreClick : onClick}>
       {content}
     </button>
   );

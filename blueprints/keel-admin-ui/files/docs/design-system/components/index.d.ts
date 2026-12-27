@@ -9,6 +9,7 @@ export type Tone = "success" | "warning" | "info" | "danger" | "neutral";
 export type IconName = string; // nome di un'icona Lucide, es. "users", "trash-2"
 
 /** Pulsante con etichetta che inizia con un verbo. Un solo `primary` per vista. */
+/** Accetta anche gli altri attributi di `button` e il `ref`: può aprire un Menu. */
 export interface ButtonProps {
   variant?: "primary" | "secondary" | "ghost" | "accent" | "assist" | "danger";
   /** `md` = control-lg (intestazione di pagina), `sm` = control-md (toolbar, form, dialog). */
@@ -24,6 +25,7 @@ export interface ButtonProps {
 }
 
 /** Pulsante solo icona: `label` è obbligatoria e diventa aria-label e tooltip. */
+/** Accetta anche gli altri attributi di `button` e il `ref`: può aprire un Menu. */
 export interface IconButtonProps {
   icon: IconName;
   label: string;

@@ -3,6 +3,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 import { IconButton } from "./IconButton.tsx";
 import { getMessages } from "./messages.ts";
+import { useReturnFocus } from "./return-focus.ts";
 
 export interface DrawerProps {
   open: boolean;
@@ -15,13 +16,26 @@ export interface DrawerProps {
   children: ReactNode;
 }
 
+/**
+ * Puts the focus on the first field, or on the panel when there is none. On the close button it would open its tooltip,
+ * and the first Esc would close the tooltip instead of the panel.
+ * @param event sent by Radix when the panel opens, on the panel itself
+ */
+function focusFirstField(event: Event) {
+  event.preventDefault();
+  const panel = event.currentTarget;
+  if (!(panel instanceof HTMLElement)) return;
+  (panel.querySelector<HTMLElement>(".k-drawer__body :is(input, select, textarea):not(:disabled)") ?? panel).focus();
+}
+
 /** Side panel to edit or inspect a record. Esc and the overlay call `onClose`. */
 export function Drawer({ open, title, subtitle, dirty = false, onClose, footer, children }: DrawerProps) {
+  const returnFocus = useReturnFocus(open);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="k-overlay k-overlay--drawer" style={{ position: "fixed", inset: 0, zIndex: "var(--z-overlay)" }}>
-          <DialogPrimitive.Content className="k-drawer" data-dirty={dirty || undefined} aria-describedby={undefined}>
+          <DialogPrimitive.Content className="k-drawer" onOpenAutoFocus={focusFirstField} onCloseAutoFocus={returnFocus} data-dirty={dirty || undefined} aria-describedby={undefined}>
             <div className="k-drawer__head">
               <div>
                 <DialogPrimitive.Title className="k-drawer__title">{title}</DialogPrimitive.Title>

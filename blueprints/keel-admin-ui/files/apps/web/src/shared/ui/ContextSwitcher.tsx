@@ -28,7 +28,7 @@ export interface ContextSwitcherProps {
 /** One selectable context row. */
 function ContextOption({ item, isActive, onSelect }: { item: ContextItem; isActive: boolean; onSelect: (id: string) => void }) {
   return (
-    <button type="button" role="option" aria-selected={isActive} className={isActive ? "k-menu__item is-active" : "k-menu__item"} onClick={() => onSelect(item.id)}>
+    <button type="button" aria-current={isActive || undefined} className={isActive ? "k-menu__item is-active" : "k-menu__item"} onClick={() => onSelect(item.id)}>
       <Avatar initials={item.initials} shape="square" />
       {item.name}
       {item.meta !== undefined && <span className="k-menu__hint k-mono">{item.meta}</span>}
@@ -54,7 +54,7 @@ export function ContextSwitcher(props: ContextSwitcherProps) {
     <div className="k-context">
       <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
         <Popover.Trigger asChild>
-          <button type="button" className="k-context__btn" aria-haspopup="listbox">
+          <button type="button" className="k-context__btn">
             <Avatar initials={current.initials} shape="square" tone="accent" />
             <span className="k-context__text">
               <span className="k-context__eyebrow">{kind}</span>
@@ -68,7 +68,7 @@ export function ContextSwitcher(props: ContextSwitcherProps) {
             <div className="k-context__search">
               <SearchField label={messages.search} placeholder={messages.search} value={query} onChange={setQuery} />
             </div>
-            <div className="k-context__list" role="listbox" aria-label={kind}>
+            <div className="k-context__list" role="group" aria-label={kind}>
               {recent.length > 0 && <div className="k-menu__label">{messages.recent}</div>}
               {recent.map((item) => (
                 <ContextOption key={`recent-${item.id}`} item={item} isActive={item.id === current.id} onSelect={select} />

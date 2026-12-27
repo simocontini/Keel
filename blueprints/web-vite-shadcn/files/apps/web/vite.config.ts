@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // The @/ alias of tsconfig.json, used by the components that shadcn adds.
+  resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],

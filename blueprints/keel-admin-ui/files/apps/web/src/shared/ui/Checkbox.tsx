@@ -26,7 +26,11 @@ export function Checkbox({ label, checked, indeterminate = false, onChange, help
         checked={checked}
         disabled={disabled}
         aria-describedby={help === undefined ? undefined : helpId}
-        onChange={(event) => onChange(event.target.checked)}
+        onChange={(event) => {
+          // The browser clears the mixed state on click: only the parent decides it.
+          event.target.indeterminate = indeterminate;
+          onChange(event.target.checked);
+        }}
       />
       <span className="k-choice__text">
         {label}

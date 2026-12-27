@@ -33,6 +33,7 @@ function controlAttributes(props: FormFieldProps, ids: { control: string; descri
     value: props.value,
     disabled: props.disabled,
     placeholder: props.placeholder,
+    "aria-required": props.optional === true ? undefined : true,
     "aria-invalid": props.error === undefined ? undefined : true,
     "aria-describedby": ids.describedBy,
     onBlur: props.onBlur,

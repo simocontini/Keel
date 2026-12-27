@@ -18,9 +18,9 @@ export function Switch({ label, description, checked, onChange, disabled = false
         <label htmlFor={id} className="k-field__label">
           {label}
         </label>
-        {description !== undefined && <span className="k-choice__help">{description}</span>}
+        {description !== undefined && <span id={`${id}-help`} className="k-choice__help">{description}</span>}
       </span>
-      <input id={id} className="k-switch" type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+      <input id={id} className="k-switch" type="checkbox" role="switch" aria-describedby={description === undefined ? undefined : `${id}-help`} checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
     </div>
   );
 }

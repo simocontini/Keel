@@ -6,6 +6,16 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 ## [Unreleased]
 
 ### Fixed
+- Keel Admin UI: `IconButton` and `Button` can open a `Menu`; they now pass the other button attributes and the ref to the element.
+- Keel Admin UI, keyboard and focus: the theme in `ProfileMenu` is reachable with the arrows, `SegmentedControl` has one tab stop and moves with arrows, Home and End, `Dialog` and `Drawer` give the focus back to the element that opened them, `Drawer` starts from its first field and closes at the first Esc, `BulkActionBar` keeps the focus when it asks for confirmation, and a `Toast` stays while the pointer or the focus is on it.
+- Keel Admin UI, state: a loading `Button` does not submit its form or follow its link, `Checkbox` keeps the mixed state its parent asks for, `DataTable` keeps the pagination on an empty later page, and `Topbar` shows notifications only with `onOpenNotifications`.
+- Keel Admin UI, semantics: required fields have `aria-required`, `Switch` is described by its description, `Tabs` uses only `aria-current`, and `ContextSwitcher` lists buttons instead of an incomplete listbox.
+- Placeholder text reaches 4.5:1 on field backgrounds in both themes (`--text-placeholder`), and the token reference no longer suggests `--on-primary` on `--bulk-bg`.
+- `web-vite-shadcn`: Vite resolves the `@/` alias declared in `components.json`.
+
+  Migration: existing projects own their copy of these files. Copy the changed components and `interactions.test.tsx` from the blueprints, or ask your agent to do it.
+
+### Fixed
 - A bootstrap with `--design custom` records `design.tokensPending: true` in `.framework/project.json` until the agent has mapped the supplied tokens onto the web app. `keel status` reports the pending mapping, and `bootstrap-mvp`, `/keel-new` and `/keel-feature` resume it instead of treating the product as ready. The mapping commit sets the field to `false`.
 - `keel bootstrap --force` rewrites `apps/web/src/shared/ui/brand.css` only while it still matches what the previous accent generated. A file edited by hand or holding mapped custom tokens is kept and reported as `kept (edited)`.
 

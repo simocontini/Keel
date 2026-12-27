@@ -3,6 +3,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 import { Button } from "./Button.tsx";
 import { getMessages } from "./messages.ts";
+import { useReturnFocus } from "./return-focus.ts";
 
 export interface DialogProps {
   open: boolean;
@@ -19,11 +20,12 @@ export interface DialogProps {
 
 /** Confirmation of a destructive action or a very short form. Focus is trapped and returned on close. */
 export function Dialog({ open, title, description, confirmLabel, tone = "default", loading = false, onConfirm, onCancel, children }: DialogProps) {
+  const returnFocus = useReturnFocus(open);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(isOpen) => { if (!isOpen) onCancel(); }}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="k-overlay" style={{ position: "fixed", inset: 0, zIndex: "var(--z-overlay)" }}>
-          <DialogPrimitive.Content className="k-dialog">
+          <DialogPrimitive.Content className="k-dialog" onCloseAutoFocus={returnFocus}>
             <div className="k-dialog__body">
               <DialogPrimitive.Title className="k-dialog__title">{title}</DialogPrimitive.Title>
               <DialogPrimitive.Description className="k-dialog__text">{description}</DialogPrimitive.Description>

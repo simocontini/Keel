@@ -159,7 +159,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           </table>
         </div>
       )}
-      {pagination !== undefined && !isEmpty && <Pagination {...pagination} />}
+      {pagination !== undefined && (!isEmpty || pagination.page > 1) && <Pagination {...pagination} />}
     </section>
   );
 }

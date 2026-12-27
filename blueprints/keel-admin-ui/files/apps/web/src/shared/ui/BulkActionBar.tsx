@@ -28,19 +28,19 @@ export function deletionSubject({ count, noun, singleName }: Pick<BulkActionBarP
 /** Replaces the table toolbar while rows are selected. Delete asks for confirmation inside the bar. */
 export function BulkActionBar({ count, noun, actions, onClear, onDelete, singleName }: BulkActionBarProps) {
   const messages = getMessages();
-  const [isConfirming, setIsConfirming] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "confirming" | "cancelled">("idle");
   const subject = deletionSubject({ count, noun, singleName });
-  if (isConfirming && onDelete) {
+  if (phase === "confirming" && onDelete) {
     return (
       <div className="k-bulk" role="toolbar" aria-label={messages.deleteQuestion(subject)}>
         <span className="k-bulk__count" aria-live="polite">
           {messages.deleteQuestion(subject)} <span className="k-bulk__muted">{messages.irreversible}</span>
         </span>
         <div className="k-bulk__actions">
-          <button type="button" className="k-bulk__btn k-bulk__btn--plain" onClick={() => setIsConfirming(false)}>
+          <button type="button" className="k-bulk__btn k-bulk__btn--plain" autoFocus onClick={() => setPhase("cancelled")}>
             {messages.cancel}
           </button>
-          <button type="button" className="k-bulk__btn k-bulk__btn--confirm" onClick={() => { setIsConfirming(false); onDelete(); }}>
+          <button type="button" className="k-bulk__btn k-bulk__btn--confirm" onClick={() => { setPhase("idle"); onDelete(); }}>
             {messages.deleteConfirm(subject)}
           </button>
         </div>
@@ -67,7 +67,7 @@ export function BulkActionBar({ count, noun, actions, onClear, onDelete, singleN
         {onDelete && (
           <>
             <span className="k-bulk__sep" aria-hidden="true" />
-            <button type="button" className="k-bulk__btn k-bulk__btn--danger" onClick={() => setIsConfirming(true)}>
+            <button type="button" className="k-bulk__btn k-bulk__btn--danger" autoFocus={phase === "cancelled"} onClick={() => setPhase("confirming")}>
               <Icon name="trash-2" />
               {messages.deleteAction}
             </button>
