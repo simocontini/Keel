@@ -25,7 +25,7 @@
   --ink: #15171a; /* Testo principale e titoli su surface, surface-subtle, surface-muted. */
   --text-secondary: #464a52; /* Testo di supporto: sottotitoli, descrizioni, valori secondari, su tutte le superfici. */
   --text-muted: #60656e; /* Etichette, intestazioni di colonna, metadati: ≥4.5:1 su surface, surface-subtle e surface-muted. */
-  --text-placeholder: #868b94; /* SOLO segnaposto e icona della lente: non per testo da leggere (≈3.4:1). */
+  --text-placeholder: #6b7079; /* Segnaposto e icona della lente: ≥4.5:1 su surface, surface-subtle e surface-sunken. */
   --text-disabled: #a1a6ae; /* Testo e icone di controlli disabilitati, freccia di ordinamento a riposo. */
   --link: var(--accent-text); /* Link nel testo e nomi cliccabili quando non sono già in una cella-nome. */
   --avatar-bg: #e8eaed; /* Fondo di avatar e iniziali di entità (utenti, organizzazioni). */
@@ -95,7 +95,7 @@
   --ink: #f1f2f4;
   --text-secondary: #bec2c9;
   --text-muted: #9399a3;
-  --text-placeholder: #737984;
+  --text-placeholder: #828893;
   --text-disabled: #5a5f68;
   --link: var(--accent-text);
   --avatar-bg: #262a30;

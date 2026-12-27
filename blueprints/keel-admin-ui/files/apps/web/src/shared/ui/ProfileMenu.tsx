@@ -4,7 +4,6 @@ import { Avatar } from "./Avatar.tsx";
 import { Icon } from "./Icon.tsx";
 import { renderMenuEntry } from "./Menu.tsx";
 import { getMessages } from "./messages.ts";
-import { SegmentedControl } from "./SegmentedControl.tsx";
 import type { MenuEntry, ThemePreference } from "./types.ts";
 
 export interface ProfileMenuProps {
@@ -45,13 +44,13 @@ export function ProfileMenu({ user, items, theme, onThemeChange, onSignOut }: Pr
           <DropdownMenu.Separator className="k-menu__sep" />
           <div className="k-menu__label">{messages.themeLabel}</div>
           <div style={{ padding: "0 var(--space-2) var(--space-2)" }}>
-            <SegmentedControl
-              role="radiogroup"
-              ariaLabel={messages.themeLabel}
-              value={theme}
-              onChange={onThemeChange}
-              options={THEMES.map((value) => ({ value, label: messages.theme[value] }))}
-            />
+            <DropdownMenu.RadioGroup className="k-seg" aria-label={messages.themeLabel} value={theme}>
+              {THEMES.map((value) => (
+                <DropdownMenu.RadioItem key={value} className="k-seg__opt" value={value} onSelect={(event) => { event.preventDefault(); onThemeChange(value); }}>
+                  {messages.theme[value]}
+                </DropdownMenu.RadioItem>
+              ))}
+            </DropdownMenu.RadioGroup>
           </div>
           <DropdownMenu.Separator className="k-menu__sep" />
           <DropdownMenu.Item className="k-menu__item k-menu__item--danger" onSelect={onSignOut}>

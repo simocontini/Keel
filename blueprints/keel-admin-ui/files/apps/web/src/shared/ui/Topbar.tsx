@@ -15,6 +15,7 @@ export interface TopbarProps {
   /** Profile trigger, usually a ProfileMenu. */
   profile: ReactNode;
   unreadCount?: number;
+  /** Without it the notifications button is not shown. */
   onOpenNotifications?: () => void;
 }
 
@@ -46,7 +47,7 @@ export function Topbar({ brand, onToggleSidebar, onOpenSearch, actions, profile,
       </button>
       <span className="k-topbar__spacer" />
       {actions}
-      <ShellButton icon="bell" label={notificationsLabel} hasDot={unreadCount > 0} onClick={onOpenNotifications} />
+      {onOpenNotifications && <ShellButton icon="bell" label={notificationsLabel} hasDot={unreadCount > 0} onClick={onOpenNotifications} />}
       <span className="k-vsep" />
       {profile}
     </header>

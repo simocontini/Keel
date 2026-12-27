@@ -23,7 +23,9 @@ export function useToast(): ShowToast {
 
 /** One toast: closes itself after its duration, paused while hovered or focused. */
 function ToastItem({ toast, onDismiss }: { toast: QueuedToast; onDismiss: (id: number) => void }) {
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isPaused = isHovered || isFocused;
   useEffect(() => {
     if (isPaused) return undefined;
     const timer = setTimeout(() => onDismiss(toast.id), toastDuration(toast));
@@ -31,7 +33,7 @@ function ToastItem({ toast, onDismiss }: { toast: QueuedToast; onDismiss: (id: n
   }, [isPaused, toast, onDismiss]);
   const tone = toast.tone ?? "neutral";
   return (
-    <div className="k-toast" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)} onFocus={() => setIsPaused(true)} onBlur={() => setIsPaused(false)}>
+    <div className="k-toast" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} onFocus={() => setIsFocused(true)} onBlur={() => setIsFocused(false)}>
       {tone === "success" && <span className="k-toast__icon--success"><Icon name="circle-check" /></span>}
       {tone === "danger" && <span className="k-toast__icon--danger"><Icon name="circle-alert" /></span>}
       <span className="k-toast__text">{toast.message}</span>

@@ -45,7 +45,7 @@ color: #15171a;
 | `--ink` | #15171a | #f1f2f4 | Testo principale e titoli su surface, surface-subtle, surface-muted. |
 | `--text-secondary` | #464a52 | #bec2c9 | Testo di supporto: sottotitoli, descrizioni, valori secondari, su tutte le superfici. |
 | `--text-muted` | #60656e | #9399a3 | Etichette, intestazioni di colonna, metadati: ≥4.5:1 su surface, surface-subtle e surface-muted. |
-| `--text-placeholder` | #868b94 | #737984 | SOLO segnaposto e icona della lente: non per testo da leggere (≈3.4:1). |
+| `--text-placeholder` | #6b7079 | #828893 | Segnaposto e icona della lente: ≥4.5:1 su surface, surface-subtle e surface-sunken. |
 
 **Interaction states** (same roles, suffixed):
 
@@ -70,7 +70,7 @@ color: #ffffff;
 
 | token | light | dark | usage |
 | --- | --- | --- | --- |
-| `--on-primary` | #ffffff | #15171a | Testo e icone su action-primary e su bulk-bg. |
+| `--on-primary` | #ffffff | #15171a | Testo e icone su action-primary. Su bulk-bg si usa bulk-text. |
 | `--on-accent` | #ffffff | #0d1730 | Testo e icone su accent. |
 | `--accent-text` | #2350c4 | #93b0ff | Testo in tinta (link, etichette dell'assistente) su surface e accent-soft. |
 | `--accent-soft` | #eef3fd | #18213a | Fondo dei suggerimenti dell'assistente e dei pulsanti 'Chiedi'. |

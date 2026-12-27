@@ -132,6 +132,7 @@ describe("shell and overlays", () => {
           onToggleSidebar={() => undefined}
           onOpenSearch={onOpenSearch}
           unreadCount={3}
+          onOpenNotifications={() => undefined}
           profile={<ProfileMenu user={{ name: "Anna Neri", email: "anna@esempio.it", initials: "AN" }} items={[]} theme="system" onThemeChange={() => undefined} onSignOut={() => undefined} />}
         />
         <ContextSwitcher kind="Organizzazione" current={item} items={[item]} position={1} total={14} onSelect={() => undefined} onNext={() => undefined} />
