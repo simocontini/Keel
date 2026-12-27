@@ -3,14 +3,14 @@
  * Documentazione per chi implementa i componenti in apps/web/src/shared/ui (React, solo props: ARC-5).
  * Le classi di riferimento sono in components/bundle.css (prefisso k-).
  */
-import type { ReactNode, MouseEventHandler } from "react";
+import type { ComponentPropsWithRef, ReactNode, MouseEventHandler } from "react";
 
 export type Tone = "success" | "warning" | "info" | "danger" | "neutral";
 export type IconName = string; // nome di un'icona Lucide, es. "users", "trash-2"
 
 /** Pulsante con etichetta che inizia con un verbo. Un solo `primary` per vista. */
 /** Accetta anche gli altri attributi di `button` e il `ref`: può aprire un Menu. */
-export interface ButtonProps {
+export interface ButtonProps extends Omit<ComponentPropsWithRef<"button">, "className"> {
   variant?: "primary" | "secondary" | "ghost" | "accent" | "assist" | "danger";
   /** `md` = control-lg (intestazione di pagina), `sm` = control-md (toolbar, form, dialog). */
   size?: "md" | "sm";
@@ -26,7 +26,7 @@ export interface ButtonProps {
 
 /** Pulsante solo icona: `label` è obbligatoria e diventa aria-label e tooltip. */
 /** Accetta anche gli altri attributi di `button` e il `ref`: può aprire un Menu. */
-export interface IconButtonProps {
+export interface IconButtonProps extends Omit<ComponentPropsWithRef<"button">, "aria-label" | "children" | "className" | "type"> {
   icon: IconName;
   label: string;
   shortcut?: string;

@@ -35,8 +35,10 @@ export function Button({ variant = "secondary", size = "md", icon, loading = fal
     </>
   );
   if (href !== undefined && !disabled && !loading) {
+    // The attributes shared by the two elements; their handlers differ only in the type of the element.
+    const shared = { ...rest, onClick } as unknown as ComponentPropsWithRef<"a">;
     return (
-      <a className={className} href={href}>
+      <a {...shared} className={className} href={href}>
         {content}
       </a>
     );
