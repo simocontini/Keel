@@ -17,7 +17,7 @@ export interface DrawerProps {
 }
 
 /**
- * Puts the focus on the first field, or on the panel when there is none. On the close button it would open its tooltip,
+ * Puts the focus on the first field that takes it, or on the panel when there is none. On the close button it would open its tooltip,
  * and the first Esc would close the tooltip instead of the panel.
  * @param event sent by Radix when the panel opens, on the panel itself
  */
@@ -25,7 +25,12 @@ function focusFirstField(event: Event) {
   event.preventDefault();
   const panel = event.currentTarget;
   if (!(panel instanceof HTMLElement)) return;
-  (panel.querySelector<HTMLElement>(".k-drawer__body :is(input, select, textarea):not(:disabled)") ?? panel).focus();
+  // The browser refuses the focus to a hidden field, so each one is tried in order.
+  for (const field of panel.querySelectorAll<HTMLElement>(".k-drawer__body :is(input, select, textarea):not(:disabled)")) {
+    field.focus();
+    if (document.activeElement === field) return;
+  }
+  panel.focus();
 }
 
 /** Side panel to edit or inspect a record. Esc and the overlay call `onClose`. */

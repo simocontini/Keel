@@ -95,6 +95,22 @@ describe("focus", () => {
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Nome" }));
   });
 
+  it("skips the fields of a drawer that cannot take the focus", () => {
+    render(
+      <Drawer open title="Modifica utente" onClose={noop}>
+        <input type="hidden" name="id" />
+        <fieldset disabled><input aria-label="Codice" /></fieldset>
+        <FormField label="Nome" name="name" value="" onChange={noop} />
+      </Drawer>,
+    );
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Nome" }));
+  });
+
+  it("starts from the panel when no field of a drawer can take the focus", () => {
+    render(<Drawer open title="Dettaglio" onClose={noop}><input type="hidden" name="id" /></Drawer>);
+    expect(document.activeElement).toBe(screen.getByRole("dialog"));
+  });
+
   it("moves to Annulla when a bulk deletion asks for confirmation, and back", () => {
     render(<BulkActionBar count={2} noun={{ one: "utente", many: "utenti" }} actions={[]} onClear={noop} onDelete={noop} />);
     fireEvent.click(screen.getByRole("button", { name: "Elimina" }));
@@ -116,6 +132,15 @@ describe("controls", () => {
     render(<form onSubmit={onSubmit}><Button type="submit" loading>Salva</Button></form>);
     fireEvent.click(screen.getByRole("button", { name: /Salva/ }));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("passes the other attributes to a button that is a link", () => {
+    const onKeyDown = vi.fn();
+    render(<Button href="/aiuto" id="help" title="Guida" onKeyDown={onKeyDown}>Apri guida</Button>);
+    const link = screen.getByRole("link", { name: "Apri guida" });
+    expect([link.id, link.title, link.getAttribute("href")]).toEqual(["help", "Guida", "/aiuto"]);
+    fireEvent.keyDown(link, { key: "a" });
+    expect(onKeyDown).toHaveBeenCalledOnce();
   });
 
   it("does not follow a link while it is loading", () => {
