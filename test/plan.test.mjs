@@ -70,4 +70,23 @@ describe("verified feature plans", () => {
     assert.match(inspect(snapshot(PLAN, { [CODE]: "source" })), /P1.*test/i);
     assert.match(inspect(snapshot(PLAN, { ...SOURCE, [TEST]: SOURCE[TEST].replace("it(", "it.skip(") })), /P1.*test/i);
   });
+
+  it("requires a new revision for a silent rewrite", () => {
+    const repo = snapshot(PLAN.replaceAll("[x]", "[ ]").split("## Evidence")[0]);
+    repo.write({ [SPEC]: PLAN });
+    repo.commit("docs: record progress only");
+    assert.equal(inspect(repo), "");
+    const edit = PLAN.replace("zero.", "one.");
+    const invalid = snapshot(PLAN);
+    invalid.write({ [SPEC]: edit });
+    invalid.commit("docs: quietly change the agreement");
+    assert.match(inspect(invalid), /revision/i);
+    const revised = edit.replace("## Evidence", "- R2 | Change initial count.\n\n## Evidence").replace("| R1 |", "| R2 |");
+    repo.write({ [SPEC]: revised });
+    repo.commit("docs: agreed revision");
+    assert.equal(inspect(repo), "");
+    repo.write({ [SPEC]: revised.replace("Initial checklist.", "Changed history.") });
+    repo.commit("docs: rewrite the old revision");
+    assert.match(inspect(repo), /history/i);
+  });
 });
