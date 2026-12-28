@@ -118,7 +118,9 @@ export function checkSpecs({ cwd, base, config }) {
   const specErrors = specifications
     .filter((file) => fs.existsSync(path.join(cwd, file)) && countAcceptanceCriteria(fs.readFileSync(path.join(cwd, file), "utf8")) === 0)
     .map((file) => `${file} has no list item under an "Acceptance criteria" heading (TST-2).`);
-  specErrors.push(...checkPlans({ cwd, base }, specifications));
+  const paths = git(["diff", "--no-renames", "--name-only", "-z", `${base}...HEAD`], cwd, false).split("\0").filter(Boolean);
+  const scope = touchedFeatures(paths, config.specs);
+  specErrors.push(...checkPlans({ cwd, base, specsDir }, paths, scope));
   const features = touchedFeatures(changed, config.specs);
   const commits = features.size > 0 ? commitFiles(base, cwd) : [];
   const featureErrors = [...features].map(([name, files]) => checkFeature({ cwd, base, name, files, specsDir, commits, changed })).filter((error) => error !== null);

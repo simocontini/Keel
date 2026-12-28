@@ -1,4 +1,5 @@
 /** Compare the agreement in Git. Human review still authenticates chat approval. */
+import path from "node:path";
 import { git, showFile } from "./git.mjs";
 import { inspectPlan, readAgreement } from "./plan.mjs";
 
@@ -29,16 +30,46 @@ function checkHistory(history, errors) {
   }
 }
 
-/** Collect plan errors for a committed change including intermediate edits on this branch. */
-export function checkPlans({ cwd, base }, files) {
+function planFiles({ cwd, start, specsDir }, paths, features) {
+  // Include deletions and plans created then removed in this range, even if the net diff is empty.
+  const log = git(["log", "--format=", "--name-only", "-z", `${start}..HEAD`, "--", specsDir], cwd, false);
+  const files = new Set([...paths, ...log.split("\0")].filter((file) =>
+    file.startsWith(`${specsDir}/`) && file.endsWith(".md") && !path.posix.basename(file).startsWith("_")));
+  for (const file of features) files.add(file);
+  return files;
+}
+
+function readPlan(context, file, required) {
+  const { cwd } = context;
+  const history = readHistory(context, file);
+  if (!required && !history.some((entry) => entry.active)) return null;
+  const text = showFile("HEAD", file, cwd);
+  if (!text || !readAgreement(text).active) return { files: [], errors: ["Missing the complete Plan. Restore it or migrate the legacy spec."] };
+  const plan = inspectPlan(text, cwd);
+  checkHistory(history, plan.errors);
+  return plan;
+}
+
+/** Validate recorded plans and exact changed paths, including deletions and both sides of renames. */
+export function checkPlans({ cwd, base, specsDir }, paths, scope) {
   const start = git(["merge-base", base, "HEAD"], cwd);
+  const context = { cwd, start, specsDir };
+  const initialized = showFile(start, ".framework/project.json", cwd) !== null;
+  const features = new Set([...scope.keys()].map((name) => `${specsDir}/${name}.md`));
+  const allowed = new Set();
   const errors = [];
-  for (const file of files) {
-    const history = readHistory({ cwd, start }, file);
-    if (!history.some((entry) => entry.active)) continue;
-    const plan = inspectPlan(showFile("HEAD", file, cwd) ?? "", cwd);
-    checkHistory(history, plan.errors);
+  for (const file of planFiles(context, paths, features)) {
+    const plan = readPlan(context, file, initialized && features.has(file));
+    if (!plan) continue;
+    if (features.has(file) && !paths.includes(file)) plan.errors.push("Refresh the plan and evidence for this feature change.");
     errors.push(...plan.errors.map((error) => `${file}: ${error}`));
+    allowed.add(file);
+    for (const entry of plan.files) allowed.add(entry);
+  }
+  if (allowed.size) {
+    for (const file of paths) {
+      if (!allowed.has(file)) errors.push(`Unplanned path: ${file}. Reconcile scope with the approved tasks.`);
+    }
   }
   return errors;
 }

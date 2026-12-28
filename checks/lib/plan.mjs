@@ -9,6 +9,11 @@ const HEADINGS = new Map([
   ["revisions", "revisions"], ["revisioni", "revisions"], ["evidence", "evidence"], ["esiti", "evidence"],
 ]);
 
+function recordAgreement(lines, section, line) {
+  if (!line || section === "revisions" || section === "evidence") return;
+  lines.push(section === "plan" ? line.replace(/^- \[[xX ]\] /u, "- ") : line);
+}
+
 function sections(text, errors) {
   const groups = { agreement: [] };
   let section;
@@ -20,9 +25,7 @@ function sections(text, errors) {
       if (section && groups[section]) errors.push(`Duplicate section: ${heading[1]}.`);
       if (section) groups[section] = [];
     } else if (line && section) groups[section].push(line);
-    if (line && section !== "revisions" && section !== "evidence") {
-      groups.agreement.push(section === "plan" ? line.replace(/^- \[[xX ]\] /u, "- ") : line);
-    }
+    recordAgreement(groups.agreement, section, line);
   }
   return groups;
 }
