@@ -10,7 +10,7 @@ import { classifyProject, hookOutput, sessionHint } from "../plugins/keel/script
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PLUGIN = path.join(ROOT, PLUGIN_DIR);
-const COMMANDS = ["keel-new", "keel-feature", "keel-fix", "keel-done", "keel-help"];
+const COMMANDS = ["keel-new", "keel-feature", "keel-fix", "keel-done", "keel-help", "keel-plan", "keel-build", "keel-research", "keel-design", "keel-review", "keel-verify"];
 const FRAMEWORK_SKILLS = fs.readdirSync(path.join(ROOT, "skills"));
 const SKILL_REFERENCE = /`([a-z][a-z0-9]*(?:-[a-z0-9]+)*)` skill|skill `([a-z][a-z0-9]*(?:-[a-z0-9]+)*)`|[Ff]ollow(?: the)? `([a-z][a-z0-9-]*)`/g;
 
@@ -73,7 +73,7 @@ describe("keel plugin skills", () => {
     assert.ok(FRAMEWORK_SKILLS.every((name) => !name.startsWith(COMMAND_PREFIX)), "framework skill names must not start with keel-");
   });
 
-  it("define the five commands, run only when the user types them", () => {
+  it("define the guided commands, run only when the user types them", () => {
     const commandDirs = fs.readdirSync(path.join(PLUGIN, "skills")).filter((name) => name.startsWith(COMMAND_PREFIX)).sort();
     assert.deepEqual(commandDirs, [...COMMANDS].sort());
     for (const name of COMMANDS) {

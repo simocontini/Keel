@@ -73,7 +73,10 @@ describe("skills", () => {
       "tdd": ["plan-work", "verify-done", "debug-systematically"],
       "debug-systematically": ["tdd", "verify-done"],
       "write-spec": ["plan-work", "new-feature"],
-      "plan-work": ["write-spec", "tdd", "verify-done"],
+      "plan-work": ["write-spec", "execute-plan"],
+      "execute-plan": ["plan-work", "tdd", "verify-done", "new-feature", "debug-systematically"],
+      "guided-change": ["plan-work", "execute-plan", "deliver-change", "technical-research", "architecture-design"],
+      "deliver-change": ["verify-change", "verify-done", "review-change", "update-docs"],
       "verify-done": ["debug-systematically", "review-change", "update-docs"],
       "review-change": ["security-review", "refactor-complexity", "tdd", "debug-systematically", "verify-done", "update-docs"],
       "adopt-keel": ["bootstrap-mvp", "refactor-complexity", "write-spec", "write-adr"],
@@ -85,7 +88,7 @@ describe("skills", () => {
     }
     for (const file of ["AGENTS.md", "templates/AGENTS.md"]) {
       const text = fs.readFileSync(path.join(ROOT, file), "utf8");
-      for (const name of ["write-spec", "plan-work", "tdd", "debug-systematically", "verify-done", "review-change", "update-dependency", "adopt-keel"]) {
+      for (const name of ["guided-change", "write-spec", "plan-work", "tdd", "debug-systematically", "verify-done", "review-change", "update-dependency", "adopt-keel"]) {
         assert.ok(text.includes(`\`${name}\``), `${file} calls ${name}`);
       }
     }

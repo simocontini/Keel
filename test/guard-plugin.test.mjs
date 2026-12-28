@@ -26,6 +26,17 @@ describe("guard policy: bash", () => {
     assert.equal(decideBash("pnpm install --frozen-lockfile"), null);
   });
 
+  it("keeps PR approval, merging and production in human hands", () => {
+    assert.equal(decideBash("gh pr merge 14 --squash").decision, "deny");
+    assert.equal(decideBash("gh pr review 7 --approve").decision, "deny");
+    assert.equal(decideBash("gh pr review 1 -a").decision, "deny");
+    assert.equal(decideBash("vercel deploy --prod").decision, "ask");
+    assert.equal(decideBash("pnpm run deploy:production").decision, "ask");
+    assert.equal(decideBash("gh pr view 1"), null);
+    assert.equal(decideBash("gh pr review 7 --comment"), null);
+    assert.equal(decideBash("gh pr create --draft"), null);
+  });
+
   it("denies bypasses and schema push, asks on force push", () => {
     assert.equal(decideBash("git commit --no-verify -m x").decision, "deny");
     assert.equal(decideBash("pnpm drizzle-kit push").decision, "deny");
