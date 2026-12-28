@@ -12,6 +12,8 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 
 ## Inizia qui
 
+> Il flusso guidato richiede Keel 0.6. Per provarlo prima del rilascio, usa lo SHA completo della revisione al posto del tag stabile v0.5.0 anche per il plugin.
+
 **Con Claude Code** (consigliato se è la prima volta):
 
 1. Crea una cartella vuota per il tuo prodotto e apri Claude Code al suo interno.
@@ -23,14 +25,19 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 3. Scrivi `/keel-new` seguito da cosa vuoi costruire, per esempio `/keel-new una dashboard admin per il mio negozio`.
    Claude controlla gli strumenti, crea il progetto, ti fa qualche domanda e apre la prima pull request.
 
-Poi, per ogni modifica:
+Dopo la configurazione puoi descrivere la modifica in italiano. Prova con «Aggiungi alla lista un pulsante per esportare i risultati filtrati». In modalità **Bilanciata**, l'agente legge il progetto, presenta il piano e aspetta il tuo consenso prima di modificare i file. Rispondi «Approvo» per avviare lo sviluppo. Dopo i controlli ricevi le prove e una pull request in bozza o un riepilogo locale. La revisione e il rilascio restano a una persona.
 
-| Comando | Quando |
+Puoi anche richiedere una singola fase. Vedi [modalità e verifiche](docs/methodology/workflow.it.md#modifiche-guidate).
+
+| Comando facoltativo | Risultato |
 |---|---|
-| `/keel-feature <idea>` | una nuova funzione: spec, test prima, codice |
-| `/keel-fix <problema>` | un errore o un controllo che fallisce |
-| `/keel-done` | esegue tutti i controlli, rivede e apre la pull request |
-| `/keel-help` | ti dice a che punto è il progetto e cosa fare dopo |
+| `/keel-research`, `/keel-design` | Fonti tecniche o confronto tra soluzioni |
+| `/keel-plan <richiesta>` | Solo il piano, senza scrivere nel progetto |
+| `/keel-build <piano>` | Esecuzione del piano concordato e consegna |
+| `/keel-feature <idea>`, `/keel-fix <problema>` | Flusso completo per una funzione o una correzione |
+| `/keel-verify`, `/keel-review` | Verifiche o revisione senza correzioni automatiche |
+| `/keel-done` | Verifica e consegna del lavoro esistente |
+| `/keel-help` | Stato e prossimo passo |
 
 Se un altro plugin usa già uno di questi nomi, scrivilo con il prefisso del plugin, per esempio `/keel:keel-new`.
 In un progetto che ha già del codice, `/keel-new` propone di aggiungere Keel senza riscrivere il tuo codice.
@@ -51,7 +58,7 @@ In un progetto che ha già del codice, `/keel-new` propone di aggiungere Keel se
 | Costituzione | `templates/AGENTS.md` | Principi e regole inderogabili da cui parte ogni progetto |
 | Standard | `standards/` | Regole con ID stabili: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profilo `ts-fullstack` con la struttura delle cartelle FE/BE |
 | Metodologia | `docs/methodology/` | Flusso a stati, classi di compito S/M/L, Definition of Done |
-| Skill | `skills/` | `write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`, `verify-done`, `review-change`, `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`, `write-adr`, `adopt-keel`, `bootstrap-mvp` |
+| Skill | `skills/` | `guided-change`, `technical-research`, `architecture-design`, `execute-plan`, `verify-change`, `deliver-change`, `write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`, `verify-done`, `review-change`, `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`, `write-adr`, `adopt-keel`, `bootstrap-mvp` |
 | Controlli | `eslint/`, `checks/`, `bin/` | Preset ESLint (complessità, dimensioni, nomi, confini fra livelli, JSDoc) e controlli `keel-check` (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
 | Template | `templates/` | Workflow CI, template PR, CODEOWNERS, template ADR, configurazione `.framework/` |
 | Installer | `installer/`, `bin/keel.mjs` | `keel init/sync/status`: copia delle regole, skill e adattatori per Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |

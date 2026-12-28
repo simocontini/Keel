@@ -12,6 +12,8 @@ runtime and builds its own starter. Use optional blueprints for development tool
 
 ## Start here
 
+> Guided changes require Keel 0.6. Before release, use the full commit SHA instead of the stable v0.5.0 tag for both the package and plugin.
+
 **With Claude Code** (recommended if this is your first time):
 
 1. Create an empty folder for your product and open Claude Code in it.
@@ -23,14 +25,19 @@ runtime and builds its own starter. Use optional blueprints for development tool
 3. Type `/keel-new` followed by what you want to build, for example `/keel-new an admin dashboard for my shop`.
    Claude checks your tools, creates the project, asks a few questions and opens the first pull request.
 
-Then, for every change:
+Once set up, describe a change in plain language. Try “Add a button to export the filtered results”. In **balanced** mode the agent inspects the project, proposes a plan and waits for approval before editing. Say “Approved” to start work. After verification you get evidence and a draft PR or local handoff. A person reviews and releases.
 
-| Command | When |
+You can also request one phase. See [modes and verification](docs/methodology/workflow.en.md#guided-changes).
+
+| Optional command | Result |
 |---|---|
-| `/keel-feature <idea>` | a new feature: spec, tests first, code |
-| `/keel-fix <problem>` | a bug or a failing check |
-| `/keel-done` | run every check, review and open the pull request |
-| `/keel-help` | see where the project is and what comes next |
+| `/keel-research`, `/keel-design` | Technical evidence or a design comparison |
+| `/keel-plan <request>` | Proposal only, without writing to the project |
+| `/keel-build <plan>` | Execute the agreed plan and hand it over |
+| `/keel-feature <idea>`, `/keel-fix <problem>` | Full workflow for a feature or fix |
+| `/keel-verify`, `/keel-review` | Verification or review without automatic fixes |
+| `/keel-done` | Verify and hand over existing work |
+| `/keel-help` | Status and next step |
 
 If another plugin already uses one of these names, type it with the plugin prefix, for example `/keel:keel-new`.
 In an existing codebase, `/keel-new` offers to add Keel without rewriting your code.
@@ -51,7 +58,7 @@ In an existing codebase, `/keel-new` offers to add Keel without rewriting your c
 | Constitution | `templates/AGENTS.md` | Principles and hard rules every project starts from |
 | Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
-| Skills | `skills/` | `write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`, `verify-done`, `review-change`, `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`, `write-adr`, `adopt-keel`, `bootstrap-mvp` |
+| Skills | `skills/` | `guided-change`, `technical-research`, `architecture-design`, `execute-plan`, `verify-change`, `deliver-change`, `write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`, `verify-done`, `review-change`, `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`, `write-adr`, `adopt-keel`, `bootstrap-mvp` |
 | Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `keel-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
 | Installer | `installer/`, `bin/keel.mjs` | `keel init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |

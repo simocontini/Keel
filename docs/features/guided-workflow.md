@@ -26,5 +26,5 @@ No application UI. Claude commands and agent replies use the user's language.
 ## Plan
 - [x] Validate configuration and exercise the CLI with temporary Git projects (2, 4).
 - [x] Route existing and new commands to shared skills and protect handoff (1, 3, 5).
-- [ ] Test installation and sync, regenerate plugin copies and document both languages (6).
-- [ ] Rehearse a complete local run and record what still needs human review (1–6).
+- [x] Test installation and sync, regenerate plugin copies and document both languages (6).
+- [x] Rehearse a complete local run and record what still needs human review (1–6).

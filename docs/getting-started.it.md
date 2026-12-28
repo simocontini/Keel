@@ -6,8 +6,7 @@ Con Claude Code la strada più breve è il plugin `keel`: apri Claude Code in un
 cartella vuota, esegui `/plugin marketplace add simocontini/Keel` e
 `/plugin install keel@keel`, poi `/keel-new` seguito da cosa vuoi costruire.
 Il comando controlla Node.js, pnpm e Git, esegue `keel new` e la skill
-`bootstrap-mvp` descritta sotto. `/keel-feature`, `/keel-fix`, `/keel-done` e
-`/keel-help` guidano poi ogni modifica (vedi la [sezione 3](#3-plugin-per-claude-code)).
+`bootstrap-mvp` descritta sotto. Dopo la configurazione, descrivi le modifiche in linguaggio naturale.
 Il resto di questa sezione vale per ogni agente.
 
 Per un nuovo prodotto (MVP) non installare il framework a mano e non
@@ -127,10 +126,9 @@ e Claude Code propone di installarli dopo che hai accettato la fiducia nella car
 claude plugin marketplace add simocontini/Keel
 claude plugin install keel@keel --scope project
 ```
-Il plugin `keel` ([ADR-0010](adr/0010-claude-code-plugin.md)) porta le skill di Keel in Claude Code, quindi
-l'installer non le copia più in `.claude/skills/`, e cinque comandi che Claude esegue solo quando li scrivi:
-`/keel-new`, `/keel-feature`, `/keel-fix`, `/keel-done` e `/keel-help`. A inizio sessione dice a Claude a che punto
-del flusso è la cartella e quale comando serve. Dipende da `keel-guard`, che si installa insieme.
+Il plugin `keel` include le skill condivise e abilita `keel-guard`. All'avvio ricorda a Claude di usare `guided-change` nelle richieste ordinarie. I comandi espliciti restano facoltativi. Usa `/keel-plan` per fermarti alla proposta, `/keel-build` per riprendere un piano concordato e `/keel-help` per l'elenco completo. Vedi [modalità e verifiche](methodology/workflow.it.md#modifiche-guidate).
+
+**Aggiornamento a 0.6.** Il comando di installazione con v0.5.0 si riferisce alla versione stabile precedente. Prima del rilascio sostituisci il tag con lo SHA completo del commit Keel verificato. Aggiorna la dipendenza e l'approvazione corrispondente, installa e controlla `pnpm exec keel sync --dry-run` prima di `pnpm exec keel sync`. Con una dipendenza ufficiale Git HTTPS fissata a uno SHA, l'installer imposta lo stesso riferimento per il marketplace. Aggiorna il plugin e riapri la sessione. Il progetto mantiene il suo `AGENTS.md`. Riporta la sezione “Change requests in an initialized project” da [templates/AGENTS.md](../templates/AGENTS.md) e integra gli aggiornamenti ai template della specifica e della PR salvando le personalizzazioni.
 
 Hook di `keel-guard`: lint di ogni file modificato (gli errori tornano a Claude); blocco di `eslint-disable`/`@ts-ignore`, test
 saltati, `--no-verify`, push dello schema, `curl | sh`, scritture su `.env`/chiavi e sui file gestiti; richiesta di
