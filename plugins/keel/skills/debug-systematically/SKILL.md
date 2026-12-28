@@ -13,6 +13,8 @@ NO FIX WITHOUT A ROOT CAUSE, NO BUG FIX WITHOUT A REGRESSION TEST
 
 Guessing is slower than investigating, even for "obvious" bugs and under time pressure. Finish each phase before the next.
 
+When a user reports a new bug, start with `guided-change`. During planning limit sections 1–3 to read-only evidence and stop before writing or running mutating probes. Section 4 is for approved execution or a failure within an already authorized step.
+
 ## 1. Root cause
 1. **Read the error completely**: message, stack trace, file and line, rule ID of a failed check.
 2. **Reproduce it** with the narrowest command: one test (`pnpm --filter <app> exec vitest run <file> -t "<name>"`), one check (`pnpm exec keel-check <check> --base origin/main`), one request. Not reproducible → gather more data; do not guess.

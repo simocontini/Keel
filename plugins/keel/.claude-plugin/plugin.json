@@ -1,8 +1,8 @@
 {
   "name": "keel",
   "displayName": "Keel",
-  "version": "0.5.0",
-  "description": "Keel AI framework for Claude Code: guided commands (/keel-new, /keel-feature, /keel-fix, /keel-done, /keel-help), the Keel skills and a session-start hint. Enables keel-guard.",
+  "version": "0.6.0",
+  "description": "Keel AI framework for Claude Code: guided changes, read-only planning, test-first execution and verified handoff. See /keel-help for commands. Enables keel-guard.",
   "author": { "name": "simocontini" },
   "homepage": "https://github.com/simocontini/Keel",
   "repository": "https://github.com/simocontini/Keel",

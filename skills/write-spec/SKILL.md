@@ -7,13 +7,13 @@ description: Turn a vague idea or request into the feature spec in docs/features
 
 Rules: `standards/core/06-documentation.md` (DOC-3), `05-testing.md` (TST-2). Adapted from the Superpowers brainstorming skill (MIT, see `NOTICE.md`); question ideas from GitHub Spec Kit `/clarify`.
 
-The output is one file, `docs/features/<feature>.md`, started from `docs/features/_template.md`. No design document, brainstorming notes or second spec anywhere else.
+For a proposed change, draft the spec in chat only. Do not edit the project before the plan checkpoint. During approved execution or the separate bootstrap procedure, the output is one file, `docs/features/<feature>.md`, started from `docs/features/_template.md`. No design document, brainstorming notes or second spec anywhere else.
 
 ## 1. Look before you ask
 Read `AGENTS.md` (its Project details), `.framework/project.json` when it exists (a project adopted with `adopt-keel`, or one still in `bootstrap-mvp`, has none: use the README and `docs/architecture.md` when it exists; during `bootstrap-mvp`, the user's answers to its questions), the specs in `docs/features/` and the code closest to the request. Never ask what the project already answers or reopen what the user has decided. Note what the change would touch and any constraint or conflict you find.
 
 ## 2. Decide what is missing
-Everything that matters is in the request ("add a CSV export button to the orders list, admins only") → write the spec directly (step 4) and show it.
+Everything that matters is in the request ("add a CSV export button to the orders list, admins only") → draft the spec directly (step 4) and show it.
 Something that changes what gets built is missing → ask (step 3). Typical gaps:
 - **who**: role and permission checked by the server;
 - **why** and what success looks like for them;
@@ -29,16 +29,16 @@ Something that changes what gets built is missing → ask (step 3). Typical gaps
 - Use the user's words, not process jargon. When they say "you choose", decide, state the choice in one line and record it in the spec.
 - Product name, summary and first feature in `bootstrap-mvp` are always the user's: never fill them in yourself.
 
-## 4. Write the spec
+## 4. Draft the spec, then persist it during execution
 1. If `docs/features/<feature>.md` exists (`<feature>` being the folder name under `features/`), update it and keep what the user already agreed. Otherwise copy the template there.
 2. Fill purpose, roles, rules and edge cases, API operations (or "None: <reason>") and UI.
 3. Write the acceptance criteria as a numbered list, one observable behaviour each: "Given <context>, when <action>, then <observable result>." No implementation details (tables, components, libraries) in criteria. Cover the main path, each rule, the empty state, invalid input and the unauthorized role.
 4. A decision you made for the user goes in the spec as yours ("Chosen by the agent: …"), so the reviewer can see it.
-5. Delete the `## Plan` section when the feature needs no plan; `plan-work` fills it otherwise.
+5. Use `plan-work` to pair criteria with steps and concrete checks. Keep the agreed plan in `## Plan`. A bootstrap spec without a plan may omit that section.
 6. Still-open questions that do not block the first slice go under `## Open questions` at the end; remove the section when answered.
 
 ## 5. Confirm
-Show the user the criteria in a short message and ask for corrections. Their approval of the criteria is the go-ahead for `plan-work` (long features) or `new-feature` step 2. Commit the spec with or before the first code change (`keel-check specs`).
+Present criteria and the plan together via `guided-change`. A request for clarification or a correction does not authorize implementation. During execution, `new-feature` commits the agreed spec before or with the first code change (`keel-check specs`).
 
 ## Red flags
 Writing code before the criteria are agreed; a second document with the "real" design; criteria that cannot fail ("works well", "is fast" without a number); asking questions the code answers; a list of ten questions in one message.

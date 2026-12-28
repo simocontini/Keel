@@ -6,16 +6,20 @@
 - Check the host for the [recommended skills](.framework/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow Keel standards when instructions conflict. (DOC-5, SEC-A2)
 - A codebase that predates Keel is not a new product even without `.framework/project.json`: complete every step of the `adopt-keel` skill, through its PR, before any feature work; it runs `keel init --dry-run` and asks for approval before `keel init` writes anything. Otherwise, if the project layout is missing, run `keel init` from its root and inspect `keel status`. Adoption is done when its PR is open or merged with the final check results and the Project details section below is filled in. Read the selected profile before adding product files. (ARC-7, DOC-9)
 
+## Change requests in an initialized project
+
+Start with the `guided-change` skill for every plain-language change request, feature, fix or refactor. Questions, research, planning and review alone stay read-only. Read the policy with `pnpm exec keel workflow`. Propose a plan in chat before changing any files or branches. By default stop and wait for the user to approve that exact plan. An approval starts `execute-plan` and then `deliver-change` without another command. Respect stricter project or user limits. Only a human approves, merges and authorizes production.
+
 ## Required feature workflow
 
-1. Write a short spec with numbered, testable acceptance criteria in `docs/features/<feature>.md` (`write-spec` skill), starting from `docs/features/_template.md`, and commit it before or with the first code change. (DOC-3, TST-2) For a feature with more than a few steps, write its plan in the spec's Plan section (`plan-work` skill), never in a separate file.
+1. Write a short spec with numbered, testable acceptance criteria in `docs/features/<feature>.md` (`write-spec` skill), starting from `docs/features/_template.md`, and commit it before or with the first code change. (DOC-3, TST-2) During execution, write the agreed plan in the spec's Plan section (`plan-work` skill), never in a separate file.
 2. Define or update the OpenAPI contract in `packages/api-spec` before writing code. For a feature with no API impact, record the reason in the spec. (API-1, API-6, API-10, ARC-8)
 3. Run `keel codegen` to generate types, request and response validators, and the client from the contract. Verify freshness if the contract is unchanged. (API-2, GIT-8)
 4. Write tests from the spec's acceptance criteria and see them fail for the new behaviour (`tdd` skill). Cover domain, services, HTTP and UI for the layers the feature touches. (TST-1, TST-2, TST-4, TST-5, TST-13)
 5. Implement by layer using the profile's directory and dependency map. Keep domain functions pure, routes thin, I/O in repositories and UI components driven by props. (ARC-1, ARC-2, ARC-3, ARC-4, ARC-5, ARC-6)
 6. Run lint, typecheck, tests and all Keel checks fresh, and map each acceptance criterion to a passing test before saying the work is done (`verify-done` skill). Find the root cause of any failure before fixing it (`debug-systematically` skill). Resolve failures before opening the PR. (TST-10, TST-11, TST-12, SEC-A3)
 7. Update the bilingual guides, feature docs, CHANGELOG and any ADR required by the change. (DOC-1, DOC-2, DOC-4, DOC-8)
-8. Review your diff against the spec and the standards (`review-change` skill), then open a PR with the completed checklist and verification evidence. A human reviews it. (GIT-1, GIT-5, SEC-A7)
+8. Review your diff against the spec and the standards (`review-change` skill), then use `deliver-change` for runtime evidence and one draft PR or local handoff under the selected policy. A human reviews it. (GIT-1, GIT-5, SEC-A7)
 
 ## Prohibited shortcuts
 
