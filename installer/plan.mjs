@@ -139,11 +139,14 @@ function blueprintEntries(frameworkRoot, blueprints, values) {
  * Tool-specific adapters.
  * @param {string[]} tools selected tools
  * @param {string} version installed framework version
+ * @param {object} manifest consumer package manifest
  * @returns {object[]}
  */
-function toolEntries(tools, version) {
+function toolEntries(tools, version, manifest) {
+  const spec = manifest?.devDependencies?.["@keel/ai-framework"] ?? manifest?.dependencies?.["@keel/ai-framework"];
+  const sha = /^git\+https:\/\/github\.com\/simocontini\/Keel\.git#([a-f0-9]{40})$/u.exec(spec)?.[1];
   const entries = instructionEntries(tools);
-  if (tools.includes("claude")) entries.push({ kind: "json", path: ".claude/settings.json", fragment: claudeSettingsFragment(version) });
+  if (tools.includes("claude")) entries.push({ kind: "json", path: ".claude/settings.json", fragment: claudeSettingsFragment(version, sha) });
   return entries;
 }
 
@@ -169,5 +172,5 @@ export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, b
   const projectName = PACKAGE_NAME.test(name) ? name : scope;
   const values = { PROJECT_NAME: projectName, PROJECT_SCOPE: scope, PROFILE: profile, FRAMEWORK_VERSION: version };
   const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, gates, values })];
-  return [...layoutEntries(profile), ...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools, version)];
+  return [...layoutEntries(profile), ...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools, version, manifest)];
 }

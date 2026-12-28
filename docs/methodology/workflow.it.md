@@ -77,3 +77,33 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 - Quando un controllo fallisce o emerge un bug, l'agente cerca la causa con la
   skill `debug-systematically`, chiude ogni bug con un test di regressione,
   oppure si ferma e lo segnala. Non indebolisce il controllo.
+
+## Modifiche guidate
+
+Dopo la configurazione descrivi la modifica in linguaggio naturale. La skill `guided-change` legge il progetto e prepara una proposta con `write-spec` e `plan-work`. Include obiettivo, rischi, file interessati, passi in ordine e una verifica per ciascun criterio. La proposta resta in chat. Puoi correggerla o annullarla prima che l'agente crei branch, modifichi file, generi contratti o registri commit.
+
+In modalità bilanciata l'approvazione della proposta corrente avvia subito `execute-plan`. L'agente salva il piano nella specifica della funzionalità e inizia dai test. Se cambiano perimetro o rischi, esamina la proposta aggiornata. Nei lavori lunghi riparti dall'ultimo passo verificato e conferma il piano se la conversazione è andata persa. La sola pianificazione si ferma sempre prima dello sviluppo.
+
+Puoi aggiungere la sezione facoltativa `workflow` all'oggetto esistente in `.framework/config.json`. Rivedi le modifiche ai permessi e all'autonomia come il codice.
+
+```json
+{
+  "workflow": { "mode": "balanced", "staging": "off" }
+}
+```
+
+| Modalità | Approvazione del piano | Sviluppo | PR in bozza | Staging se configurato |
+|---|---|---|---|---|
+| `assisted` (assistita) | Manuale | Conferma per ogni fase | Manuale | Conferma prima dell'avvio |
+| `balanced` (bilanciata, predefinita) | Manuale | Automatico | Automatica | Pipeline esistente |
+| `autonomous` (autonoma) | Automatica entro un perimetro chiaro e autorizzato | Automatico | Automatica | Pipeline esistente |
+
+`staging` accetta `off` (predefinito) o `pipeline`. Con la seconda opzione l'agente riporta l'anteprima già autorizzata per il commit verificato. Keel non installa pipeline di deploy. Proteggi la produzione e richiedi una decisione umana separata per il rilascio. Le regole su ADR, permessi, dipendenze e operazioni distruttive valgono in tutte le modalità.
+
+### Verificare una modifica
+
+- `pnpm exec keel workflow` mostra la configurazione effettiva in JSON senza modificare file. Il controllo del progetto rifiuta opzioni sconosciute.
+- Dopo il commit esegui `pnpm exec keel workflow ready --base origin/main` dalla radice. Indica il branch di destinazione effettivo, oppure `main` per un progetto locale. La CLI esegue gli script dichiarati `typecheck`, `lint`, `test`, `build` e l'eventuale `verify:runtime`, poi tutti i controlli Keel. Esegui solo script esaminati in progetti fidati. Usa verifiche isolate e senza richieste interattive. Una modifica a HEAD, alla base o ai file di lavoro invalida il risultato.
+- `verify-change` documenta i risultati osservati su UI, API o CLI e, quando opportuno, acquisisce schermate prive di dati sensibili. Se una verifica richiesta fallisce, è bloccata o non è stata eseguita, la consegna si ferma. `deliver-change` aggiorna una sola PR in bozza o riporta il risultato in locale. Distingue lo stato della CI e dell'anteprima per lo stesso SHA.
+
+L'agente gestisce il consenso in chat. La CLI non può autenticarlo. Per imporre le autorizzazioni usa branch protetti e approvazioni di deploy. Per una prova chiedi una piccola modifica e verifica che prima del consenso il branch e il diff restino invariati. Correggi il piano una volta e approva. Controlla il primo test fallito, il comportamento corretto e le prove locali o nella PR. Uno scenario obbligatorio fallito deve bloccare la consegna.

@@ -1,5 +1,7 @@
 # Skill esterne consigliate
 
+Le procedure di pianificazione, ricerca, progettazione e verifica integrano tecniche di [Replit Agent Skills](https://github.com/replit/agent-skills/tree/669f943ba52f303be5f3ceda5470ca9da12b444b) adattate a Keel. I file `NOTICE.md` conservano le attribuzioni MIT. Queste procedure sono già incluse, senza installazioni aggiuntive.
+
 Alla prima apertura del repository, controlla il catalogo delle skill dello strumento e `keel status`. Segnala all'utente le skill consigliate mancanti, proponi i comandi qui sotto e ottieni un consenso esplicito prima di installare. La procedura rimane disponibile in `AGENTS.md` e nelle skill incluse con Keel. In caso di conflitto segui gli standard Keel.
 
 | Set di skill | Uso nella procedura | Release verificata su fonti ufficiali l'8 dicembre 2026 |

@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PROJECT_FILE, validateProjectSettings } from "../installer/project.mjs";
+import { workflowPolicy } from "./lib/workflow.mjs";
 import { createResult } from "./result.mjs";
 
 /** Environment variable CI sets from `github.event.repository.is_template`. */
@@ -40,11 +41,16 @@ function parseProjectFile(file) {
 
 /**
  * Runs the project check.
- * @param {{ cwd: string, config?: { project?: { required?: boolean } }, env?: Record<string, string | undefined> }} context
+ * @param {{ cwd: string, config?: { project?: { required?: boolean }, workflow?: object }, env?: Record<string, string | undefined> }} context
  * @returns {import("./result.mjs").CheckResult}
  */
 export function checkProject({ cwd, config, env = process.env }) {
   const result = createResult("project");
+  try {
+    workflowPolicy(config?.workflow);
+  } catch (error) {
+    result.errors.push(error.message);
+  }
   const file = path.join(cwd, PROJECT_FILE);
   if (!fs.existsSync(file)) {
     const message = `${PROJECT_FILE} not found: run the bootstrap-mvp skill to create it.`;

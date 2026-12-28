@@ -1,5 +1,7 @@
 # Recommended external skills
 
+Planning, research, design and verification incorporate techniques adapted from [Replit Agent Skills](https://github.com/replit/agent-skills/tree/669f943ba52f303be5f3ceda5470ca9da12b444b). The `NOTICE.md` files retain the MIT attribution. These procedures ship with Keel and need no extra install.
+
 On first opening the repository, inspect the host's available skills and `keel status`. Tell the user which recommended skills are missing, give the commands below, and get explicit permission before installing. The feature procedure remains available through `AGENTS.md` and the skills included with Keel. Follow Keel standards whenever external instructions conflict.
 
 | Skill set | Use in the feature procedure | Upstream release verified on 2026-12-08 |

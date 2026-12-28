@@ -1,4 +1,5 @@
 {
+  "workflow": { "mode": "balanced", "staging": "off" },
   "baseRef": "origin/main",
   "docs": {
     "sourceGlobs": ["apps/**", "packages/**"],

@@ -6,7 +6,7 @@
 /** Top-level entries a fresh workspace may hold before `keel new` (kept in line with installer/create.mjs). */
 const REPLACEABLE = new Set(["README.md", "LICENSE", "replit.md", ".gitignore", ".replit", "replit.nix"]);
 
-const COMMANDS = "/keel-feature for a new feature, /keel-fix for a bug or a failing check, /keel-done to verify and open the pull request, /keel-help to see where the project is";
+const COMMANDS = "/keel-plan for a proposal only, /keel-feature or /keel-fix for guided work, /keel-build for an agreed plan, /keel-done for handoff, /keel-help for all commands";
 
 /**
  * Classifies the project folder.
@@ -31,7 +31,7 @@ export function sessionHint(state) {
   const hints = {
     empty: "[keel] This folder holds no project yet. If the user wants to build a product, suggest the /keel-new command: it creates the project from the Keel starter and asks what to build.",
     starter: "[keel] This is the Keel starter and the product is not set up yet (.framework/project.json has no completed bootstrap). Before any other work, suggest /keel-new: it runs the bootstrap-mvp skill.",
-    keel: `[keel] This is a Keel project: follow AGENTS.md. Suggest the Keel commands when they fit: ${COMMANDS}.`,
+    keel: `[keel] Follow AGENTS.md. For plain-language change requests use guided-change without waiting for a command. Start read-only, check keel workflow and wait for plan approval by default. Human review and production decisions stay separate. Optional commands: ${COMMANDS}.`,
   };
   return hints[state] ?? null;
 }

@@ -15,6 +15,8 @@ NO COMPLETION CLAIM WITHOUT FRESH EVIDENCE
 
 "Should pass", "looks right" and an earlier run are not evidence. If you did not run the command after your last change, you cannot claim its result. A failure is reported as it is and goes to `debug-systematically`; never weaken a gate to get green (TST-7, SEC-A3).
 
+For final verification, `pnpm exec keel workflow ready --base <base>` runs sections 1 and 2 on a clean commit, plus the optional local `verify:runtime` script when declared. Check scripts before running them. For step checks use only section 1. Evidence in section 3 and applicable runtime checks with `verify-change` remain required before delivery.
+
 ## 1. Working-tree checks
 Run the project's own scripts from the repository root; skip a script the project does not declare in `package.json`, and say so:
 
@@ -50,7 +52,7 @@ When no feature spec applies (a class S change, a dependency update, a fix to to
 | Delegated work done | the diff shows the change and the checks pass | the sub-agent said so |
 
 ## 4. When to run what
-- **One plan step** (`plan-work`): its failing tests are already committed, and tests of later steps are not written yet, so the whole suite can pass; run section 1 and the criteria that step covers, then commit the code with the plan tick. No review, docs or PR yet.
+- **One plan step** (`execute-plan`): its failing tests are already committed, and tests of later steps are not written yet, so the whole suite can pass; run section 1 and the criteria that step covers, then commit the code with the plan tick. No review, docs or PR yet.
 - **Before the PR**: run `review-change` and `update-docs` and commit their results first, then sections 1, 2 and 3 on that final commit.
 - **Before telling the user something is fixed or done**: the checks that prove that claim, in this session.
 

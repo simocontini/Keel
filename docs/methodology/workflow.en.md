@@ -76,3 +76,33 @@ When in doubt, pick the higher class. The class is written in the PR template.
 - When a gate fails or a bug appears, the agent finds the cause with the
   `debug-systematically` skill and closes every bug with a regression test, or
   stops and reports. It does not weaken the gate.
+
+## Guided changes
+
+After setup, ask for a change in plain language. The `guided-change` skill reads the project and prepares a proposal using `write-spec` and `plan-work`. It includes scope, risks, affected paths, ordered steps and a check for each criterion. The proposal stays in chat. You can revise or cancel it before any branch, file, generated contract or commit changes.
+
+In balanced mode, approval of the current proposal starts `execute-plan` immediately. It records the plan in the feature spec, then works test first. If the agreed scope or risk changes, review the revised plan. For a long task, resume from the latest verified step and confirm approval again if the conversation was lost. Standalone planning always stops before implementation.
+
+Set the optional `workflow` section in the project's `.framework/config.json`. Merge it into the existing object. Review changes to permissions and autonomy like code.
+
+```json
+{
+  "workflow": { "mode": "balanced", "staging": "off" }
+}
+```
+
+| Mode | Plan approval | Implementation | Draft PR | Staging if configured |
+|---|---|---|---|---|
+| `assisted` | Ask | Confirm each phase | Ask | Confirm before trigger |
+| `balanced` (default) | Ask | Continue | Automatic | Existing pipeline |
+| `autonomous` | Automatic for clear, authorized scope | Continue | Automatic | Existing pipeline |
+
+`staging` accepts `off` (default) or `pipeline`. The latter lets the agent report an existing authorized preview for the checked commit. Keel installs no deployment pipeline. Keep production protected, and require separate human approval for release. Existing ADR, permissions, dependency and destructive action rules apply in every mode.
+
+### Verify a change
+
+- `pnpm exec keel workflow` prints the policy as JSON without editing anything. The project gate rejects unknown workflow options.
+- After committing, run `pnpm exec keel workflow ready --base origin/main` from the project root. Use your actual target, or `main` for a local repository. The CLI runs declared `typecheck`, `lint`, `test`, `build` and optional `verify:runtime` scripts, followed by every Keel check. Only run reviewed scripts in a trusted checkout. Keep runtime checks isolated and non-interactive. Changes to HEAD, base or the working tree invalidate the result.
+- `verify-change` records actual UI, API or CLI results, including sanitized screenshots where appropriate. Required failures, blockers and unrun scenarios prevent handoff. `deliver-change` updates one draft PR or reports locally. It reports CI and preview status for that exact SHA separately.
+
+The agent follows the chat checkpoint. The CLI cannot authenticate consent. Use protected branches and deployment approvals for enforcement. To rehearse, ask for a small change, confirm the branch and diff stay unchanged before approval, revise the plan once, then approve. Check the first failing test, the corrected behaviour and the local or draft PR evidence. A failed runtime scenario should block delivery.

@@ -10,6 +10,7 @@
  *                              start a product: install the framework and record choices in .framework/project.json
  *   keel add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
  *   keel sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
+ *   keel workflow [ready [--base <ref>]]   print the policy or run local verification on a clean commit
  *   keel status                 show installed version, tools and drift
  *   keel codegen [--check]      generate or verify OpenAPI artifacts
  *   keel check <name>          run one or all framework checks
@@ -250,12 +251,13 @@ async function main() {
     if (command === "sync") return runSync(cwd, flags);
     if (command === "status") return runStatus(cwd);
     if (command === "codegen") return await runCodegen(cwd, rest);
+    if (command === "workflow") return await (await import("./workflow.mjs")).runWorkflow(cwd, rest);
     if (command === "check") return await (await import("../checks/cli.mjs")).runChecks(rest);
   } catch (error) {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: Keel <new|init|bootstrap|add|sync|status|blueprints|codegen|check> [options]");
+  console.error("Usage: Keel <new|init|bootstrap|add|sync|status|workflow|blueprints|codegen|check> [options]");
   return 2;
 }
 

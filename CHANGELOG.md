@@ -5,6 +5,11 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- Guided changes in plain language, with a read-only proposal, approval before implementation by default, test-first execution and one draft PR or local handoff. Claude Code adds `/keel-plan`, `/keel-build`, `/keel-research`, `/keel-design`, `/keel-verify` and `/keel-review`. Selected Replit techniques are adapted under MIT in the shared skills.
+- `keel workflow` reports assisted, balanced or autonomous policy. `keel workflow ready` runs declared checks and Keel gates on one clean revision. Optional runtime evidence and preview reporting work with existing project tools. Production remains a human decision.
+- For an official HTTPS dependency pinned to a full Keel commit, the installer aligns the Claude marketplace with that revision. See the [upgrade guide](docs/getting-started.en.md#3-claude-code-plugins) for project-owned files.
+
 ### Fixed
 - Keel Admin UI: `IconButton` and `Button` can open a `Menu`; they now pass the other button attributes and the ref to the element, also when `Button` is a link.
 - Keel Admin UI, keyboard and focus: the theme in `ProfileMenu` is reachable with the arrows, `SegmentedControl` has one tab stop and moves with arrows, Home and End, `Dialog` and `Drawer` give the focus back to the element that opened them, `Drawer` starts from its first field that takes the focus and closes at the first Esc, `BulkActionBar` keeps the focus when it asks for confirmation, and a `Toast` stays while the pointer or the focus is on it.
