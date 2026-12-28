@@ -10,7 +10,7 @@ const HEADINGS = new Map([
 ]);
 
 function sections(text, errors) {
-  const groups = {};
+  const groups = { agreement: [] };
   let section;
   for (const raw of text.split(/\r?\n/u)) {
     const line = raw.trim();
@@ -20,6 +20,9 @@ function sections(text, errors) {
       if (section && groups[section]) errors.push(`Duplicate section: ${heading[1]}.`);
       if (section) groups[section] = [];
     } else if (line && section) groups[section].push(line);
+    if (line && section !== "revisions" && section !== "evidence") {
+      groups.agreement.push(section === "plan" ? line.replace(/^- \[[xX ]\] /u, "- ") : line);
+    }
   }
   return groups;
 }
@@ -163,6 +166,16 @@ function readRevisions(lines, errors) {
   }
   if (!entries.size) errors.push("Record the agreement in Revisions starting at R1.");
   return [...entries.keys()].at(-1);
+}
+
+/** Compare agreed content independently of completion ticks and the result log. */
+export function readAgreement(text) {
+  const group = sections(text, []);
+  return {
+    active: Boolean(group.plan || group.proof || group.revisions),
+    content: group.agreement.join("\n"),
+    history: group.revisions ?? [],
+  };
 }
 
 /** Validate the tasks, proof matrix and recorded outcomes for a single feature document. */
