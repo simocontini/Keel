@@ -109,4 +109,20 @@ describe("verified feature plans", () => {
     legacy.commit("docs: undocumented seventh criterion");
     assert.match(inspect(legacy), /criterion 7.*proof/i);
   });
+
+  it("detects when a plan is attached after implementation or an old result is reused", () => {
+    const repo = createRepo({ [SPEC]: PLAN, ...SOURCE });
+    repo.write({ [CODE]: "export const tasks = 4;" });
+    repo.commit("feat: more tasks");
+    assert.match(inspect(repo), /refresh/i);
+    repo.write({ [SPEC]: PLAN.replace("Three selections counted.", "Still three.") });
+    repo.commit("docs: evidence only");
+    assert.match(inspect(repo), /before.*code|revision/i);
+    const late = createRepo({ [SPEC]: "# Home\n## Acceptance criteria\n1. Count tasks." });
+    late.write(SOURCE);
+    late.commit("feat: tasks");
+    late.write({ [SPEC]: PLAN });
+    late.commit("docs: add the plan late");
+    assert.match(inspect(late), /before.*code/i);
+  });
 });
