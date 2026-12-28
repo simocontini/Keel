@@ -75,11 +75,12 @@ export function instructionEntries(tools) {
  * `keel-guard` hooks plugin from the framework marketplace, pinned to the release tag of the
  * installed framework so that the plugin skills match the vendored rules (ADR-0010).
  * @param {string} version installed framework version
+ * @param {string} [revision] official full Git revision when testing an unreleased build
  * @returns {{ extraKnownMarketplaces: object, enabledPlugins: object }}
  */
-export function claudeSettingsFragment(version) {
+export function claudeSettingsFragment(version, revision) {
   return {
-    extraKnownMarketplaces: { [MARKETPLACE_NAME]: { source: { source: "github", repo: FRAMEWORK_REPO, ref: `v${version}` } } },
+    extraKnownMarketplaces: { [MARKETPLACE_NAME]: { source: { source: "github", repo: FRAMEWORK_REPO, ref: revision ?? `v${version}` } } },
     enabledPlugins: { [`${KEEL_PLUGIN}@${MARKETPLACE_NAME}`]: true, [`${GUARD_PLUGIN}@${MARKETPLACE_NAME}`]: true },
   };
 }

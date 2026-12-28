@@ -4,9 +4,11 @@
  */
 
 const BASH_RULES = [
+  { pattern: /\bgh\s+pr\s+(?:merge\b|review\b[^;&|]*?\s(?:--approve|-a)(?=\s|$|[;&|]))/, decision: "deny", reason: "A human handles PR approval and merge (SEC-A7)." },
   { pattern: /(^|\s)--no-verify(\s|$)/, decision: "deny", reason: "Bypassing git hooks is not allowed (SEC-A3)." },
   { pattern: /\b(?:drizzle-kit|prisma\s+db)\s+push\b/, decision: "deny", reason: "Schema push is forbidden: create a versioned migration (DB-1, skill new-migration)." },
   { pattern: /\b(?:curl|wget)\b[^|]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/, decision: "deny", reason: "Piping downloaded scripts into a shell is not allowed: download, read, then run in a sandbox (SEC-A6)." },
+  { pattern: /\b(?:vercel\b[^;&|]*\s--prod\b|(?:pnpm|npm|yarn)\s+(?:run\s+)?deploy(?::prod(?:uction)?)?\b)/, decision: "ask", reason: "Deployments require explicit human confirmation (SEC-A5). Production belongs to the release pipeline." },
   { pattern: /\bgit\s+push\b.*\s(?:--force(?!-with-lease)|-f)(\s|$)/, decision: "ask", reason: "Force push rewrites shared history (GIT-7): confirm it is your own branch." },
   { pattern: /\b(?:terraform|tofu)\s+(?:apply|destroy)\b|\bpulumi\s+(?:up|destroy)\b|\bkubectl\s+(?:apply|delete|replace|patch)\b/, decision: "ask", reason: "Changing shared infrastructure from a session bypasses review (INF-5): confirm the target is a disposable environment." },
   { pattern: /\bgit\s+push\b.*\b(?:main|master)\b/, decision: "ask", reason: "Pushing to the default branch bypasses review (GIT-1): confirm." },
