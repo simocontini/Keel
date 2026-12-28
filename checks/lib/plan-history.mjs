@@ -39,6 +39,15 @@ function planFiles({ cwd, start, specsDir }, paths, features) {
   return files;
 }
 
+function checkStart({ cwd, start }, file, changes, plan) {
+  const first = git(["log", "--reverse", "--format=%H", `${start}..HEAD`, "--", ...changes], cwd).split("\n")[0];
+  const initial = readAgreement(showFile(start, file, cwd) ?? "");
+  const agreed = readAgreement(showFile(first, file, cwd) ?? "");
+  if (agreed.history.length <= initial.history.length) {
+    plan.errors.push("Refresh the plan with a new revision before or with the first feature code commit.");
+  }
+}
+
 function readPlan(context, file, required) {
   const { cwd } = context;
   const history = readHistory(context, file);
@@ -55,13 +64,13 @@ export function checkPlans({ cwd, base, specsDir }, paths, scope) {
   const start = git(["merge-base", base, "HEAD"], cwd);
   const context = { cwd, start, specsDir };
   const initialized = showFile(start, ".framework/project.json", cwd) !== null;
-  const features = new Set([...scope.keys()].map((name) => `${specsDir}/${name}.md`));
+  const features = new Map([...scope].map(([name, paths]) => [`${specsDir}/${name}.md`, paths]));
   const allowed = new Set();
   const errors = [];
-  for (const file of planFiles(context, paths, features)) {
+  for (const file of planFiles(context, paths, features.keys())) {
     const plan = readPlan(context, file, initialized && features.has(file));
     if (!plan) continue;
-    if (features.has(file) && !paths.includes(file)) plan.errors.push("Refresh the plan and evidence for this feature change.");
+    if (features.has(file)) checkStart(context, file, features.get(file), plan);
     errors.push(...plan.errors.map((error) => `${file}: ${error}`));
     allowed.add(file);
     for (const entry of plan.files) allowed.add(entry);
