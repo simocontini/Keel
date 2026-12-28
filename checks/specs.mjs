@@ -121,7 +121,7 @@ export function checkSpecs({ cwd, base, config }) {
   for (const file of changed.filter((name) => name.startsWith(`${specsDir}/`) && name.endsWith(".md") && !path.posix.basename(name).startsWith("_"))) {
     const text = showFile("HEAD", file, cwd);
     if (/^## (?:Plan|Piano)$/imu.test(text)) {
-      specErrors.push(...inspectPlan(text).errors.map((error) => `${file}: ${error}`));
+      specErrors.push(...inspectPlan(text, cwd).errors.map((error) => `${file}: ${error}`));
     }
   }
   const features = touchedFeatures(changed, config.specs);
