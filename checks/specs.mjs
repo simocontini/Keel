@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { changedFiles, commitMessages, git, showFile } from "./lib/git.mjs";
 import { matchesAny } from "./lib/glob.mjs";
+import { inspectPlan } from "./lib/plan.mjs";
 import { createResult } from "./result.mjs";
 
 const WAIVER = /^Spec-Impact:\s*none\s*[-–—:]\s*(\S.{9,})$/im;
@@ -117,6 +118,12 @@ export function checkSpecs({ cwd, base, config }) {
     .filter((file) => file.startsWith(`${specsDir}/`) && file.endsWith(".md") && !path.posix.basename(file).startsWith("_"))
     .filter((file) => fs.existsSync(path.join(cwd, file)) && countAcceptanceCriteria(fs.readFileSync(path.join(cwd, file), "utf8")) === 0)
     .map((file) => `${file} has no list item under an "Acceptance criteria" heading (TST-2).`);
+  for (const file of changed.filter((name) => name.startsWith(`${specsDir}/`) && name.endsWith(".md") && !path.posix.basename(name).startsWith("_"))) {
+    const text = showFile("HEAD", file, cwd);
+    if (/^## (?:Plan|Piano)$/imu.test(text)) {
+      specErrors.push(...inspectPlan(text).errors.map((error) => `${file}: ${error}`));
+    }
+  }
   const features = touchedFeatures(changed, config.specs);
   const commits = features.size > 0 ? commitFiles(base, cwd) : [];
   const featureErrors = [...features].map(([name, files]) => checkFeature({ cwd, base, name, files, specsDir, commits, changed })).filter((error) => error !== null);
