@@ -12,6 +12,9 @@
 - [ ] 6 Document — docs + CHANGELOG updated, or `Docs-Impact: none - <reason>` in a commit
 
 ## Plan
+- Feature document and agreed revision
+- Changes since approval, reasons and renewed consent if applicable
+- [ ] Reviewed task order, actual diff, test relevance and evidence for this revision
 <!-- Files per layer, contract changes, migrations, risks. -->
 
 ## Security impact

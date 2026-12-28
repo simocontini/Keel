@@ -8,7 +8,7 @@
 
 ## Change requests in an initialized project
 
-Start with the `guided-change` skill for every plain-language change request, feature, fix or refactor. Questions, research, planning and review alone stay read-only. Read the policy with `pnpm exec keel workflow`. Propose a plan in chat before changing any files or branches. By default stop and wait for the user to approve that exact plan. An approval starts `execute-plan` and then `deliver-change` without another command. Respect stricter project or user limits. Only a human approves, merges and authorizes production.
+Start with the `guided-change` skill for every plain-language change request, feature, fix or refactor. Questions, research, planning and review alone stay read-only. Read the policy with `pnpm exec keel workflow`. Present the proposal in chat before changing any files or branches. Show the complete plan before approval. A summary alone is insufficient. Include the revision, scope, exclusions, paths, ordered tasks, risks, rollback and a named test, command and expected result for each criterion. Execute that revision. Stop for renewed consent on a material change. By default stop and wait for the user to approve that exact plan. An approval starts `execute-plan` and then `deliver-change` without another command. Respect stricter project or user limits. Only a human approves, merges and authorizes production.
 
 ## Required feature workflow
 

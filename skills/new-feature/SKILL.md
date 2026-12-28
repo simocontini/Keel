@@ -12,7 +12,7 @@ For a fresh request enter `guided-change` and follow it through handoff. Do not 
 Check the agreed scope and the closest feature against the profile and `docs/methodology/workflow.en.md`. Return to `plan-work` and obtain approval if the scope has changed.
 
 ## 2. Specify
-1. Write the spec with `write-spec`. If `docs/features/<feature>.md` (the folder name under `features/`) already exists, keep its agreed criteria and plan and update it; otherwise copy `docs/features/_template.md` there. Fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. A new spec, or one that had no acceptance criteria at the merge base, is committed before or with the first code change: `keel-check specs` fails otherwise (DOC-3). A spec that already had acceptance criteria at the merge base can also be edited after the code.
+1. Write the spec with `write-spec`. If `docs/features/<feature>.md` (the folder name under `features/`) already exists, keep its agreed criteria and plan and update it; otherwise copy `docs/features/_template.md` there. Fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. A new spec, or one that had no acceptance criteria at the merge base, is committed before or with the first code change: `keel-check specs` fails otherwise (DOC-3). For a planned change, even to an existing feature, record the new revision before writing code. A bootstrap spec without implementation may omit plan sections until the first product change.
 2. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
 3. Keep the approved `## Plan` with the spec. Apply `new-migration` at the agreed step. Follow `execute-plan` for per-step commits and checks.
 
