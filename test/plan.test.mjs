@@ -125,4 +125,15 @@ describe("verified feature plans", () => {
     late.commit("docs: add the plan late");
     assert.match(inspect(late), /before.*code/i);
   });
+
+  it("checks paths in both directions and rejects skipped test options and malformed tasks", () => {
+    const missing = PLAN.replace(CODE, CODE + ", missing.ts");
+    assert.match(inspect(snapshot(missing)), /missing.ts/);
+    const skipped = SOURCE[TEST].replace("() =>", "{ skip: true }, () =>");
+    assert.match(inspect(snapshot(PLAN, { ...SOURCE, [TEST]: skipped })), /P1.*test/i);
+    assert.match(inspect(snapshot(PLAN.replace("## Proof", "* [ ] T3 finish later\n## Proof"))), /task/i);
+    const italian = PLAN.replace("Acceptance criteria", "Criteri di accettazione").replace("## Plan", "## Piano")
+      .replace("## Proof", "## Prove").replace("## Revisions", "## Revisioni").replace("## Evidence", "## Esiti");
+    assert.equal(inspect(snapshot(italian)), "");
+  });
 });
