@@ -89,4 +89,24 @@ describe("verified feature plans", () => {
     repo.commit("docs: rewrite the old revision");
     assert.match(inspect(repo), /history/i);
   });
+
+  it("guards the file scope and preserves bootstrap", () => {
+    const project = ".framework/project.json";
+    const minimal = "# Home\n## Acceptance criteria\n1. Count tasks.\n";
+    assert.equal(inspect(snapshot(minimal, { ...SOURCE, [project]: "{}" })), "");
+    const app = createRepo({ [SPEC]: minimal, [project]: "{}" });
+    app.write(SOURCE);
+    app.commit("feat: bypass the plan");
+    assert.match(inspect(app), /plan/i);
+    const changed = snapshot(PLAN, { ...SOURCE, "src/unrelated.ts": "export const flag = 1;" });
+    assert.match(inspect(changed), /unplanned.*src\/unrelated.ts/i);
+    const existing = createRepo({ [SPEC]: PLAN, ...SOURCE });
+    existing.write({ [SPEC]: minimal });
+    existing.commit("docs: strip the plan");
+    assert.match(inspect(existing), /plan/i);
+    const legacy = createRepo({ [SPEC]: minimal + "## Plan\n- [x] Count tasks." });
+    legacy.write({ [SPEC]: minimal + "7. Show a message.\n## Plan\n- [x] Count tasks." });
+    legacy.commit("docs: undocumented seventh criterion");
+    assert.match(inspect(legacy), /criterion 7.*proof/i);
+  });
 });
