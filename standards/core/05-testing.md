@@ -15,6 +15,7 @@
 | TST-11 | A change to production code in services, domain, routes, repositories or features adds or changes a corresponding test. Use a matching test filename or an explicit source-to-suite mapping. | `keel check tests` |
 | TST-12 | Changed production files meet the project’s per-file line threshold, 80% by default, based on a fresh LCOV report. For an exceptional case, the PR body may include a `Tests-Waiver` line with the reason and evidence for the human reviewer. | `keel check tests` and PR review |
 | TST-13 | UI components have behavioural tests. Database migrations must run twice with zero pending files on the second run. | review and CI |
+| TST-14 | Every criterion of a planned feature maps to a task, a named automated test, a check with an expected result and passing evidence for the current revision. | `keel-check specs` checks structure and test declarations. The project suite runs independently. Reviewers verify coverage, observations and runtime behaviour because a title cannot prove intent. |
 
 ## Test pyramid
 

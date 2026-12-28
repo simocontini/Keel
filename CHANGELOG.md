@@ -6,6 +6,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 ## [Unreleased]
 
 ### Added
+- Agents present the complete plan before approval and keep tasks, test names, expected outcomes and evidence in the same versioned feature spec. The specs check blocks uncovered criteria, unfinished work, stale results, undeclared files and changes without a new revision. See the [migration guide](docs/methodology/workflow.en.md#verified-plans) before changing an existing feature.
 - Guided changes in plain language, with a read-only proposal, approval before implementation by default, test-first execution and one draft PR or local handoff. Claude Code adds `/keel-plan`, `/keel-build`, `/keel-research`, `/keel-design`, `/keel-verify` and `/keel-review`. Selected Replit techniques are adapted under MIT in the shared skills.
 - `keel workflow` reports assisted, balanced or autonomous policy. `keel workflow ready` runs declared checks and Keel gates on one clean revision. Optional runtime evidence and preview reporting work with existing project tools. Production remains a human decision.
 - For an official HTTPS dependency pinned to a full Keel commit, the installer aligns the Claude marketplace with that revision. See the [upgrade guide](docs/getting-started.en.md#3-claude-code-plugins) for project-owned files.

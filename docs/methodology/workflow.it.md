@@ -56,21 +56,7 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
   `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
   4 falliscono come previsto"), così la persona può fermarlo in tempo.
-- Gli stati 0–2 usano `write-spec` quando il lavoro crea o modifica la spec di
-  una funzionalità: lavoro di classe M che cambia il contratto o una spec,
-  lavoro di classe L su una funzionalità e una modifica di classe S al codice di
-  una funzionalità la cui spec manca o non ha criteri di accettazione. Una
-  dipendenza, un'infrastruttura o un'altra modifica di classe L senza una
-  funzionalità dietro non richiede una spec e lo spiega nella PR. In ogni
-  classe, `keel-check specs` rifiuta una spec modificata senza criteri di
-  accettazione e una spec committata dopo la prima modifica al codice della sua
-  funzionalità nel branch, a meno che avesse già criteri di accettazione alla
-  merge base: una spec nuova si scrive prima di quel codice o insieme a esso,
-  mai dopo, mentre una spec già valida alla merge base è venuta prima e si può
-  modificare anche più avanti. Per le funzionalità più lunghe, gli stati 0–2 usano anche
-  `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
-  usa `verify-done`, che collega ogni criterio di accettazione a una prova
-  aggiornata, e `review-change` rilegge il diff prima della PR.
+- Per le funzionalità usa `write-spec` e `plan-work`. Registra il piano completo prima del primo commit di codice. Se la modifica non riguarda una funzionalità, motivala nella PR. Lo stato 5 usa `verify-done` per collegare ogni criterio a una prova aggiornata. Usa `review-change` per esaminare le modifiche.
 - Lo stato 3 segue la skill `tdd`: ogni criterio di accettazione della spec in
   `docs/features/` diventa almeno un test che si vede fallire. La spec resta
   l'unica fonte: nessun piano o elenco di test separato.
@@ -107,3 +93,38 @@ Puoi aggiungere la sezione facoltativa `workflow` all'oggetto esistente in `.fra
 - `verify-change` documenta i risultati osservati su UI, API o CLI e, quando opportuno, acquisisce schermate prive di dati sensibili. Se una verifica richiesta fallisce, è bloccata o non è stata eseguita, la consegna si ferma. `deliver-change` aggiorna una sola PR in bozza o riporta il risultato in locale. Distingue lo stato della CI e dell'anteprima per lo stesso SHA.
 
 L'agente gestisce il consenso in chat. La CLI non può autenticarlo. Per imporre le autorizzazioni usa branch protetti e approvazioni di deploy. Per una prova chiedi una piccola modifica e verifica che prima del consenso il branch e il diff restino invariati. Correggi il piano una volta e approva. Controlla il primo test fallito, il comportamento corretto e le prove locali o nella PR. Uno scenario obbligatorio fallito deve bloccare la consegna.
+
+## Piani verificabili
+
+Prima di qualsiasi modifica presenta il piano completo. Includi obiettivo, esclusioni, ipotesi, file, utenti, effetti, rischi, ripristino e destinazione. Ordina le attività per dipendenza. Per ogni criterio indica il test, il comando e il risultato atteso. Per un refuso può bastare una riga. Per lavori lunghi aggiungi fasi con condizioni di ingresso e uscita, parte corrente e prossimo passo. Separa le consegne indipendenti. Un cambio di perimetro richiede un nuovo consenso anche in modalità autonoma.
+
+Dopo il consenso conserva testo, numeri, file e verifiche in `docs/features/<funzionalità>.md` prima di modificare il codice. L’esempio mostra le sezioni controllate a verifica conclusa. Parti con caselle vuote ed esiti assenti. Restano valide le sezioni dedicate a obiettivo, ruoli, regole, API e interfaccia.
+
+```markdown
+## Criteri di accettazione
+1. Il contatore parte da zero.
+
+## Piano
+Scope: Contatore iniziale sulla home. Nessun salvataggio.
+Risks: La selezione potrebbe sopravvivere al ricaricamento.
+Rollback: Ripristinare la pagina statica.
+- [x] T1 | 1 | - | src/features/home/home.tsx, src/features/home/home.test.tsx | Mostrare e provare il conteggio iniziale.
+- [x] T2 | 1 | T1 | CHANGELOG.md | Provare la pagina e aggiornare le note.
+
+## Prove
+- P1 | 1 | src/features/home/home.test.tsx | starts at zero | pnpm test | Aprendo / si legge zero.
+
+## Revisioni
+- R1 | Primo contatore.
+
+## Esiti
+- P1 | R1 | pass | Test superato e conteggio a zero dopo il ricaricamento in Chromium.
+```
+
+- Una voce per riga. Separa le colonne con una barra verticale e gli elementi di una lista con virgole. Mantieni le tre etichette tecniche in inglese. Elenca i percorsi esatti, anche di documenti, test, file generati, eliminati e rinominati, con vecchio e nuovo nome. La specifica stessa è implicita.
+- Per un’attività indica ID, criteri, dipendenze precedenti o trattino, percorsi e azione. Per una prova indica ID, criteri, file di test o spec JS/TS in Git, titolo letterale di `it` o `test`, comando ed esito atteso. Una prova può coprire più criteri se li verifica davvero. Per un’interazione descrivi anche i passaggi nell’app.
+- Per ogni prova registra ID, revisione, stato e osservazione. Solo `pass` consente la consegna. Lascia incompleti i controlli falliti, bloccati o non eseguiti. Riparti dalla prima attività da verificare con prerequisiti soddisfatti.
+- Per un nuovo accordo mostra la differenza, spiega il motivo, ottieni il consenso e aggiungi la motivazione successiva, ad esempio `- R2 | Aggiungere azzeramento da tastiera.` Conserva lo storico, elimina gli esiti superati e riprova tutto su R2. Spunte ed esiti da soli non richiedono una revisione. Il controllo esamina anche i commit intermedi. Una nota successiva non giustifica una riscrittura precedente.
+- Esegui `pnpm exec keel-check specs --base origin/main` sul lavoro registrato per vedere le omissioni. Un piano aperto blocca la consegna. Alla fine esegui `pnpm exec keel workflow ready --base origin/main` con il repository pulito, indicando la destinazione effettiva. Keel non esegue comandi letti dal documento. Il revisore verifica consenso, pertinenza dei test ed esiti reali.
+
+**Aggiornamento.** Le vecchie specifiche invariate e la configurazione iniziale restano valide. Se alla base comune esiste `.framework/project.json`, ogni modifica al codice di una funzionalità richiede una nuova revisione entro il primo commit di codice. I piani modificati sono verificati anche negli altri progetti. Conserva i requisiti precedenti, numerali, adotta il formato e parti da R1. Per una funzionalità futura durante la configurazione iniziale ometti il piano fino allo sviluppo. Una deroga alla vecchia verifica della specifica non annulla gli errori del piano. Dopo la sincronizzazione confronta i modelli locali con `node_modules/@keel/ai-framework/templates/`. Per tornare indietro ripristina insieme versione del pacchetto, lockfile e adattatori corrispondenti.
