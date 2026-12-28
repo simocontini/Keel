@@ -81,6 +81,21 @@ describe("workflow ready", () => {
     assert.equal(execFileSync("git", ["status", "--porcelain"], { cwd: dir, encoding: "utf8" }), "");
   });
 
+  it("refuses a self-comparison before executing any project scripts", () => {
+    const { dir } = project({ test: "echo unexpected-test" });
+    const result = run(dir, "ready", "--base", "HEAD");
+    assert.notEqual(result.status, 0);
+    assert.doesNotMatch(result.stdout, /unexpected-test/);
+  });
+
+  it("runs an opted-in runtime check and blocks delivery when it fails", () => {
+    const { ready } = project({ "verify:runtime": 'node -e "process.exit(4)"' });
+    const result = ready();
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /Running npm run verify:runtime/);
+    assert.doesNotMatch(result.stdout, /Local checks passed/);
+  });
+
   it("stops on script failure and never runs a later build", () => {
     const { ready } = project({ test: "node -e \"process.exit(3)\"", build: "echo unexpected-build" });
     const result = ready();
