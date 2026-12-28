@@ -87,6 +87,7 @@ function isPlaceholder(value) {
 
 function checkFields(lines, errors) {
   const values = lines.filter((line) => !line.startsWith("- "));
+  if (values.some((line) => !/^(?:Scope|Risks|Rollback):/u.test(line))) errors.push("Unknown Plan field or malformed task row.");
   for (const key of ["Scope", "Risks", "Rollback"]) {
     const matches = values.filter((line) => line.startsWith(key + ":"));
     const value = matches[0]?.slice(key.length + 1).trim();
@@ -122,6 +123,13 @@ function isRepoPath(file) {
   return !/[\\:*?\x00]/u.test(file) && !file.split("/").some((part) => ["", ".", ".."].includes(part));
 }
 
+function isSkipped(ts, node) {
+  const options = node.arguments[1];
+  if (!options || !ts.isObjectLiteralExpression(options)) return false;
+  return options.properties.some((prop) =>
+    ["skip", "todo", "only"].includes(prop.name?.text) && prop.initializer?.kind !== ts.SyntaxKind.FalseKeyword);
+}
+
 // Use the existing TypeScript peer only for planned changes. Read committed sources,
 // never import a test, run a command from a spec or follow a working-tree symlink.
 function readTestNames(file, cwd) {
@@ -133,7 +141,7 @@ function readTestNames(file, cwd) {
   function visit(node) {
     if (ts.isCallExpression(node)) {
       const call = node.expression.getText(tree);
-      if (/\.(?:skip|todo|only|fixme)$/u.test(call)) return;
+      if (/\.(?:skip|todo|only|fixme)$/u.test(call) || isSkipped(ts, node)) return;
       const title = node.arguments[0];
       if (/^(?:it|test)$/u.test(call) && title && ts.isStringLiteralLike(title) && node.arguments.length > 1) names.add(title.text);
     }

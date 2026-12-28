@@ -59,6 +59,18 @@ function readPlan(context, file, required) {
   return plan;
 }
 
+function checkPaths(cwd, paths, allowed, errors) {
+  if (!allowed.size) return;
+  const tracked = new Set(git(["ls-tree", "-r", "--name-only", "-z", "HEAD"], cwd, false).split("\0"));
+  const changed = new Set(paths);
+  for (const file of allowed) {
+    if (!tracked.has(file) && !changed.has(file)) errors.push(`Unknown planned path: ${file}.`);
+  }
+  for (const file of changed) {
+    if (!allowed.has(file)) errors.push(`Unplanned path: ${file}. Reconcile scope with the approved tasks.`);
+  }
+}
+
 /** Validate recorded plans and exact changed paths, including deletions and both sides of renames. */
 export function checkPlans({ cwd, base, specsDir }, paths, scope) {
   const start = git(["merge-base", base, "HEAD"], cwd);
@@ -75,10 +87,6 @@ export function checkPlans({ cwd, base, specsDir }, paths, scope) {
     allowed.add(file);
     for (const entry of plan.files) allowed.add(entry);
   }
-  if (allowed.size) {
-    for (const file of paths) {
-      if (!allowed.has(file)) errors.push(`Unplanned path: ${file}. Reconcile scope with the approved tasks.`);
-    }
-  }
+  checkPaths(cwd, paths, allowed, errors);
   return errors;
 }
