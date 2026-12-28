@@ -47,4 +47,27 @@ describe("verified feature plans", () => {
     const text = PLAN.replace("## Plan", extra + "\n## Plan").replace("1,2 |", "1,2,3,4,5,6 |").replace("T2 | 2", "T2 | 2,3,4,5,6,7");
     assert.match(inspect(snapshot(text)), /criterion 7.*proof/i);
   });
+
+  it("refuses incomplete or stale evidence", () => {
+    const cases = [
+      ["[x] T1", "[ ] T1", /T1.*open/i],
+      ["T2 | 2 | T1", "T2 | 2 | T9", /T9/],
+      ["T1 | 1 | -", "T1 | 1 | T2", /T2/],
+      ["T1 | 1", "T1 | 2", /criterion 1.*task/i],
+      ["T2 | 2", "T1 | 2", /duplicate task/i],
+      ["P1 | 1,2", "P1 | 1,2,7", /unknown criterion 7/i],
+      ["P1 | R1", "P1 | R2", /P1.*R1/],
+      ["P1 | R1", "P8 | R1", /P1.*evidence/i],
+      ["pass |", "fail |", /P1.*pass/i],
+      ["pass |", "blocked |", /P1.*pass/i],
+      ["Three selections counted.", "TBD", /P1.*evidence/i],
+      ["counts the selected tasks", "nonexistent test", /test.*nonexistent test/i],
+      ["Risks:", "Details:", /Risks/i],
+    ];
+    for (const [before, after, expected] of cases) {
+      assert.match(inspect(snapshot(PLAN.replace(before, after))), expected, before);
+    }
+    assert.match(inspect(snapshot(PLAN, { [CODE]: "source" })), /P1.*test/i);
+    assert.match(inspect(snapshot(PLAN, { ...SOURCE, [TEST]: SOURCE[TEST].replace("it(", "it.skip(") })), /P1.*test/i);
+  });
 });
