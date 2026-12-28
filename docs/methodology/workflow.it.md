@@ -96,7 +96,7 @@ L'agente gestisce il consenso in chat. La CLI non può autenticarlo. Per imporre
 
 ## Piani verificabili
 
-Prima di qualsiasi modifica presenta il piano completo. Includi obiettivo, esclusioni, ipotesi, file, utenti, effetti, rischi, ripristino e destinazione. Ordina le attività per dipendenza. Per ogni criterio indica il test, il comando e il risultato atteso. Per un refuso può bastare una riga. Per lavori lunghi aggiungi fasi con condizioni di ingresso e uscita, parte corrente e prossimo passo. Separa le consegne indipendenti. Un cambio di perimetro richiede un nuovo consenso anche in modalità autonoma.
+Prima di qualsiasi modifica presenta il piano completo. Includi obiettivo, esclusioni, ipotesi, file, utenti, effetti, rischi, ripristino e destinazione. Ordina le attività per dipendenza. Per ogni criterio indica il test, il comando e il risultato atteso. Per un refuso può bastare una riga. Per lavori lunghi aggiungi fasi con condizioni di ingresso e uscita, parte corrente e prossimo passo. Separa i lavori che puoi consegnare singolarmente. Un cambio di perimetro richiede un nuovo consenso anche in modalità autonoma.
 
 Dopo il consenso conserva testo, numeri, file e verifiche in `docs/features/<funzionalità>.md` prima di modificare il codice. L’esempio mostra le sezioni controllate a verifica conclusa. Parti con caselle vuote ed esiti assenti. Restano valide le sezioni dedicate a obiettivo, ruoli, regole, API e interfaccia.
 
