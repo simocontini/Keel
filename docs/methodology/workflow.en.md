@@ -70,7 +70,7 @@ After setup, ask for a change in plain language. The `guided-change` skill reads
 
 In balanced mode, approval of the current proposal starts `execute-plan` immediately. It records the plan in the feature spec, then works test first. If the agreed scope or risk changes, review the revised plan. For a long task, resume from the latest verified step and confirm approval again if the conversation was lost. Standalone planning always stops before implementation.
 
-Set the optional `workflow` section in the project's `.framework/config.json`. Merge it into the existing object. Review changes to permissions and autonomy like code.
+Set the optional `workflow` section in the project's `.framework/config.json`. Merge it into the existing object. Review changes to permissions and autonomy like code. The settings of the target branch apply until the change is merged, so a pull request cannot relax its own checks or raise its own autonomy.
 
 ```json
 {
