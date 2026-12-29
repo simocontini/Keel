@@ -36,7 +36,8 @@ The starter already contains the framework installation. On first open the
 agent reads `AGENTS.md`, finds no `.framework/project.json` and runs the
 `bootstrap-mvp` skill. The skill asks:
 
-1. the product name, a one-sentence summary and the first feature's acceptance criteria;
+1. the product name, a one-sentence summary, the first feature's acceptance criteria
+   and the GitHub user or team that reviews changes to the checks;
 2. whether you have a design system. Without one it uses the Keel Admin UI default
    and asks for the brand colour, the logo, whether the product has an AI
    assistant, and the interface language.
@@ -49,7 +50,7 @@ pre-approves the blueprint's exact dependencies and records the answers (DOC-12)
 
 ```sh
 pnpm exec keel bootstrap --name "Acme console" --summary "Back office for Acme operators" \
-  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu
+  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu --owner @your-name
 ```
 
 | Option | Values | Default |
@@ -59,6 +60,7 @@ pnpm exec keel bootstrap --name "Acme console" --summary "Back office for Acme o
 | `--logo` | path of an SVG inside the project | none |
 | `--assistant` | `yes`, `no` | `no` |
 | `--locale` | `it-tu`, `it-lei`, `en` | `it-tu` |
+| `--owner` | GitHub user or team written in `.github/CODEOWNERS`, such as `@your-name` or `@your-org/tech-leads` | placeholder, reported by `keel status` |
 | `--tools`, `--dry-run`, `--force` | as for `keel init`; `--force` replaces an existing project file and keeps a `brand.css` edited since the last bootstrap | |
 
 `keel status` warns while the project file is missing, and `keel-check project`
