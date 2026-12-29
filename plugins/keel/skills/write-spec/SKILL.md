@@ -34,7 +34,7 @@ Something that changes what gets built is missing → ask (step 3). Typical gaps
 2. Fill purpose, roles, rules and edge cases, API operations (or "None: <reason>") and UI.
 3. Write the acceptance criteria as a numbered list, one observable behaviour each: "Given <context>, when <action>, then <observable result>." No implementation details (tables, components, libraries) in criteria. Cover the main path, each rule, the empty state, invalid input and the unauthorized role.
 4. A decision you made for the user goes in the spec as yours ("Chosen by the agent: …"), so the reviewer can see it.
-5. Use `plan-work` to pair criteria with steps and concrete checks. Keep the agreed plan in `## Plan`. A bootstrap spec without a plan may omit that section.
+5. Use `plan-work` to show the full task, proof and revision fields before consent. Every criterion needs both a task and a named proof with command and expected result. The current skill format takes precedence over an outdated project-owned template. Keep the agreed plan in `## Plan`. A bootstrap spec without a plan may omit that section.
 6. Still-open questions that do not block the first slice go under `## Open questions` at the end; remove the section when answered.
 
 ## 5. Confirm

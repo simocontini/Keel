@@ -1,33 +1,38 @@
 # <Feature name>
 
-Copy this file to `docs/features/<feature>.md`, where `<feature>` is the folder name under
-`features/`. Write it and commit it before or with the first code change of the feature:
-`keel-check specs` fails otherwise (DOC-3, TST-2). Files whose name starts with `_` are not checked.
+Use this structure for the full proposal in chat. After the checkpoint copy the agreed content into `docs/features/<feature>.md` before implementation. Remove these instructions and replace every placeholder. Keep one item per line. Use commas within lists, exact repository paths and a vertical bar between fields. See the plan-work skill for a filled example.
 
 ## Purpose
-One or two sentences: who uses the feature and what it lets them do.
+<Who benefits, observable change, constraints and exclusions>
 
 ## Roles
-Who can see and do what. Name the permission checked by the server.
+<Who can do what and how access is checked>
 
 ## Acceptance criteria
-Each item is a testable sentence and maps to at least one test. Keep the numbers stable: the plan and the tests refer to them.
-
-1. Given <context>, when <action>, then <observable result>.
-2. Given <context>, when <action>, then <observable result>.
+1. Given <state>, when <action>, then <observable result>.
+2. Given <boundary>, when <action>, then <observable result>.
 
 ## Rules and edge cases
-Business rules, limits, empty and error states.
+<Invariants, assumptions, empty states and failures>
 
 ## API operations
-The `operationId`s from `packages/api-spec` this feature uses, or "None: <reason>" (API-10).
+<Operation IDs or reason no API change is needed>
 
 ## UI
-Page pattern (list, detail, form, settings, dashboard) and the shared components it composes.
+<Entry points, shared components and interactions, or reason inapplicable>
 
 ## Plan
-Save the agreed steps here during execution, after the planning checkpoint. For each criterion name a test and an observable result. A bootstrap spec can omit this section until implementation.
+Scope: <included and excluded changes, affected layers, target and delivery>
+Risks: <specific failure modes, mitigations and approvals>
+Rollback: <safe recovery steps>
+- [ ] T1 | 1 | - | <source path>, <test path> | <independently verifiable action>
+- [ ] T2 | 2 | T1 | <path>, CHANGELOG.md | <follow-up action and exit check>
 
-- [ ] 1. <step and affected files> (criteria 1, 2) — <test, command or action> → <expected outcome>
+## Proof
+- P1 | 1 | <test file> | <exact test title> | <command> | <expected result>
+- P2 | 2 | <test file> | <exact test title> | <command> | <expected boundary and runtime result>
 
-For long changes record prerequisites, risks, rollback, phase exit checks and the next step on handoff. Keep observed evidence in the PR.
+## Revisions
+- R1 | <reason for this agreement>
+
+## Evidence

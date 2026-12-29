@@ -19,7 +19,7 @@ On failure use `debug-systematically`, add a failing regression test for defects
 
 ## 3. Share once
 
-1. Present the exact SHA, result, tests, observed scenarios, screenshots or preview when applicable, remaining risks and outstanding approvals. Check the tree, base and HEAD again before sharing. Repeat checks after any change.
+1. Match the evidence to the current revision. Show the plan and revision, completed tasks and dependencies, changed paths, each criterion and its proof, actual result and outstanding decisions. Stop if anything is unplanned, open, stale or unverified. Confirm the user's actual consent where required. Present the exact SHA, result, tests, observed scenarios, screenshots or preview when applicable, remaining risks and outstanding approvals. Check the tree, base and HEAD again before sharing. Repeat checks after any change.
 2. Respect local-only instructions. Without a configured remote or authorized access, hand over the local branch, commit and evidence. Do not provision a remote or merge locally.
 3. If `pullRequest` is `ask`, obtain consent before pushing and opening or updating a PR. If a push would start a staging pipeline requiring permission, get it first. Never trigger an unauthorized deployment, even indirectly.
 4. Push only the verified topic branch when authorized. Look up an existing PR for this exact branch and target first. Update its evidence without overwriting human notes. Otherwise create one **draft** PR with the repository checklist, class, approval scope, checks and runtime evidence. Never force-push or mark a draft ready. If access fails, report what succeeded and the missing permission.

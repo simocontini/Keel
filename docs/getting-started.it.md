@@ -128,6 +128,8 @@ claude plugin install keel@keel --scope project
 ```
 Il plugin `keel` include le skill condivise e abilita `keel-guard`. All'avvio ricorda a Claude di usare `guided-change` nelle richieste ordinarie. I comandi espliciti restano facoltativi. Usa `/keel-plan` per fermarti alla proposta, `/keel-build` per riprendere un piano concordato e `/keel-help` per l'elenco completo. Vedi [modalità e verifiche](methodology/workflow.it.md#modifiche-guidate).
 
+**Piani verificabili.** Alla prima modifica approvata di una funzionalità dopo la configurazione iniziale, registra la revisione completa prima del codice. Dopo l’aggiornamento del pacchetto e `pnpm exec keel sync` confronta `AGENTS.md`, il modello della specifica e quello della PR con i modelli del pacchetto. Integra le novità conservando le personalizzazioni locali. Vedi [piani verificabili](methodology/workflow.it.md#piani-verificabili).
+
 **Aggiornamento a 0.6.** Il comando di installazione con v0.5.0 si riferisce alla versione stabile precedente. Prima del rilascio sostituisci il tag con lo SHA completo del commit Keel verificato. Aggiorna la dipendenza e l'approvazione corrispondente, installa e controlla `pnpm exec keel sync --dry-run` prima di `pnpm exec keel sync`. Con una dipendenza ufficiale Git HTTPS fissata a uno SHA, l'installer imposta lo stesso riferimento per il marketplace. Aggiorna il plugin e riapri la sessione. Il progetto mantiene il suo `AGENTS.md`. Riporta la sezione “Change requests in an initialized project” da [templates/AGENTS.md](../templates/AGENTS.md) e integra gli aggiornamenti ai template della specifica e della PR salvando le personalizzazioni.
 
 Hook di `keel-guard`: lint di ogni file modificato (gli errori tornano a Claude); blocco di `eslint-disable`/`@ts-ignore`, test
@@ -238,7 +240,7 @@ La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo
 | `keel-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |
 | `keel-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna |
 | `keel-check project` | `.framework/project.json` esiste ma non rispetta lo schema o punta a file inesistenti |
-| `keel-check specs` | il codice in `features/<nome>/` cambia senza `docs/features/<nome>.md`, la specifica non ha un elenco "Criteri di accettazione" (o "Acceptance criteria") oppure è stata committata dopo il codice senza avere criteri di accettazione alla merge base (`Spec-Impact: none - <motivo>` la esenta) |
+| `keel-check specs` | specifica mancante o tardiva, [piano verificabile](methodology/workflow.it.md#piani-verificabili) incompleto, test mancante, esito superato da una nuova revisione, file fuori piano o revisione senza motivo |
 | `keel-check rule-ids` | il codice o la documentazione citano un ID di regola assente dagli standard di base |
 | `keel-check secrets` | le righe aggiunte sembrano credenziali, o sono committati file di chiavi/env (`--all` analizza tutta la repo) |
 | `eslint` | complessità, dimensioni, nomi, confini fra livelli, JSDoc mancante, costrutti insicuri |

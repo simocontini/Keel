@@ -150,3 +150,23 @@ describe("guided installation", () => {
     }
   });
 });
+
+describe("verified plans", () => {
+  it("keeps the plan and proof procedure on install and sync", () => {
+    const { dir, write } = createRepo({ "package.json": '{"name":"example"}' });
+    install(dir, {});
+    const read = (file) => fs.readFileSync(path.join(dir, file), "utf8");
+    const verifyPlan = () => {
+      assert.match(read(".agents/skills/plan-work/SKILL.md"), /## Proof/);
+      assert.match(read(".agents/skills/execute-plan/SKILL.md"), /new revision/);
+      assert.match(read(".agents/skills/deliver-change/SKILL.md"), /evidence.*revision/i);
+      assert.deepEqual(verify(dir), []);
+    };
+    verifyPlan();
+    assert.match(read("docs/features/_template.md"), /## Revisions/);
+    write({ "docs/features/_template.md": "# Local additions" });
+    install(dir, readLock(dir));
+    verifyPlan();
+    assert.equal(read("docs/features/_template.md"), "# Local additions");
+  });
+});

@@ -127,6 +127,8 @@ claude plugin install keel@keel --scope project
 ```
 The `keel` plugin includes shared skills and enables `keel-guard`. At session start it reminds Claude to use `guided-change` for ordinary requests. Explicit commands remain optional. Use `/keel-plan` to stop at a proposal, `/keel-build` to resume an agreed plan and `/keel-help` for the full list. See [modes and verification](methodology/workflow.en.md#guided-changes).
 
+**Verified plans.** The first approved change to a bootstrapped feature records a complete revision before code. After updating the package and running `pnpm exec keel sync`, compare your owned `AGENTS.md`, feature template and PR template with the package templates. Merge the changes manually, keeping local edits. See [verified plans](methodology/workflow.en.md#verified-plans).
+
 **Upgrading to 0.6.** The v0.5.0 install example targets the previous stable release. Before release replace the tag with the full verified Keel commit SHA. Update the dependency and corresponding approval, install and inspect `pnpm exec keel sync --dry-run` before `pnpm exec keel sync`. For an official HTTPS Git dependency pinned to a full SHA, the installer sets the marketplace to the same revision. Update the plugin and restart the session. Projects retain their own `AGENTS.md`. Bring over “Change requests in an initialized project” from [templates/AGENTS.md](../templates/AGENTS.md) and reconcile the updated feature and PR templates with local customizations.
 
 `keel-guard` hooks: lint every edited file (errors go back to Claude), deny `eslint-disable`/`@ts-ignore`, skipped tests,
@@ -233,7 +235,7 @@ The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature
 | `keel-check docs` | source changed without docs and without `Docs-Impact: none - <reason>` |
 | `keel-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule |
 | `keel-check project` | `.framework/project.json` exists but does not follow the schema or points to missing files |
-| `keel-check specs` | code under `features/<name>/` changes without `docs/features/<name>.md`, the spec has no "Acceptance criteria" list, or it was committed after the code without having acceptance criteria at the merge base (`Spec-Impact: none - <reason>` waives it) |
+| `keel-check specs` | missing or late feature spec, incomplete [verified plan](methodology/workflow.en.md#verified-plans), missing test, stale proof, undeclared file or silent revision |
 | `keel-check rule-ids` | code or documentation cites a framework rule ID that is missing from the core standards |
 | `keel-check secrets` | added lines look like credentials, or key/env files are committed (`--all` scans the whole repo) |
 | `eslint` | complexity, size, naming, layer boundaries, missing JSDoc, unsafe constructs |

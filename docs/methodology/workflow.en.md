@@ -56,20 +56,7 @@ When in doubt, pick the higher class. The class is written in the PR template.
   `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - An agent reports the current state at each step ("State 3 — tests written,
   4 failing as expected") so the human can stop it early.
-- States 0–2 use `write-spec` when the task creates or changes a feature spec:
-  class M work that changes the contract or a spec, class L work on a feature,
-  and a class S change to feature code whose spec is missing or has no
-  acceptance criteria. A dependency, infrastructure or other class L change
-  with no feature behind it needs no spec and says why in the PR. Whatever the
-  class, `keel-check specs` rejects a changed spec with no acceptance criteria,
-  and a spec committed after the first change to its feature's code in the
-  branch unless it already had acceptance criteria at the merge base: write a
-  new spec before or with that code, never after, while a spec that was
-  already valid at the merge base came first and can be edited later. For longer
-  features, states 0–2 also use `plan-work`
-  for the plan in the spec's Plan section. State 5 uses `verify-done`, which
-  maps every acceptance criterion to fresh evidence, and `review-change`
-  reviews the diff before the PR.
+- Use `write-spec` and `plan-work` for feature work. Record the complete agreement before the first feature code commit. A change with no feature behind it explains the reason in the PR. State 5 uses `verify-done` to map every criterion to fresh evidence. Use `review-change` to inspect the diff.
 - State 3 follows the `tdd` skill: each acceptance criterion in the spec in
   `docs/features/` becomes at least one test that is watched failing. The spec
   stays the only source: no separate plan or test list.
@@ -106,3 +93,38 @@ Set the optional `workflow` section in the project's `.framework/config.json`. M
 - `verify-change` records actual UI, API or CLI results, including sanitized screenshots where appropriate. Required failures, blockers and unrun scenarios prevent handoff. `deliver-change` updates one draft PR or reports locally. It reports CI and preview status for that exact SHA separately.
 
 The agent follows the chat checkpoint. The CLI cannot authenticate consent. Use protected branches and deployment approvals for enforcement. To rehearse, ask for a small change, confirm the branch and diff stay unchanged before approval, revise the plan once, then approve. Check the first failing test, the corrected behaviour and the local or draft PR evidence. A failed runtime scenario should block delivery.
+
+## Verified plans
+
+Before any edit the user sees the complete proposal. Include objective, exclusions, assumptions, files, users, effects, risks, rollback and delivery target. Order tasks by prerequisites. For each observable criterion include a test title, command and expected result. A small editorial change can fit on one line. For longer work add phases with entry and exit conditions, the current slice and the next task. Split independent deliveries. A changed scope requires renewed approval even in autonomous mode.
+
+Use the same numbers, paths, wording and checks after the checkpoint. Record the agreement in `docs/features/<feature>.md` before changing code. The following example shows the machine-checked sections after verification. Start with open boxes and an empty Evidence section. The ordinary purpose, roles, rules, API and UI sections still apply.
+
+```markdown
+## Acceptance criteria
+1. The count starts at zero.
+
+## Plan
+Scope: Initial count on the home page. No storage.
+Risks: Old selections could survive a reload.
+Rollback: Restore the static page.
+- [x] T1 | 1 | - | src/features/home/home.tsx, src/features/home/home.test.tsx | Display and test the initial count.
+- [x] T2 | 1 | T1 | CHANGELOG.md | Check the page and update the change log.
+
+## Proof
+- P1 | 1 | src/features/home/home.test.tsx | starts at zero | pnpm test | Opening / shows zero.
+
+## Revisions
+- R1 | Initial counter.
+
+## Evidence
+- P1 | R1 | pass | Named test passed and Chromium showed zero on reload.
+```
+
+- Keep one row per line. Separate columns with a single vertical bar. Use commas for lists. Name every changed path exactly, including docs, tests, generated files, deleted files and both sides of renames. The plan itself is implicit.
+- Task columns are ID, criterion numbers, earlier dependencies or a dash, paths and action. Proof columns are ID, criterion numbers, tracked JS/TS test or spec file, literal `it` or `test` title, command and expected outcome. One proof may cover several criteria if it exercises all of them. Include real runtime steps for interactive work.
+- Record one result per proof with its ID, revision, status and observation. Only `pass` allows handoff. Do not mark an unrun, blocked or failed check as passed. Resume at the first unverified task whose dependencies are satisfied.
+- For a new agreement show the difference, explain why, obtain consent and append the next reason, for example `- R2 | Add keyboard reset.` Keep previous reasons unchanged. Clear old results and verify all proofs against R2. Progress ticks and evidence alone need no revision. The check compares successive Git versions, including intermediate commits. A later entry cannot silently excuse an earlier rewrite.
+- Run `pnpm exec keel-check specs --base origin/main` on committed work to see omissions. An unfinished plan blocks delivery by design. After completing all tasks, run `pnpm exec keel workflow ready --base origin/main` on the clean commit. Use the actual target branch. Commands in Markdown are descriptive. Keel never runs them. Reviewers verify consent, test relevance and actual results separately.
+
+**Upgrade.** Unchanged old specifications and first bootstrap remain valid. A product with `.framework/project.json` at the merge base must record a fresh revision by the first commit that changes feature code. A changed plan is also checked in other projects. For a legacy feature retain the requirements, number them, migrate the plan to this format and start at R1. A bootstrap specification for future work omits the plan until implementation. The legacy spec waiver cannot override a plan error. Updates preserve project-owned templates. Compare them with `node_modules/@keel/ai-framework/templates/` after sync. For rollback restore the previous package pin, lockfile and matching adapters together.

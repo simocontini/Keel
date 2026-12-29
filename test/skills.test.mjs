@@ -129,3 +129,25 @@ describe("skills", () => {
     assert.match(verify, /A UI criterion also needs a passing test/);
   });
 });
+
+describe("complete planning checkpoint", () => {
+  it("show the full agreement before approval", () => {
+    const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
+    for (const file of ["AGENTS.md", "templates/AGENTS.md", "skills/guided-change/SKILL.md"]) {
+      const instructions = read(file);
+      assert.match(instructions, /complete plan before approval/i);
+      assert.match(instructions, /summary alone/i);
+    }
+    const plan = read("skills/plan-work/SKILL.md");
+    for (const label of ["Scope:", "Risks:", "Rollback:", "## Plan", "## Proof", "## Revisions", "## Evidence"]) {
+      assert.ok(plan.includes(label), label);
+      assert.ok(read("templates/docs/features/_template.md").includes(label), label);
+    }
+    assert.match(plan, /dependencies/i);
+    assert.match(plan, /entry and exit/i);
+    assert.match(plan, /before asking for approval/i);
+    assert.match(read("skills/execute-plan/SKILL.md"), /first unverified/i);
+    assert.match(read("skills/execute-plan/SKILL.md"), /new revision/i);
+    assert.match(read("skills/verify-done/SKILL.md"), /never execute/i);
+  });
+});

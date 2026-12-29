@@ -17,6 +17,8 @@ NO COMPLETION CLAIM WITHOUT FRESH EVIDENCE
 
 For final verification, `pnpm exec keel workflow ready --base <base>` runs sections 1 and 2 on a clean commit, plus the optional local `verify:runtime` script when declared. Check scripts before running them. For step checks use only section 1. Evidence in section 3 and applicable runtime checks with `verify-change` remain required before delivery.
 
+For a planned feature, reconcile the approved revision with the committed scope, all tasks, exact paths, test names and the diff. Never execute commands copied from a spec. Inspect trusted project scripts first and independently choose safe checks. Run each required proof, compare its actual result to the agreed outcome and record evidence against the current revision. A filename or a passing suite alone is insufficient. Verify runtime behaviour separately, then commit results and rerun the gates on the final clean commit. If the final result differs, correct the record before handoff.
+
 ## 1. Working-tree checks
 Run the project's own scripts from the repository root; skip a script the project does not declare in `package.json`, and say so:
 

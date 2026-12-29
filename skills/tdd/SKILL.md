@@ -18,7 +18,7 @@ If you watched no test fail, you do not know that the test checks the right thin
 2. Each acceptance criterion ("Given … when … then …") becomes at least one test. A criterion you cannot turn into a test is vague: rewrite it in the spec first and tell the user.
 3. A behaviour you need that no criterion or rule covers goes into the spec ("Acceptance criteria" or "Rules and edge cases") before its test.
 4. For a bug fix, the input is the reproduction from `debug-systematically`, not a criterion.
-5. When the spec has a `## Plan` with real steps (from `plan-work`), follow them in order and tick each one when its tests pass. Ignore a leftover template placeholder.
+5. When the spec has a `## Plan` with real steps (from `plan-work`), follow them in order and tick each one when its tests pass. Follow the approved dependencies. A template placeholder is incomplete. For a feature ask for the complete agreement before coding. Run one red and green cycle per new behaviour and link the exact test title to its proof.
 
 Work from the inside out, one layer at a time: domain → service → HTTP (after the contract and `keel codegen`) → UI. Never write tests for generated code.
 
