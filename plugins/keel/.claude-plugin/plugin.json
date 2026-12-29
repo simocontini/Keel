@@ -4,6 +4,7 @@
   "version": "0.6.0",
   "description": "Keel AI framework for Claude Code: guided changes, read-only planning, test-first execution and verified handoff. See /keel-help for commands. Enables keel-guard.",
   "author": { "name": "simocontini" },
+  "license": "MIT",
   "homepage": "https://github.com/simocontini/Keel",
   "repository": "https://github.com/simocontini/Keel",
   "keywords": ["keel", "framework", "tdd", "workflow"],

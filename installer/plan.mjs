@@ -40,7 +40,8 @@ export function render(text, values) {
 }
 
 /**
- * Vendored rules and methodology (managed).
+ * Vendored rules and methodology with their licence (managed). The licence stays in `.framework/`:
+ * a root LICENSE would state terms for the product, which belongs to its authors.
  * @param {string} frameworkRoot framework package root
  * @returns {{ kind: "managed", path: string, content: string }[]}
  */
@@ -51,13 +52,15 @@ function vendoredEntries(frameworkRoot) {
     ["templates/adr", ".framework/templates/adr"],
     ["templates/framework/tooling", ".framework/tooling"],
   ];
-  return sources.flatMap(([from, to]) =>
+  const licence = { kind: "managed", path: ".framework/LICENSE", content: fs.readFileSync(path.join(frameworkRoot, "LICENSE"), "utf8") };
+  const vendored = sources.flatMap(([from, to]) =>
     listFiles(path.join(frameworkRoot, from)).map((file) => ({
       kind: "managed",
       path: `${to}/${file}`,
       content: fs.readFileSync(path.join(frameworkRoot, from, file), "utf8"),
     })),
   );
+  return [licence, ...vendored];
 }
 
 /**
