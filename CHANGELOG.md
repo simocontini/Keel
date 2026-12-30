@@ -5,18 +5,28 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-30
+
 ### Security
 - The checks and `keel workflow` read `.framework/config.json` at the merge base with the target branch, so a pull request can no longer switch off its own gates or raise its own autonomy. A settings change takes effect after its merge, and the CLI says so. Migration: put a new `tests.mappings` entry in a pull request of its own before the code that needs it (ADR-0012).
 
 ### Added
 - MIT licence for the framework and its Claude Code plugins. `keel init` and `keel sync` install it as `.framework/LICENSE`; the product keeps its own licence. The shadcn/ui primitives now carry their MIT notice.
+
+### Fixed
+- A product created from the starter kept `@simocontini` as the code owner of its checks, dependencies and migrations. `keel bootstrap --owner <@user|@org/team>` writes the product's owner in `.github/CODEOWNERS` and records it in `.framework/project.json`; without the option it writes a placeholder. `keel status` reports a placeholder or a leftover starter owner. Migration: run `keel status` in existing products and replace the handle it names.
+- The READMEs and the getting started guides install the current release instead of v0.5.0. Version 0.6.0 has its changelog section and release notes. A test keeps versions, notes and install commands in step.
+- The READMEs no longer say that every MUST has a blocking gate. They state how many core rules are automatic, automatic in part or left to people, and a test compares the numbers with the standards.
+
+## [0.6.0] - 2026-12-29
+
+### Added
 - Agents present the complete plan before approval and keep tasks, test names, expected outcomes and evidence in the same versioned feature spec. The specs check blocks uncovered criteria, unfinished work, stale results, undeclared files and changes without a new revision. See the [migration guide](docs/methodology/workflow.en.md#verified-plans) before changing an existing feature.
 - Guided changes in plain language, with a read-only proposal, approval before implementation by default, test-first execution and one draft PR or local handoff. Claude Code adds `/keel-plan`, `/keel-build`, `/keel-research`, `/keel-design`, `/keel-verify` and `/keel-review`. Selected Replit techniques are adapted under MIT in the shared skills.
 - `keel workflow` reports assisted, balanced or autonomous policy. `keel workflow ready` runs declared checks and Keel gates on one clean revision. Optional runtime evidence and preview reporting work with existing project tools. Production remains a human decision.
 - For an official HTTPS dependency pinned to a full Keel commit, the installer aligns the Claude marketplace with that revision. See the [upgrade guide](docs/getting-started.en.md#3-claude-code-plugins) for project-owned files.
 
 ### Fixed
-- A product created from the starter kept `@simocontini` as the code owner of its checks, dependencies and migrations. `keel bootstrap --owner <@user|@org/team>` writes the product's owner in `.github/CODEOWNERS` and records it in `.framework/project.json`; without the option it writes a placeholder. `keel status` reports a placeholder or a leftover starter owner. Migration: run `keel status` in existing products and replace the handle it names.
 - Keel Admin UI: `IconButton` and `Button` can open a `Menu`; they now pass the other button attributes and the ref to the element, also when `Button` is a link.
 - Keel Admin UI, keyboard and focus: the theme in `ProfileMenu` is reachable with the arrows, `SegmentedControl` has one tab stop and moves with arrows, Home and End, `Dialog` and `Drawer` give the focus back to the element that opened them, `Drawer` starts from its first field that takes the focus and closes at the first Esc, `BulkActionBar` keeps the focus when it asks for confirmation, and a `Toast` stays while the pointer or the focus is on it.
 - Keel Admin UI, state: a loading `Button` does not submit its form or follow its link, `Checkbox` keeps the mixed state its parent asks for, `DataTable` keeps the pagination on an empty later page, and `Topbar` shows notifications only with `onOpenNotifications`.
@@ -25,8 +35,6 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - `web-vite-shadcn`: Vite resolves the `@/` alias declared in `components.json`, also in a folder whose path has spaces.
 
   Migration: existing projects own their copy of these files. Copy the changed components, `return-focus.ts` and `interactions.test.tsx` from the blueprints, or ask your agent to do it.
-
-### Fixed
 - A bootstrap with `--design custom` records `design.tokensPending: true` in `.framework/project.json` until the agent has mapped the supplied tokens onto the web app. `keel status` reports the pending mapping, and `bootstrap-mvp`, `/keel-new` and `/keel-feature` resume it instead of treating the product as ready. The mapping commit sets the field to `false`.
 - `keel bootstrap --force` rewrites `apps/web/src/shared/ui/brand.css` only while it still matches what the previous accent generated. A file edited by hand or holding mapped custom tokens is kept and reported as `kept (edited)`.
 

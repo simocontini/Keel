@@ -12,7 +12,7 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 
 ## Inizia qui
 
-> Il flusso guidato richiede Keel 0.6. Per provarlo prima del rilascio, usa lo SHA completo della revisione al posto del tag stabile v0.5.0 anche per il plugin.
+> Versione attuale: **v0.6.1**. [Note di rilascio](docs/releases/v0.6.1.it.md)
 
 **Con Claude Code** (consigliato se è la prima volta):
 
@@ -47,7 +47,7 @@ In un progetto che ha già del codice, `/keel-new` propone di aggiungere Keel se
 
 ## Principi
 1. **Una fonte di verità per tutti gli strumenti** — `AGENTS.md` + Agent Skills, adattatori minimi per strumento ([ADR-0001](docs/adr/0001-cross-tool-open-standards.md)).
-2. **Prima i controlli** — ogni MUST ha un controllo, e i controlli bloccano ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)).
+2. **Prima i controlli** — ciò che si può verificare in automatico blocca la pull request; ogni altra regola indica chi la verifica ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)). Delle 141 regole di base, 47 hanno una verifica automatica, 23 una verifica automatica parziale e 71 dipendono dalle persone: revisione umana, protezione dei branch o istruzioni per l'agente. I controlli verificano il processo; che il codice faccia la cosa giusta deve confermarlo una persona.
 3. **Stesso flusso per persone e agenti** — classificare, specificare, test prima, implementare, verificare, documentare, review umana ([flusso](docs/methodology/workflow.it.md)).
 4. **Versionato come il codice** — tag git, semver, changelog ([ADR-0003](docs/adr/0003-distribution-and-languages.md)).
 
@@ -74,11 +74,11 @@ La [struttura TypeScript](standards/profiles/ts-fullstack/structure.md) contiene
 ## Avvio rapido
 
 Il repository del framework è pubblico: installalo via HTTPS da un tag di rilascio, senza
-chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.5.0`
+chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.6.1`
 nel comando con lo SHA completo del commit. Vedi la [guida all'installazione](docs/getting-started.it.md).
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
@@ -97,6 +97,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.3** — blueprint: devcontainer/docker-compose con Postgres, template di progetto `ts-fullstack-skeleton`, IaC opzionale tramite ADR; workflow CI per contratto e migrazioni; standard INF.
 - **v0.4** — esempio delle note, file rimovibili nei blueprint e installazione in progetti esistenti. [Note di rilascio](docs/releases/v0.4.0.it.md)
 - **v0.5** — plugin `keel` per Claude Code con i comandi `/keel-*` e le skill di Keel, per chi usa il framework per la prima volta; skill di flusso per spec, piano, verifica, review, adozione e aggiornamento delle dipendenze. [Note di rilascio](docs/releases/v0.5.0.it.md)
+- **v0.6** — modifiche guidate a partire da una richiesta in linguaggio naturale, piani completi approvati prima del codice, prove verificate e `keel workflow`. [Note di rilascio](docs/releases/v0.6.0.it.md). La v0.6.1 aggiunge la licenza MIT, le impostazioni dei controlli lette dal branch di destinazione e i code owner di ogni prodotto. [Note di rilascio](docs/releases/v0.6.1.it.md)
 - **Prossimi passi** — server MCP, template Replit, ESLint 10 e report di `keel sync` guidato dal changelog.
 
 Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).

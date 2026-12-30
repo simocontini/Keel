@@ -1,6 +1,6 @@
 {
   "name": "@keel/ai-framework",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Shared development framework for AI coding agents: rules, skills, enforcement and adapters.",
   "private": true,
   "type": "module",
