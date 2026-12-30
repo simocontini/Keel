@@ -17,11 +17,12 @@ import configEnv from "./rules/config-env.mjs";
 import filenameCase from "./rules/filename-case.mjs";
 import layerImports from "./rules/layer-imports.mjs";
 import requireDocComment from "./rules/require-doc-comment.mjs";
+import testAssertions from "./rules/test-assertions.mjs";
 import uiTokens from "./rules/ui-tokens.mjs";
 
 export const plugin = {
   meta: { name: "keel", version: manifest.version },
-  rules: { "config-env": configEnv, "filename-case": filenameCase, "layer-imports": layerImports, "require-doc-comment": requireDocComment, "ui-tokens": uiTokens },
+  rules: { "config-env": configEnv, "filename-case": filenameCase, "layer-imports": layerImports, "require-doc-comment": requireDocComment, "test-assertions": testAssertions, "ui-tokens": uiTokens },
 };
 
 export const SOURCE_FILES = ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"];
@@ -122,6 +123,7 @@ export function createConfig(options = {}) {
       files: TEST_FILES,
       rules: {
         "max-lines-per-function": "off",
+        "keel/test-assertions": "error",
         "max-nested-callbacks": ["error", 5],
         "max-lines": ["error", { max: 800, skipBlankLines: true, skipComments: true }],
         "@typescript-eslint/no-non-null-assertion": "off",
