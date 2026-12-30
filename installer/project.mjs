@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readText } from "./files.mjs";
+import { toHandle } from "./owners.mjs";
 
 export const PROJECT_FILE = ".framework/project.json";
 export const PROJECT_SCHEMA_VERSION = 1;
@@ -13,6 +14,8 @@ export const DESIGN_SYSTEMS = [DEFAULT_DESIGN_SYSTEM, "custom"];
 export const LOCALES = ["it-tu", "it-lei", "en"];
 export const DEFAULT_ACCENT = "#2557D6";
 
+/** A GitHub user or an organization team, as CODEOWNERS spells it. */
+const OWNER_HANDLE = /^@[a-z0-9](?:[a-z0-9-]{0,38})(?:\/[a-z0-9][a-z0-9._-]*)?$/i;
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const RELATIVE_PATH = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[^\0]+$/;
 
@@ -85,6 +88,16 @@ function validateBootstrap(bootstrap) {
 }
 
 /**
+ * Validates the optional code owner.
+ * @param {unknown} owner candidate handle
+ * @returns {string[]} errors
+ */
+function validateOwner(owner) {
+  if (owner === undefined || (typeof owner === "string" && OWNER_HANDLE.test(owner))) return [];
+  return ["owner must be a GitHub user or team such as @your-name or @your-org/tech-leads."];
+}
+
+/**
  * Validates project settings against schema version 1.
  * @param {unknown} settings parsed `.framework/project.json`
  * @returns {string[]} errors (empty when valid)
@@ -92,12 +105,12 @@ function validateBootstrap(bootstrap) {
 export function validateProjectSettings(settings) {
   if (settings === null || typeof settings !== "object" || Array.isArray(settings)) return ["The project file must contain a JSON object."];
   if (settings.schemaVersion !== PROJECT_SCHEMA_VERSION) return [`schemaVersion must be ${PROJECT_SCHEMA_VERSION}.`];
-  return [...validateProduct(settings.product), ...validateDesign(settings.design), ...validateBootstrap(settings.bootstrap)];
+  return [...validateProduct(settings.product), ...validateDesign(settings.design), ...validateOwner(settings.owner), ...validateBootstrap(settings.bootstrap)];
 }
 
 /**
  * Builds project settings from bootstrap answers.
- * @param {{ name: string, summary: string, design?: string, accent?: string, logo?: string | null, assistant?: boolean, locale?: string, source?: string | null }} answers user answers
+ * @param {{ name: string, summary: string, design?: string, accent?: string, logo?: string | null, assistant?: boolean, locale?: string, source?: string | null, owner?: string }} answers user answers
  * @param {{ version: string, now: Date }} context framework version and current time
  * @returns {object} settings ready to validate and write
  */
@@ -114,6 +127,7 @@ export function buildProjectSettings(answers, { version, now }) {
       source: answers.source ?? null,
       ...(answers.design === "custom" ? { tokensPending: true } : {}),
     },
+    ...(answers.owner === undefined ? {} : { owner: toHandle(answers.owner) }),
     bootstrap: { completedAt: now.toISOString(), framework: version },
   };
 }

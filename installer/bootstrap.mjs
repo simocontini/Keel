@@ -9,6 +9,7 @@ import { approveBlueprintDependencies } from "./approvals.mjs";
 import { applyBrand, applyLanguage, applyProductName } from "./brand.mjs";
 import { readText } from "./files.mjs";
 import { BLUEPRINTS, FRAMEWORK_ROOT, FRAMEWORK_VERSION, install, readLock } from "./index.mjs";
+import { applyOwner } from "./owners.mjs";
 import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjectSettings, writeProjectSettings } from "./project.mjs";
 
 /** Package name of the starter template repository; the bootstrap renames it after the product. */
@@ -150,12 +151,13 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   if (!answers.force && !firstRun) {
     throw new Error(`${PROJECT_FILE} already records a completed bootstrap. Change it through a reviewed PR, or pass --force to replace it.`);
   }
-  const settings = buildProjectSettings(answers, { version: FRAMEWORK_VERSION, now });
+  const settings = buildProjectSettings({ ...answers, owner: answers.owner ?? previous?.owner }, { version: FRAMEWORK_VERSION, now });
   const errors = validateProjectSettings(settings);
   if (errors.length > 0) throw new Error(`Invalid bootstrap answers:\n- ${errors.join("\n- ")}`);
   const renamed = renameStarter(projectRoot, settings.product.name, { dryRun, firstRun });
   const blueprints = blueprintsForDesign(settings.design.system);
   const log = installForBootstrap(projectRoot, blueprints, { tools, dryRun });
+  const owners = applyOwner(projectRoot, { owner: settings.owner, previousOwner: previous?.owner, dryRun });
   const date = now.toISOString().slice(0, 10);
   const approvals = approveBlueprintDependencies(projectRoot, { frameworkRoot: FRAMEWORK_ROOT, blueprints, version: FRAMEWORK_VERSION, date, dryRun });
   const brand = [
@@ -164,5 +166,5 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
     ...applyProductName(projectRoot, settings.product.name, dryRun),
   ];
   if (!dryRun) writeProjectSettings(projectRoot, settings);
-  return { settings, log: [...renamed, ...log, ...approvals, ...brand, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
+  return { settings, log: [...renamed, ...log, ...owners, ...approvals, ...brand, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
 }

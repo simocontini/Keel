@@ -60,15 +60,23 @@ export function readJson(file, fallback) {
 }
 
 /**
- * Loads the project configuration (defaults merged one level deep).
- * @param {string} cwd repository root
+ * Merges project settings over the defaults, one level deep.
+ * @param {Record<string, any>} user parsed project settings
  * @returns {typeof DEFAULT_CONFIG}
  */
-export function loadConfig(cwd) {
-  const user = readJson(path.join(cwd, CONFIG_FILE), {});
+export function mergeConfig(user) {
   const merged = { ...DEFAULT_CONFIG, ...user };
   for (const key of ["docs", "dependencies", "ci", "secrets", "adapters", "project", "specs", "tests"]) {
     merged[key] = { ...DEFAULT_CONFIG[key], ...(user[key] ?? {}) };
   }
   return merged;
+}
+
+/**
+ * Loads the configuration in the working copy. Gates use `loadAgreedConfig` instead.
+ * @param {string} cwd repository root
+ * @returns {typeof DEFAULT_CONFIG}
+ */
+export function loadConfig(cwd) {
+  return mergeConfig(readJson(path.join(cwd, CONFIG_FILE), {}));
 }

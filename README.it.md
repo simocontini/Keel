@@ -101,6 +101,9 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 
 Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).
 
+## Licenza
+Keel è distribuito con [licenza MIT](LICENSE). Puoi usarlo, modificarlo e vendere ciò che realizzi. Il codice del tuo prodotto è tuo: `keel init` mette la licenza di Keel in `.framework/LICENSE`, mai nella radice del progetto. Conserva quel file e i `NOTICE.md`, che citano Superpowers, le Agent Skills di Replit e shadcn/ui.
+
 ## Sviluppo
 ```
 pnpm install --frozen-lockfile

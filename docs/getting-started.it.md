@@ -36,7 +36,8 @@ La starter contiene già l'installazione del framework. Alla prima apertura
 l'agente legge `AGENTS.md`, non trova `.framework/project.json` ed esegue la
 skill `bootstrap-mvp`. La skill chiede:
 
-1. il nome del prodotto, una frase che lo descrive e i criteri di accettazione della prima funzionalità;
+1. il nome del prodotto, una frase che lo descrive, i criteri di accettazione della prima
+   funzionalità e l'utente o il team GitHub che rivede le modifiche ai controlli;
 2. se hai un design system. Se non lo hai usa il default Keel Admin UI e chiede
    il colore del brand, il logo, se il prodotto ha un assistente IA e la lingua
    dell'interfaccia.
@@ -50,7 +51,7 @@ risposte (DOC-12):
 
 ```sh
 pnpm exec keel bootstrap --name "Acme console" --summary "Back office per gli operatori Acme" \
-  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu
+  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu --owner @tuo-nome
 ```
 
 | Opzione | Valori | Predefinito |
@@ -60,6 +61,7 @@ pnpm exec keel bootstrap --name "Acme console" --summary "Back office per gli op
 | `--logo` | percorso di un SVG nel progetto | nessuno |
 | `--assistant` | `yes`, `no` | `no` |
 | `--locale` | `it-tu`, `it-lei`, `en` | `it-tu` |
+| `--owner` | utente o team GitHub scritto in `.github/CODEOWNERS`, come `@tuo-nome` o `@tua-org/tech-leads` | segnaposto, segnalato da `keel status` |
 | `--tools`, `--dry-run`, `--force` | come per `keel init`; `--force` sostituisce un file di progetto esistente e conserva un `brand.css` modificato dopo l'ultimo bootstrap | |
 
 `keel status` avvisa finché il file di progetto manca, e `keel-check project`

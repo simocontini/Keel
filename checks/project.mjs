@@ -41,13 +41,13 @@ function parseProjectFile(file) {
 
 /**
  * Runs the project check.
- * @param {{ cwd: string, config?: { project?: { required?: boolean }, workflow?: object }, env?: Record<string, string | undefined> }} context
+ * @param {{ cwd: string, config?: { project?: { required?: boolean }, workflow?: object }, proposedWorkflow?: object, env?: Record<string, string | undefined> }} context
  * @returns {import("./result.mjs").CheckResult}
  */
-export function checkProject({ cwd, config, env = process.env }) {
+export function checkProject({ cwd, config, proposedWorkflow = config?.workflow, env = process.env }) {
   const result = createResult("project");
   try {
-    workflowPolicy(config?.workflow);
+    workflowPolicy(proposedWorkflow);
   } catch (error) {
     result.errors.push(error.message);
   }

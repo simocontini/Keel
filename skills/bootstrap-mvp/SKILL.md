@@ -22,6 +22,7 @@ Ground rules:
 Ask in one message and wait for the answers:
 1. **Product**: its name and one sentence on what it does and for whom.
 2. **First feature**: what the user should be able to do first, as 2–5 testable acceptance criteria. Offer to draft them from a rough description with the `write-spec` skill.
+3. **Reviewer**: the GitHub user or team (`@name` or `@org/team`) responsible for the project's checks, dependencies and migrations. Someone working alone gives their own user. When `gh auth status` succeeds, offer the result of `gh api user --jq .login`. Without a GitHub account yet, leave it out and say that `keel status` will ask for it.
 
 ## 3. Ask the design questions
 1. Ask this question on its own and wait for the answer. Do not assume A, and do not skip it because the starter ships the Keel Admin UI:
@@ -40,12 +41,12 @@ Run one command with the answers. Quote values that contain spaces.
 
 ```sh
 pnpm exec keel bootstrap --name "<product name>" --summary "<one sentence>" \
-  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu
+  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu --owner @<user or org/team>
 # custom design system:   --design custom --source design/
 # logo provided:          --logo design/logo.svg
 ```
 
-The command installs the framework layout and the web app (`web-vite-shadcn`); with `keel-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`.
+The command installs the framework layout and the web app (`web-vite-shadcn`); with `keel-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It writes the reviewer in `.github/CODEOWNERS`, applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`.
 
 With `--design custom` the command only records where the design files are (`design.source`): it does not read or apply them. Tell the user so, then create the bootstrap branch (`git switch -c chore/bootstrap`) and, before the checks in step 6, map the supplied tokens (colours, typography, radius, spacing) onto the web app's token files in `apps/web/src/shared/ui/` (`tokens.css`, `theme.css`, `brand.css`) in their own commit, and list in the PR what was mapped and what the files did not cover. In that commit, set `design.tokensPending` to `false` in `.framework/project.json`. Ask the user before guessing any value the files leave out. Do not edit managed framework files to work around an error: fix the answers and run it again.
 

@@ -99,6 +99,9 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 
 For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md). To check a coding agent on a new product, use the [MVP rehearsal](docs/mvp-rehearsal.en.md).
 
+## Licence
+Keel is released under the [MIT licence](LICENSE). You can use, change and sell what you build with it. Your product's code is yours: `keel init` puts the Keel licence in `.framework/LICENSE`, never in the project root. Keep that file and the `NOTICE.md` files, which credit Superpowers, the Replit Agent Skills and shadcn/ui.
+
 ## Development
 ```
 pnpm install --frozen-lockfile

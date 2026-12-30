@@ -12,10 +12,12 @@
  *   keel-check dependencies --verify-registry
  *   keel-check dependencies --init         write the baseline approvals file (first adoption)
  *
+ * Gate settings come from the merge base with the base ref, not from the branch under check (ADR-0012).
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
 import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { loadAgreedConfig, PENDING_NOTICE } from "./lib/agreed-config.mjs";
 import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
 
 const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets", "specs", "tests"]);
@@ -88,7 +90,9 @@ export async function runChecks(argv) {
     console.error(`Base ref '${base}' not found. Fetch it (checkout with fetch-depth: 0) or pass --base <ref>.`);
     return 2;
   }
-  const context = { cwd, base, config, prBodyFile, all: flags.has("--all"), verifyRegistry: flags.has("--verify-registry") };
+  const agreed = loadAgreedConfig(cwd, base);
+  if (agreed.pending) console.error(PENDING_NOTICE);
+  const context = { cwd, base, config: agreed.config, proposedWorkflow: agreed.proposed.workflow, prBodyFile, all: flags.has("--all"), verifyRegistry: flags.has("--verify-registry") };
   const results = await Promise.all(names.map((name) => CHECKS[name](context)));
   return results.map(report).every(Boolean) ? 0 : 1;
 }

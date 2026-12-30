@@ -70,7 +70,7 @@ Dopo la configurazione descrivi la modifica in linguaggio naturale. La skill `gu
 
 In modalità bilanciata l'approvazione della proposta corrente avvia subito `execute-plan`. L'agente salva il piano nella specifica della funzionalità e inizia dai test. Se cambiano perimetro o rischi, esamina la proposta aggiornata. Nei lavori lunghi riparti dall'ultimo passo verificato e conferma il piano se la conversazione è andata persa. La sola pianificazione si ferma sempre prima dello sviluppo.
 
-Puoi aggiungere la sezione facoltativa `workflow` all'oggetto esistente in `.framework/config.json`. Rivedi le modifiche ai permessi e all'autonomia come il codice.
+Puoi aggiungere la sezione facoltativa `workflow` all'oggetto esistente in `.framework/config.json`. Rivedi le modifiche ai permessi e all'autonomia come il codice. Valgono le impostazioni del branch di destinazione finché la modifica non viene unita: una pull request non può allentare i propri controlli né aumentare la propria autonomia.
 
 ```json
 {

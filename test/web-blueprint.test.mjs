@@ -36,7 +36,7 @@ describe("web-vite-shadcn blueprint", () => {
 
   it("vendors shadcn primitives with imports that resolve in the Keel layout", () => {
     const dir = path.join(WEB, "src/shared/ui/primitives");
-    const files = fs.readdirSync(dir);
+    const files = fs.readdirSync(dir).filter((file) => file !== "NOTICE.md");
     assert.ok(files.includes("button.tsx") && files.includes("dialog.tsx"));
     for (const file of files) {
       const source = read(path.join(dir, file));

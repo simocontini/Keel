@@ -6,7 +6,7 @@
  *                              copy the Keel starter into an empty folder, then follow its AGENTS.md
  *   keel init [--tools claude,codex,replit,cursor,copilot] [--profile ts-fullstack] [--blueprints a,b] [--no-gates] [--force] [--dry-run]
  *   keel bootstrap --name <name> --summary <text> [--design keel-admin-ui|custom] [--accent #hex] [--logo <path>]
- *                 [--assistant yes|no] [--locale it-tu|it-lei|en] [--source <path>] [--tools a,b] [--force] [--dry-run]
+ *                 [--assistant yes|no] [--locale it-tu|it-lei|en] [--source <path>] [--owner <@user|@org/team>] [--tools a,b] [--force] [--dry-run]
  *                              start a product: install the framework and record choices in .framework/project.json
  *   keel add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
  *   keel sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
@@ -25,6 +25,7 @@ import { recommendedSkillWarnings } from "../installer/recommended-skills.mjs";
 import { bootstrapProject, isBootstrapped } from "../installer/bootstrap.mjs";
 import { createFromStarter, NEXT_STEPS, STARTER_REPO } from "../installer/create.mjs";
 import { inspectLayout } from "../installer/layout.mjs";
+import { ownerNotice } from "../installer/owners.mjs";
 import { pendingDesignNotice, PROJECT_FILE, readProjectSettings } from "../installer/project.mjs";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
 
@@ -141,6 +142,7 @@ function runBootstrap(cwd, flags) {
     assistant: yesNoFlag(flags.assistant),
     locale: stringFlag(flags, "locale"),
     source: stringFlag(flags, "source"),
+    owner: stringFlag(flags, "owner"),
     force: Boolean(flags.force),
   };
   const dryRun = Boolean(flags["dry-run"]);
@@ -209,8 +211,8 @@ function runStatus(cwd) {
   for (const notice of recommendedSkillWarnings(cwd, lock.tools)) console.warn(`  i ${notice}`);
   const settings = readProjectSettings(cwd);
   if (!isBootstrapped(settings)) console.warn(`  ! ${PROJECT_FILE} is missing: run the bootstrap-mvp skill before product work.`);
-  const designNotice = pendingDesignNotice(settings);
-  if (designNotice) console.warn(`  ! ${designNotice}`);
+  const notices = [pendingDesignNotice(settings), isBootstrapped(settings) ? ownerNotice(cwd, settings) : null];
+  for (const notice of notices.filter(Boolean)) console.warn(`  ! ${notice}`);
   const layout = inspectLayout(cwd, lock.profile);
   for (const directory of layout.unexpected) console.log(`  ! Unexpected layer ${directory}`);
   const errors = [...verify(cwd), ...layout.missing.map((directory) => `Missing directory ${directory}. Run 'keel init' to create the layout.`)];

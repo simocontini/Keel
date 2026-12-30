@@ -4,7 +4,7 @@
   "description": "Shared development framework for AI coding agents: rules, skills, enforcement and adapters.",
   "private": true,
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "packageManager": "pnpm@10.26.1",
   "engines": {
     "node": ">=22.18"
@@ -26,6 +26,7 @@
     "blueprints",
     "checks",
     "CHANGELOG.md",
+    "LICENSE",
     "docs",
     "eslint",
     "installer",

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { loadAgreedConfig, PENDING_NOTICE } from "../checks/lib/agreed-config.mjs";
 import { loadConfig, readJson } from "../checks/lib/config.mjs";
 import { chooseBaseRef, git } from "../checks/lib/git.mjs";
 import { workflowPolicy } from "../checks/lib/workflow.mjs";
@@ -45,6 +46,14 @@ function checkSnapshot(cwd, base, expected) {
   if (current.head !== expected.head || current.base !== expected.base) throw new Error("HEAD or the base changed. Rerun verification.");
 }
 
+/** The policy reviewed on the target branch: a branch cannot raise its own autonomy (ADR-0012). */
+function agreedPolicy(cwd, configBase) {
+  const base = chooseBaseRef({ envBase: process.env.FRAMEWORK_BASE_REF, configBase });
+  const { config, pending } = loadAgreedConfig(cwd, base);
+  if (pending) console.error(PENDING_NOTICE);
+  return workflowPolicy(config.workflow);
+}
+
 /**
  * Print the effective policy or verify a clean commit. No push, merge or deployment.
  * @param {string} cwd project root
@@ -53,8 +62,9 @@ function checkSnapshot(cwd, base, expected) {
  */
 export async function runWorkflow(cwd, args) {
   const config = loadConfig(cwd);
-  const policy = workflowPolicy(config.workflow);
+  workflowPolicy(config.workflow);
   if (args.length === 0) {
+    const policy = agreedPolicy(cwd, config.baseRef);
     console.log(JSON.stringify(policy));
     return 0;
   }
