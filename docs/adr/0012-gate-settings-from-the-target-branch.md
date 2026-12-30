@@ -1,6 +1,6 @@
 # 0012 — Gate settings come from the target branch
 
-**Status** Proposed · 2026-12-30
+**Status** Accepted · 2026-12-30 · **Deciders:** @simocontini
 
 ## Context
 The checks read `.framework/config.json` from the branch under review. A pull request that emptied `docs.sourceGlobs`, `specs.featureGlobs` and `tests.sourceGlobs` passed every gate with undocumented, unspecified and untested feature code. A branch could also set `workflow.mode` to `autonomous` for itself.

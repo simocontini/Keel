@@ -1,6 +1,6 @@
 # 0011 — Guided work across agents
 
-**Status** Proposed · Updates ADR-0010
+**Status** Accepted · Updates ADR-0010
 
 ## Context
 The previous plan procedure advanced directly into commits. Different entry points could open a PR independently. The selected tool may change between planning and execution.

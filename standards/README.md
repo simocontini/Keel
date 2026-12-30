@@ -13,6 +13,11 @@ a reason written in the PR. MAY is optional.
 `eslint` (preset `@keel/ai-framework/eslint`), `keel-check <name>`, `ci-policy`,
 `typecheck`, `tests`, or `review` (human review, checked through the PR template).
 A MUST enforced only by `review` is a candidate for automation: open an issue.
+`SEC-A*` rules are instructions to the agent; `keel-guard` blocks some of the violations in Claude Code.
+
+**Levels.** A rule is automatic when a lint rule, a check, the CI or a project test verifies it,
+automatic in part when a person verifies the rest, and human otherwise. The READMEs state the
+counts, and `test/release-docs.test.mjs` computes them from the tables below.
 
 ## Core (stack-agnostic)
 

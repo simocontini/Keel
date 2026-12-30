@@ -80,7 +80,7 @@ fetches it over HTTPS with no SSH key, deploy key or CI secret. Install the
 framework with ESLint 9 and TypeScript 5.9 from the project root.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 To try an unreleased revision, pin the same URL to the full commit SHA of a
@@ -131,7 +131,7 @@ The `keel` plugin includes shared skills and enables `keel-guard`. At session st
 
 **Verified plans.** The first approved change to a bootstrapped feature records a complete revision before code. After updating the package and running `pnpm exec keel sync`, compare your owned `AGENTS.md`, feature template and PR template with the package templates. Merge the changes manually, keeping local edits. See [verified plans](methodology/workflow.en.md#verified-plans).
 
-**Upgrading to 0.6.** The v0.5.0 install example targets the previous stable release. Before release replace the tag with the full verified Keel commit SHA. Update the dependency and corresponding approval, install and inspect `pnpm exec keel sync --dry-run` before `pnpm exec keel sync`. For an official HTTPS Git dependency pinned to a full SHA, the installer sets the marketplace to the same revision. Update the plugin and restart the session. Projects retain their own `AGENTS.md`. Bring over “Change requests in an initialized project” from [templates/AGENTS.md](../templates/AGENTS.md) and reconcile the updated feature and PR templates with local customizations.
+**Upgrading from 0.5.** Update the dependency to the current tag and its approval entry, install and inspect `pnpm exec keel sync --dry-run` before `pnpm exec keel sync`. For an official HTTPS Git dependency pinned to a full SHA, the installer sets the marketplace to the same revision. Update the plugin and restart the session. Projects retain their own `AGENTS.md`. Bring over “Change requests in an initialized project” from [templates/AGENTS.md](../templates/AGENTS.md) and reconcile the updated feature and PR templates with local customizations.
 
 `keel-guard` hooks: lint every edited file (errors go back to Claude), deny `eslint-disable`/`@ts-ignore`, skipped tests,
 `--no-verify`, schema push, `curl | sh`, writes to `.env`/keys and to managed files; ask before adding dependencies,

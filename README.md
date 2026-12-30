@@ -12,7 +12,7 @@ runtime and builds its own starter. Use optional blueprints for development tool
 
 ## Start here
 
-> Guided changes require Keel 0.6. Before release, use the full commit SHA instead of the stable v0.5.0 tag for both the package and plugin.
+> Current release: **v0.6.1**. [Release notes](docs/releases/v0.6.1.en.md)
 
 **With Claude Code** (recommended if this is your first time):
 
@@ -47,7 +47,7 @@ In an existing codebase, `/keel-new` offers to add Keel without rewriting your c
 
 ## Principles
 1. **One source of truth across tools** — `AGENTS.md` + Agent Skills, thin adapters per tool ([ADR-0001](docs/adr/0001-cross-tool-open-standards.md)).
-2. **Enforcement first** — every MUST has a gate and gates block ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)).
+2. **Enforcement first** — what can be checked automatically blocks the pull request, and every other rule names the person who checks it ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)). Of the 141 core rules, 47 are automatic, 23 are automatic in part and 71 rely on people: human review, branch protection or instructions to the agent. The gates check the process; a person still has to confirm that the code does the right thing.
 3. **Same workflow for humans and agents** — classify, specify, test first, implement, verify, document, human review ([workflow](docs/methodology/workflow.en.md)).
 4. **Versioned like code** — git tags, semver, changelog ([ADR-0003](docs/adr/0003-distribution-and-languages.md)).
 
@@ -72,11 +72,11 @@ The default [TypeScript profile layout](standards/profiles/ts-fullstack/structur
 ## Quick start
 
 The framework repository is public: install it over HTTPS from a release tag, with no SSH key
-or deploy key. To try an unreleased revision, replace `v0.5.0` in the command with the full
+or deploy key. To try an unreleased revision, replace `v0.6.1` in the command with the full
 commit SHA. See the [installation guide](docs/getting-started.en.md).
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
@@ -95,6 +95,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.3** — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
 - **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
 - **v0.5** — `keel` Claude Code plugin with the `/keel-*` commands and the Keel skills, for users new to the framework; workflow skills for spec, plan, verification, review, adoption and dependency updates. [Release notes](docs/releases/v0.5.0.en.md)
+- **v0.6** — guided changes from a plain-language request, complete plans approved before the code, verified evidence and `keel workflow`. [Release notes](docs/releases/v0.6.0.en.md). v0.6.1 adds the MIT licence, gate settings read from the target branch and code owners for each product. [Release notes](docs/releases/v0.6.1.en.md)
 - **Next** — MCP server, Replit template, ESLint 10 and a changelog-driven `keel sync` report.
 
 For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md). To check a coding agent on a new product, use the [MVP rehearsal](docs/mvp-rehearsal.en.md).

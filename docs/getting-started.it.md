@@ -81,7 +81,7 @@ pnpm lo scarica via HTTPS senza chiavi SSH, deploy key o secret in CI. Installa
 il framework con ESLint 9 e TypeScript 5.9 dalla radice del progetto.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 Per provare una revisione non ancora rilasciata, usa lo stesso URL con lo SHA
@@ -132,7 +132,7 @@ Il plugin `keel` include le skill condivise e abilita `keel-guard`. All'avvio ri
 
 **Piani verificabili.** Alla prima modifica approvata di una funzionalità dopo la configurazione iniziale, registra la revisione completa prima del codice. Dopo l’aggiornamento del pacchetto e `pnpm exec keel sync` confronta `AGENTS.md`, il modello della specifica e quello della PR con i modelli del pacchetto. Integra le novità conservando le personalizzazioni locali. Vedi [piani verificabili](methodology/workflow.it.md#piani-verificabili).
 
-**Aggiornamento a 0.6.** Il comando di installazione con v0.5.0 si riferisce alla versione stabile precedente. Prima del rilascio sostituisci il tag con lo SHA completo del commit Keel verificato. Aggiorna la dipendenza e l'approvazione corrispondente, installa e controlla `pnpm exec keel sync --dry-run` prima di `pnpm exec keel sync`. Con una dipendenza ufficiale Git HTTPS fissata a uno SHA, l'installer imposta lo stesso riferimento per il marketplace. Aggiorna il plugin e riapri la sessione. Il progetto mantiene il suo `AGENTS.md`. Riporta la sezione “Change requests in an initialized project” da [templates/AGENTS.md](../templates/AGENTS.md) e integra gli aggiornamenti ai template della specifica e della PR salvando le personalizzazioni.
+**Aggiornamento dalla 0.5.** Aggiorna la dipendenza al tag attuale e la relativa approvazione, installa e controlla `pnpm exec keel sync --dry-run` prima di `pnpm exec keel sync`. Con una dipendenza ufficiale Git HTTPS fissata a uno SHA, l'installer imposta lo stesso riferimento per il marketplace. Aggiorna il plugin e riapri la sessione. Il progetto mantiene il suo `AGENTS.md`. Riporta la sezione “Change requests in an initialized project” da [templates/AGENTS.md](../templates/AGENTS.md) e integra gli aggiornamenti ai template della specifica e della PR salvando le personalizzazioni.
 
 Hook di `keel-guard`: lint di ogni file modificato (gli errori tornano a Claude); blocco di `eslint-disable`/`@ts-ignore`, test
 saltati, `--no-verify`, push dello schema, `curl | sh`, scritture su `.env`/chiavi e sui file gestiti; richiesta di
