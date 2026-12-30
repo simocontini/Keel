@@ -1,6 +1,6 @@
 ---
 name: refactor-complexity
-description: Bring functions over the cognitive complexity or size limits back under them without changing behaviour. Use when lint reports sonarjs/cognitive-complexity, max-depth, max-lines-per-function or max-params, or when asked to simplify a function.
+description: Bring functions over the cognitive complexity or size limits back under them without changing behaviour. Use when lint reports keel/cognitive-complexity, max-depth, max-lines-per-function or max-params, or when asked to simplify a function.
 ---
 
 # Refactor for complexity

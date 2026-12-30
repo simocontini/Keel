@@ -49,7 +49,7 @@ describe("guard policy: bash", () => {
 
 describe("guard policy: edits", () => {
   it("denies disables, skipped tests, secrets and managed files", () => {
-    assert.equal(decideEdit({ filePath: "src/a.ts", texts: ["// eslint-disable-next-line sonarjs/cognitive-complexity"] }).decision, "deny");
+    assert.equal(decideEdit({ filePath: "src/a.ts", texts: ["// eslint-disable-next-line keel/cognitive-complexity"] }).decision, "deny");
     assert.equal(decideEdit({ filePath: "src/a.ts", texts: ["// @ts-ignore"] }).decision, "deny");
     assert.equal(decideEdit({ filePath: "src/a.test.ts", texts: ["it.skip('x', () => {})"] }).decision, "deny");
     assert.equal(decideEdit({ filePath: "src/a.ts", texts: ["it.skip is fine outside tests"] }), null);
