@@ -4,6 +4,7 @@
  * and it does not compare constants only. The rule reads one file and needs no type information, so an
  * imported helper counts when its name starts with `expect` or `assert`.
  */
+import { childrenOf, FUNCTIONS } from "./ast.mjs";
 
 const TEST_NAMES = new Set(["it", "test"]);
 /** Members of `it` and `test` that still declare a test; others are hooks, groups, skipped or planned tests. */
@@ -14,7 +15,6 @@ const THROWING_QUERY = /^(?:get|find)(?:All)?By[A-Z]/u;
 /** Members of `expect` that configure the runner instead of checking a value. */
 const EXPECT_SETTINGS = new Set(["addSnapshotSerializer", "assertions", "extend", "hasAssertions", "setState"]);
 const MATCHER = /^to[A-Z]/u;
-const FUNCTIONS = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"]);
 
 /**
  * Lists the identifiers of a callee from its root, for example `expect(x).not.toBe` gives expect, not, toBe.
@@ -54,16 +54,6 @@ function definitionOf(source, identifier) {
   if (definition?.type === "FunctionName") return definition.node;
   if (definition?.type !== "Variable" || definition.parent.kind !== "const") return undefined;
   return definition.node.id.type === "Identifier" ? definition.node.init ?? undefined : undefined;
-}
-
-/**
- * Lists the child nodes of a node.
- * @param {import("eslint").SourceCode} source source code
- * @param {import("estree").Node} node parent
- * @returns {import("estree").Node[]}
- */
-function childrenOf(source, node) {
-  return (source.visitorKeys[node.type] ?? []).flatMap((key) => node[key] ?? []).filter(Boolean);
 }
 
 /**

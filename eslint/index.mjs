@@ -8,21 +8,31 @@
  * Every rule here maps to a rule ID in standards/ (see standards/README.md).
  * All rules are "error": the framework is blocking by design (ADR-0002).
  */
-import sonarjs from "eslint-plugin-sonarjs";
 import tseslint from "typescript-eslint";
 import manifest from "../package.json" with { type: "json" };
 import { layerBoundaries } from "./layers.mjs";
 import { namingRules, typedNamingRules } from "./naming.mjs";
+import cognitiveComplexity from "./rules/cognitive-complexity.mjs";
 import configEnv from "./rules/config-env.mjs";
 import filenameCase from "./rules/filename-case.mjs";
 import layerImports from "./rules/layer-imports.mjs";
+import noIdenticalFunctions from "./rules/no-identical-functions.mjs";
 import requireDocComment from "./rules/require-doc-comment.mjs";
 import testAssertions from "./rules/test-assertions.mjs";
 import uiTokens from "./rules/ui-tokens.mjs";
 
 export const plugin = {
   meta: { name: "keel", version: manifest.version },
-  rules: { "config-env": configEnv, "filename-case": filenameCase, "layer-imports": layerImports, "require-doc-comment": requireDocComment, "test-assertions": testAssertions, "ui-tokens": uiTokens },
+  rules: {
+    "cognitive-complexity": cognitiveComplexity,
+    "config-env": configEnv,
+    "filename-case": filenameCase,
+    "layer-imports": layerImports,
+    "no-identical-functions": noIdenticalFunctions,
+    "require-doc-comment": requireDocComment,
+    "test-assertions": testAssertions,
+    "ui-tokens": uiTokens,
+  },
 };
 
 export const SOURCE_FILES = ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"];
@@ -39,13 +49,13 @@ export const DEFAULT_IGNORES = [
 
 /** Rules on size and complexity (standard CPX). */
 const complexityRules = {
-  "sonarjs/cognitive-complexity": ["error", 15],
+  "keel/cognitive-complexity": ["error", 15],
   "max-depth": ["error", 3],
   "max-params": ["error", 4],
   "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
   "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true, IIFEs: true }],
   "max-nested-callbacks": ["error", 3],
-  "sonarjs/no-identical-functions": "error",
+  "keel/no-identical-functions": "error",
 };
 
 /** Rules on correctness and security that need no type information (standards SEC, QLT). */
@@ -94,7 +104,7 @@ export function createConfig(options = {}) {
     {
       files: SOURCE_FILES,
       languageOptions: { parser: tseslint.parser, parserOptions },
-      plugins: { sonarjs, "@typescript-eslint": tseslint.plugin, "keel": plugin },
+      plugins: { "@typescript-eslint": tseslint.plugin, "keel": plugin },
       linterOptions: { reportUnusedDisableDirectives: "error" },
       rules: {
         ...complexityRules,
