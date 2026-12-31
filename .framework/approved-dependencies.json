@@ -7,7 +7,8 @@
     { "name": "ajv-formats", "section": "dependencies", "spec": "3.0.1", "reason": "Validate standard JSON Schema formats in requests, responses and documented fixtures", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
     { "name": "openapi-typescript", "section": "dependencies", "spec": "7.13.0", "reason": "Generate precise TypeScript declarations from the canonical OpenAPI contract", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
     { "name": "react", "section": "devDependencies", "spec": "^19.3.1", "reason": "Resolve the React JSX runtime and the reference hook's peer dependency during typed checks", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
-    { "name": "eslint", "reason": "Lint engine the preset is built on (peer + dev)", "approvedBy": "@simocontini", "date": "2026-12-07" },
+    { "name": "eslint", "section": "devDependencies", "spec": "^10.17.0", "reason": "Lint engine the preset is built on; version 9 is no longer maintained (ADR-0015)", "approvedBy": "@simocontini", "date": "2026-12-31" },
+    { "name": "eslint", "section": "peerDependencies", "spec": "^9.30.0 || ^10.0.0", "reason": "Lint engine the preset is built on; version 9 accepted during 0.7 (ADR-0015)", "approvedBy": "@simocontini", "date": "2026-12-31" },
     { "name": "typescript", "reason": "Type-aware lint rules (peer + dev)", "approvedBy": "@simocontini", "date": "2026-12-07" },
     { "name": "typescript-eslint", "reason": "TypeScript parser, naming-convention and type-aware rules", "approvedBy": "@simocontini", "date": "2026-12-07" },
     { "name": "yaml", "reason": "Strict workflow parsing (duplicate keys, aliases) for the ci-policy check", "approvedBy": "@simocontini", "date": "2026-12-07" }
