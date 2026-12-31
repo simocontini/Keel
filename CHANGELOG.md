@@ -5,6 +5,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- ESLint rule `keel/test-assertions` (TST-15): a test fails the lint when it has no assertion, when an `expect` has no matcher, or when an assertion compares only constants, such as `expect(true).toBe(true)`. It covers Vitest, Jest, Playwright and `node:test`, table tests included. Migration: after the upgrade run the lint. Add an assertion to each test it reports, or rename an imported helper such as `checkRow` to `expectRow`.
+
 ## [0.6.1] - 2026-12-30
 
 ### Security

@@ -16,6 +16,7 @@
 | TST-12 | Changed production files meet the project’s per-file line threshold, 80% by default, based on a fresh LCOV report. For an exceptional case, the PR body may include a `Tests-Waiver` line with the reason and evidence for the human reviewer. | `keel check tests` and PR review |
 | TST-13 | UI components have behavioural tests. Database migrations must run twice with zero pending files on the second run. | review and CI |
 | TST-14 | Every criterion of a planned feature maps to a task, a named automated test, a check with an expected result and passing evidence for the current revision. | `keel-check specs` checks structure and test declarations. The project suite runs independently. Reviewers verify coverage, observations and runtime behaviour because a title cannot prove intent. |
+| TST-15 | Every test MUST assert something the code under test produces. A test without an assertion, an `expect` without a matcher and an assertion that compares only constants pass whatever the code does. An imported assertion helper has a name that starts with `expect` or `assert`. The rule cannot tell whether the expected value is right: the reviewer compares it with the criterion. | eslint `keel/test-assertions` |
 
 ## Test pyramid
 
