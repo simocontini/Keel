@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { Linter } from "eslint";
@@ -52,5 +52,37 @@ describe("ESLint disable directives", () => {
     const { status, stdout, stderr } = run(repo, "all", "--base", repo.base);
     assert.equal(status, 1, stderr);
     assert.match(stdout, /FAIL  eslint-disables/);
+  });
+});
+
+describe("nested ESLint configurations", () => {
+  const nested = "apps/web/src/features/pay/eslint.config.mjs";
+  const settings = (nestedConfigs) => ({ ".framework/config.json": JSON.stringify({ baseRef: "main", lint: { nestedConfigs } }) });
+
+  it("rejects a configuration below the root, because ESLint 10 would use it instead of the preset", () => {
+    for (const name of ["js", "mjs", "cjs", "ts", "mts", "cts"].map((extension) => nested.replace(/mjs$/, extension))) {
+      const { status, stdout } = run(createRepo({ "eslint.config.mjs": "export default [];", [name]: "export default [];" }), "eslint-disables");
+      assert.equal(status, 1, name);
+      assert.match(stdout, new RegExp(`${name.replaceAll(".", "\\.")}: .*root eslint\\.config`));
+    }
+  });
+
+  it("accepts the root configuration and files with a similar name", () => {
+    const repo = createRepo({ "eslint.config.mjs": "export default [];", "docs/eslint.config.md": "x", "src/my-eslint.config.mjs": "export {};" });
+    const { status, stdout } = run(repo, "eslint-disables");
+    assert.equal(status, 0, stdout);
+  });
+
+  it("accepts a nested configuration that the target branch allows", () => {
+    const { status, stdout } = run(createRepo({ ...settings(["apps/web/**"]), [nested]: "export default [];" }), "eslint-disables");
+    assert.equal(status, 0, stdout);
+  });
+
+  it("does not let a pull request allow its own nested configuration", () => {
+    const repo = createRepo(settings([]));
+    execFileSync("git", ["switch", "-q", "-c", "feat/pay"], { cwd: repo.dir });
+    repo.write({ ...settings(["**"]), [nested]: "export default [];" });
+    repo.commit("feat: pay");
+    assert.equal(run(repo, "eslint-disables", "--base", "main").status, 1);
   });
 });

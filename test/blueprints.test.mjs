@@ -129,7 +129,7 @@ describe("blueprints", () => {
     assert.match(merged.scripts.typecheck, /tsc/);
     assert.deepEqual(merged.engines, { pnpm: ">=10", node: ">=22.18" });
     assert.equal(merged.devDependencies["@keel/ai-framework"], "file:./framework.tgz");
-    assert.match(merged.devDependencies.eslint, /9\./);
+    assert.match(merged.devDependencies.eslint, /10\./);
     assert.ok(!exists(dir, "apps/api/package.json"));
   });
 

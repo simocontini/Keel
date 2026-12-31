@@ -240,7 +240,7 @@ La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo
 | `keel-check ci-policy` | le impostazioni di sicurezza dei workflow sono invalide o un comando obbligatorio manca, è condizionale o può fallire senza bloccare la CI |
 | `keel-check dependencies` | una dipendenza è stata aggiunta o la sua dichiarazione è cambiata senza approvazione corrispondente (`--verify-registry` verifica su npm i pacchetti distribuiti tramite registry) |
 | `keel-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |
-| `keel-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna |
+| `keel-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna; esiste un file `eslint.config` sotto la radice che `lint.nestedConfigs` in `.framework/config.json` non consente |
 | `keel-check project` | `.framework/project.json` esiste ma non rispetta lo schema o punta a file inesistenti |
 | `keel-check specs` | specifica mancante o tardiva, [piano verificabile](methodology/workflow.it.md#piani-verificabili) incompleto, test mancante, esito superato da una nuova revisione, file fuori piano o revisione senza motivo |
 | `keel-check rule-ids` | il codice o la documentazione citano un ID di regola assente dagli standard di base |

@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@keel/ai-framework": "git+https://github.com/simocontini/Keel.git#v{{FRAMEWORK_VERSION}}",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "typescript": "~5.9.3"
   }
 }

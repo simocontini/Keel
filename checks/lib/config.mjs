@@ -22,6 +22,9 @@ export const DEFAULT_CONFIG = {
     allowedEvents: ["push", "pull_request"],
     requiredCommands: [],
   },
+  lint: {
+    nestedConfigs: [],
+  },
   project: {
     required: false,
   },
@@ -66,7 +69,7 @@ export function readJson(file, fallback) {
  */
 export function mergeConfig(user) {
   const merged = { ...DEFAULT_CONFIG, ...user };
-  for (const key of ["docs", "dependencies", "ci", "secrets", "adapters", "project", "specs", "tests"]) {
+  for (const key of ["docs", "dependencies", "ci", "lint", "secrets", "adapters", "project", "specs", "tests"]) {
     merged[key] = { ...DEFAULT_CONFIG[key], ...(user[key] ?? {}) };
   }
   return merged;

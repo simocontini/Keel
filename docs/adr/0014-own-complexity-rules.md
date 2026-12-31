@@ -1,6 +1,6 @@
 # 0014 — Keel's own complexity and duplication rules
 
-**Status** Proposed · 2026-12-30
+**Status** Accepted · 2026-12-31 · **Deciders:** @simocontini
 
 ## Context
 CPX-1 and CPX-8 used two rules of `eslint-plugin-sonarjs`. Its `package.json` declares LGPL-3.0, but the `LICENSE` file in the package is the Sonar Source-Available License. That text allows only purposes that exclude using AI outside the program to interpret the data it provides. Keel shows lint results to coding agents, and its MIT licence invites others to do the same.

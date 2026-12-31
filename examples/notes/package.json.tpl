@@ -18,7 +18,7 @@
     "@keel/ai-framework": "file:./framework.tgz",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "@vitest/coverage-v8": "5.1.2",
     "vitest": "5.1.2",
     "typescript": "~5.9.3"

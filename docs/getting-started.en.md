@@ -235,7 +235,7 @@ The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature
 | `keel-check ci-policy` | workflow security settings are invalid or a required command is missing, conditional, or allowed to fail |
 | `keel-check dependencies` | a dependency is added or its declaration changes without the matching approval (`--verify-registry` checks registry-backed packages on npm) |
 | `keel-check docs` | source changed without docs and without `Docs-Impact: none - <reason>` |
-| `keel-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule |
+| `keel-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule; an `eslint.config` file exists below the root and `lint.nestedConfigs` in `.framework/config.json` does not allow it |
 | `keel-check project` | `.framework/project.json` exists but does not follow the schema or points to missing files |
 | `keel-check specs` | missing or late feature spec, incomplete [verified plan](methodology/workflow.en.md#verified-plans), missing test, stale proof, undeclared file or silent revision |
 | `keel-check rule-ids` | code or documentation cites a framework rule ID that is missing from the core standards |
