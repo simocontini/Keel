@@ -162,15 +162,13 @@ export function checkWorkflow(workflow, policy, file) {
 }
 
 /**
- * Reduces the protected workflow to what must not change. Action versions are checked against the
- * approved pins instead.
+ * Reads the protected workflow for the comparison with the shipped file.
  * @param {any} workflow parsed workflow
- * @param {boolean} own whether the project is the framework itself
+ * @param {boolean} own whether the project is the framework itself, which runs its own command
  * @returns {any} comparable copy
  */
 function protectedShape(workflow, own) {
   return JSON.parse(JSON.stringify(workflow), (key, value) => {
-    if (key === "uses" && typeof value === "string") return value.split("@")[0];
     return own && key === "run" && value === OWN_GUARD ? INSTALLED_GUARD : value;
   });
 }
@@ -181,21 +179,17 @@ function protectedShape(workflow, own) {
  * A pull request that upgrades Keel brings the file of the new version: only its own CI, which runs
  * that version, can compare it, so here it becomes a warning for the reviewer.
  * @param {any} workflow parsed workflow
- * @param {Record<string, { sha: string }>} pins approved pins
  * @param {string} cwd repository root
  * @param {import("./result.mjs").CheckResult} result collector
  */
-function checkProtectedWorkflow(workflow, pins, cwd, result) {
+function checkProtectedWorkflow(workflow, cwd, result) {
   const framework = readJson(path.join(FRAMEWORK_ROOT, "package.json"), {});
   const own = readJson(path.join(cwd, "package.json"), {}).name === framework.name;
   const shipped = parseWorkflow(fs.readFileSync(path.join(own ? cwd : FRAMEWORK_ROOT, PROTECTED_TEMPLATE), "utf8"));
-  if (isDeepStrictEqual(protectedShape(workflow, own), protectedShape(shipped, own))) {
-    for (const step of workflow.jobs.gates.steps.filter((item) => item.uses)) checkAction(step, pins, PROTECTED_WORKFLOW, result.errors);
-    return;
-  }
+  if (isDeepStrictEqual(protectedShape(workflow, own), protectedShape(shipped, own))) return;
   const installed = readJson(path.join(cwd, ".framework/lock.json"), {}).framework ?? framework.version;
   if (installed !== framework.version) result.warnings.push(`${PROTECTED_WORKFLOW}: differs from Keel ${framework.version} because the branch installs Keel ${installed}. Compare it with the file of that version.`);
-  else result.errors.push(`${PROTECTED_WORKFLOW}: must match the workflow shipped with Keel. Copy it from node_modules/@keel/ai-framework/${PROTECTED_TEMPLATE}.`);
+  else result.errors.push(`${PROTECTED_WORKFLOW}: must match the workflow shipped with Keel. Run 'keel sync'.`);
 }
 
 /**
@@ -384,7 +378,7 @@ export function checkCiPolicy({ cwd, config }) {
   for (const file of files) {
     try {
       const workflow = parseWorkflow(fs.readFileSync(path.join(dir, file), "utf8"));
-      if (file === PROTECTED_WORKFLOW) checkProtectedWorkflow(workflow, policy.pins, cwd, result);
+      if (file === PROTECTED_WORKFLOW) checkProtectedWorkflow(workflow, cwd, result);
       else result.errors.push(...checkWorkflow(workflow, policy, file));
       workflows.push(workflow);
     } catch (error) {

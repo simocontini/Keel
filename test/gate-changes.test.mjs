@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { checkGateChanges, isNeutralized } from "../checks/gate-changes.mjs";
 import { checkCiPolicy, parseWorkflow } from "../checks/ci-policy.mjs";
+import { install, readLock } from "../installer/index.mjs";
 import { loadConfig } from "../checks/lib/config.mjs";
 import { createRepo } from "./helpers.mjs";
 
@@ -90,14 +91,26 @@ describe("protected gates workflow", () => {
     const { jobs, permissions } = parseWorkflow(TEMPLATE);
     const { steps } = jobs.gates;
     assert.deepEqual(permissions, {});
+    const approved = Object.entries(JSON.parse(PINS)).map(([action, { sha }]) => `${action}@${sha}`);
+    assert.deepEqual(steps.filter((item) => item.uses && !approved.includes(item.uses)), []);
     for (const step of steps.filter((item) => item.run)) assert.doesNotMatch(step.run, /\$\{\{/u);
-    assert.deepEqual(steps.filter((item) => /install/u.test(item.run ?? "")).map((item) => item.run), ["pnpm --dir trusted install --frozen-lockfile --ignore-scripts"]);
+    assert.deepEqual(steps.filter((item) => /install/u.test(item.run ?? "")).map((item) => [item["working-directory"], item.run]), [["trusted", "pnpm install --frozen-lockfile --ignore-scripts"]]);
     assert.ok(steps.filter((item) => item.uses?.startsWith("actions/checkout")).every((item) => item.with["persist-credentials"] === false));
+  });
+
+  it("reaches existing projects through keel sync", () => {
+    const repo = createRepo();
+    install(repo.dir, {});
+    assert.equal(fs.readFileSync(path.join(repo.dir, ".github/workflows/keel-gates.yml"), "utf8"), TEMPLATE);
+    fs.rmSync(path.join(repo.dir, ".github/workflows/keel-gates.yml"));
+    install(repo.dir, readLock(repo.dir));
+    assert.ok(fs.existsSync(path.join(repo.dir, ".github/workflows/keel-gates.yml")));
   });
 
   for (const [name, from, to] of [
     ["another command", "keel-check guard", "keel-check guard || true"],
-    ["code of the pull request", "--dir trusted install", "--dir pr install"],
+    ["code of the pull request", "working-directory: trusted", "working-directory: pr"],
+    ["another action", "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5", "actions/checkout@main"],
     ["wider permissions", "contents: read", "contents: write"],
     ["another event", "workflow_run:", "pull_request_target:"],
     ["a forged base", "BASE_SHA: ${{ github.sha }}", "BASE_SHA: ${{ github.event.workflow_run.head_sha }}"],

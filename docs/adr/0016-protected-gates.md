@@ -20,7 +20,7 @@ A check that runs inside the workflow of the pull request can always be removed 
 Option 3, with two checks that also run locally.
 
 - `keel-gates.yml` installs Keel from the default branch without install scripts, checks out the pull request in a separate folder and runs `keel-check guard` on it. `guard` contains only the checks that read files. It never installs, imports or executes anything from the pull request.
-- `ci-policy` accepts `workflow_run` and `statuses: write` only in this file, and only when it is identical to the shipped one apart from the pinned action versions.
+- `ci-policy` accepts `workflow_run` and `statuses: write` only in this file, and only when it is identical to the shipped one. `keel sync` writes it and updates it.
 - `gate-changes` blocks required scripts that cannot fail. Other changes to the gates can be legitimate, so they are warnings: a person decides.
 
 ## Consequences
