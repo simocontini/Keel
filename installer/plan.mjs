@@ -97,7 +97,7 @@ function ownedEntries({ frameworkRoot, gates, values }) {
   if (gates) {
     entries.push(
       ["package.json", "package.json.tpl"],
-      ["eslint.config.mjs", "eslint.config.mjs"],
+      ["eslint.config.mjs", "eslint.config.mjs.tpl"],
       ["tsconfig.json", "tsconfig.json"],
       [".framework/config.json", "framework/config.json"],
       [".framework/approved-dependencies.json", "framework/approved-dependencies.json"],

@@ -129,7 +129,7 @@ describe("keel init", () => {
 
   it("still reports a differing version of a dependency the project also declares in another section", () => {
     const source = JSON.stringify({ devDependencies: { eslint: "^8.57.0" }, peerDependencies: { eslint: ">=8" } });
-    const template = JSON.stringify({ devDependencies: { eslint: "^9.39.5" } });
+    const template = JSON.stringify({ devDependencies: { eslint: "^10.17.0" } });
     assert.deepEqual(prepareManifest(source, template).conflicts, ["devDependencies.eslint"]);
   });
 

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { listFiles, writeText } from "../../installer/files.mjs";
 
-const SETTINGS_FILES = new Set(["eslint.config.mjs", "pnpm-workspace.yaml", "tsconfig.base.json", "tsconfig.json"]);
+const SETTINGS_FILES = new Set(["eslint.config.mjs.tpl", "pnpm-workspace.yaml", "tsconfig.base.json", "tsconfig.json"]);
 const TEST_FILE = /\.(?:test|spec)\.[jt]sx?$/u;
 const SPEC = "packages/api-spec/openapi.yaml";
 
