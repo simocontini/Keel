@@ -1,0 +1,65 @@
+# Runs the Keel gates from the default branch, so a pull request cannot change them.
+# The pull request is only read: none of its code is installed or executed here.
+# Do not edit: ci-policy compares this file with the one shipped with Keel (ADR-0016).
+name: Keel gates
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [requested]
+
+permissions: {}
+
+concurrency:
+  group: keel-gates-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Report the start
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f context="Keel gates" -f state=pending -f target_url="$RUN_URL" --silent
+      - name: Check out the trusted gates
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: trusted
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the pull request as data
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+        with:
+          package_json_file: trusted/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install the trusted gates
+        run: pnpm --dir trusted install --frozen-lockfile --ignore-scripts
+      - name: Gates
+        working-directory: pr
+        env:
+          BASE_SHA: ${{ github.sha }}
+        run: ../trusted/node_modules/.bin/keel-check guard --base "$BASE_SHA"
+      - name: Report the result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f context="Keel gates" -f state="$STATE" -f target_url="$RUN_URL" --silent
