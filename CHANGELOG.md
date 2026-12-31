@@ -9,6 +9,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - Agent benchmark in `bench/`: one command runs a real agent on the same task without a framework, with the Replit Agent Skills or with Keel, within a spending limit, and measures the result with hidden tests. It is not part of the installed package.
 - ESLint rule `keel/test-assertions` (TST-15): a test fails the lint when it has no assertion, when an `expect` has no matcher, or when an assertion compares only constants, such as `expect(true).toBe(true)`. It covers Vitest, Jest, Playwright and `node:test`, table tests included. Migration: after the upgrade run the lint. Add an assertion to each test it reports, or rename an imported helper such as `checkRow` to `expectRow`.
 
+### Changed
+- `keel/cognitive-complexity` (CPX-1) and `keel/no-identical-functions` (CPX-8) replace the two rules of `eslint-plugin-sonarjs`, which is no longer a dependency. The licence file shipped with that plugin excludes uses that Keel needs, such as passing lint results to an AI agent. The complexity standard now defines how the score is counted. Migration: in `eslint.config.mjs` rename exceptions from `sonarjs/…` to `keel/…`. A function close to the limit can score a point more or less than before.
+
 ## [0.6.1] - 2026-12-30
 
 ### Security

@@ -185,7 +185,7 @@ describe("eslint preset", () => {
 
   it("blocks cognitive complexity and nesting", async () => {
     const ids = await ruleIds("src/lib/classify.ts", deeplyNested);
-    assert.ok(ids.includes("sonarjs/cognitive-complexity"), ids.join());
+    assert.ok(ids.includes("keel/cognitive-complexity"), ids.join());
     assert.ok(ids.includes("max-depth"), ids.join());
   });
 
@@ -335,6 +335,6 @@ describe("reuse (CPX-8)", () => {
   it("reports identical function bodies", async () => {
     const body = "  const total = items.reduce((sum, item) => sum + item, 0);\n  const average = total / items.length;\n  return Math.round(average * 100) / 100;\n";
     const code = `/** A. */\nexport function first(items: number[]) {\n${body}}\n/** B. */\nexport function second(items: number[]) {\n${body}}\n`;
-    assert.ok((await ruleIds(layers.sharedLib, code)).includes("sonarjs/no-identical-functions"));
+    assert.ok((await ruleIds(layers.sharedLib, code)).includes("keel/no-identical-functions"));
   });
 });

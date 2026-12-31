@@ -159,23 +159,28 @@ export function applyPlan(plan, { projectRoot, force = false, dryRun = false, lo
 }
 
 /**
+ * Compares one installed file with its plan entry.
+ * @param {object} entry entry from buildPlan
+ * @param {string | null} current file content, null when it is missing
+ * @returns {string | null} error, or null when the file is as expected
+ */
+function entryError(entry, current) {
+  if (current === null) return entry.removable || entry.layout ? null : `Missing ${entry.path}`;
+  if (entry.kind === "managed" && current !== entry.content) return `${entry.path} differs from the framework version (edited locally or framework upgraded)`;
+  if (entry.kind === "json" && !containsJson(JSON.parse(current), entry.fragment)) return `${entry.path} lacks the framework settings`;
+  if (entry.kind === "adapter" && normalizePointer(current) !== normalizePointer(entry.content)) return `${entry.path} must only point to AGENTS.md. Move local instructions there. Expected content: ${entry.content.trim()}`;
+  return null;
+}
+
+/**
  * Verifies that the project matches the plan (no drift, nothing missing).
  * @param {object[]} plan entries from buildPlan
  * @param {{ projectRoot: string, lockedPaths: string[] }} options
  * @returns {string[]} errors
  */
 export function verifyPlan(plan, { projectRoot, lockedPaths }) {
-  const errors = [];
-  const expected = new Set();
-  for (const entry of plan) {
-    const current = readText(path.join(projectRoot, entry.path));
-    if (["managed", "adapter"].includes(entry.kind)) expected.add(entry.path);
-    if (current === null && (entry.removable || entry.layout)) continue;
-    if (current === null) errors.push(`Missing ${entry.path}`);
-    else if (entry.kind === "managed" && current !== entry.content) errors.push(`${entry.path} differs from the framework version (edited locally or framework upgraded)`);
-    else if (entry.kind === "json" && !containsJson(JSON.parse(current), entry.fragment)) errors.push(`${entry.path} lacks the framework settings`);
-    else if (entry.kind === "adapter" && normalizePointer(current) !== normalizePointer(entry.content)) errors.push(`${entry.path} must only point to AGENTS.md. Move local instructions there. Expected content: ${entry.content.trim()}`);
-  }
-  for (const stale of lockedPaths.filter((file) => !expected.has(file))) errors.push(`${stale} is no longer part of the framework: remove it`);
-  return errors;
+  const errors = plan.map((entry) => entryError(entry, readText(path.join(projectRoot, entry.path)))).filter((error) => error !== null);
+  const expected = new Set(plan.filter((entry) => ["managed", "adapter"].includes(entry.kind)).map((entry) => entry.path));
+  const stale = lockedPaths.filter((file) => !expected.has(file)).map((file) => `${file} is no longer part of the framework: remove it`);
+  return [...errors, ...stale];
 }

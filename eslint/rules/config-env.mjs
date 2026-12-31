@@ -45,6 +45,16 @@ function environmentObject(sourceCode, node) {
   return processIdentifier(sourceCode, node);
 }
 
+/**
+ * Finds a runtime import of `env` from Node's process module.
+ * @param {any} node import declaration
+ * @returns {any} import specifier, or undefined
+ */
+function environmentImport(node) {
+  if (node.importKind === "type" || !PROCESS_MODULES.has(node.source.value)) return undefined;
+  return node.specifiers.find((specifier) => specifier.imported?.name === "env" && specifier.importKind !== "type");
+}
+
 export default {
   meta: {
     type: "problem",
@@ -67,8 +77,7 @@ export default {
         if (env) report(env);
       },
       ImportDeclaration(node) {
-        if (node.importKind === "type" || !PROCESS_MODULES.has(node.source.value)) return;
-        const env = node.specifiers.find((specifier) => specifier.imported?.name === "env" && specifier.importKind !== "type");
+        const env = environmentImport(node);
         if (env) report(env);
       },
     };
