@@ -2,7 +2,8 @@
  * keel-check: runs the framework gates. Exit code 1 when any check fails.
  *
  *   keel-check all [--base <ref>]          run every check
- *   keel-check api|docs|dependencies|secrets|specs [--base <ref>]
+ *   keel-check guard [--base <ref>]        run the checks that only read the repository (ADR-0016)
+ *   keel-check api|docs|dependencies|gate-changes|secrets|specs [--base <ref>]
  *   keel-check tests [--base <ref>] [--pr-body <file>]
  *   keel-check ci-policy
  *   keel-check adapters                    installed rules/skills/adapters match the framework version
@@ -16,11 +17,11 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkGateChanges, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
 import { loadAgreedConfig, PENDING_NOTICE } from "./lib/agreed-config.mjs";
 import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
 
-const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets", "specs", "tests"]);
+const NEEDS_BASE = new Set(["api", "docs", "dependencies", "gate-changes", "secrets", "specs", "tests"]);
 const CHECKS = {
   adapters: checkAdapters,
   api: checkApi,
@@ -28,12 +29,26 @@ const CHECKS = {
   dependencies: (context) => checkDependencies(context),
   docs: (context) => checkDocs(context),
   "eslint-disables": (context) => checkEslintDisables(context),
+  "gate-changes": (context) => checkGateChanges(context),
   project: checkProject,
   "rule-ids": (context) => checkRuleIds(context),
   secrets: (context) => checkSecrets(context),
   specs: checkSpecs,
   tests: checkTests,
 };
+
+/** Checks that neither run project code nor need its test results, safe on an untrusted branch. */
+const GUARD = ["ci-policy", "dependencies", "docs", "eslint-disables", "gate-changes", "project", "rule-ids", "secrets", "specs"];
+
+/**
+ * Lists the checks behind a command.
+ * @param {string} command command line argument
+ * @returns {string[]}
+ */
+function checkNames(command) {
+  if (command === "all") return Object.keys(CHECKS);
+  return command === "guard" ? GUARD : [command];
+}
 
 /**
  * Parses argv into a command and flags.
@@ -47,6 +62,15 @@ function parseArgs(argv) {
 }
 
 /**
+ * Escapes text for a GitHub workflow command, so that repository content cannot start another one.
+ * @param {string} text message
+ * @returns {string}
+ */
+function escapeAnnotation(text) {
+  return text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+}
+
+/**
  * Prints a result and returns true when it passed.
  * @param {import("./result.mjs").CheckResult} result
  * @returns {boolean}
@@ -56,7 +80,9 @@ function report(result) {
   const lines = [
     `${passed ? "PASS" : "FAIL"}  ${result.name}`,
     ...result.notes.map((note) => `      ${note}`),
+    ...result.warnings.map((warning) => `   !  ${warning}`),
     ...result.errors.map((error) => `   ✗  ${error}`),
+    ...(process.env.GITHUB_ACTIONS === "true" ? result.warnings.map((warning) => `::warning title=Keel ${result.name}::${escapeAnnotation(warning)}`) : []),
   ];
   process.stdout.write(`${lines.join("\n")}\n`);
   return passed;
@@ -79,9 +105,9 @@ export async function runChecks(argv) {
     process.stdout.write(`Baseline approvals written to ${writeBaselineApprovals(cwd, config)}\n`);
     return 0;
   }
-  const names = command === "all" ? Object.keys(CHECKS) : [command];
+  const names = checkNames(command);
   if (!names.every((name) => Object.hasOwn(CHECKS, name))) {
-    console.error(`Unknown command '${command}'. Use: all, ${Object.keys(CHECKS).join(", ")}.`);
+    console.error(`Unknown command '${command}'. Use: all, guard, ${Object.keys(CHECKS).join(", ")}.`);
     return 2;
   }
   const base = chooseBaseRef({ cliBase, envBase: process.env.FRAMEWORK_BASE_REF, configBase: config.baseRef });

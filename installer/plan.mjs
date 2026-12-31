@@ -103,6 +103,7 @@ function ownedEntries({ frameworkRoot, gates, values }) {
       [".framework/approved-dependencies.json", "framework/approved-dependencies.json"],
       [".framework/action-pins.json", "framework/action-pins.json"],
       [".github/workflows/ci.yml", "github/workflows/ci.yml"],
+      [".github/workflows/keel-gates.yml", "github/workflows/keel-gates.yml"],
       [".github/CODEOWNERS", "github/CODEOWNERS"],
     );
   }
