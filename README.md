@@ -47,7 +47,7 @@ In an existing codebase, `/keel-new` offers to add Keel without rewriting your c
 
 ## Principles
 1. **One source of truth across tools** — `AGENTS.md` + Agent Skills, thin adapters per tool ([ADR-0001](docs/adr/0001-cross-tool-open-standards.md)).
-2. **Enforcement first** — what can be checked automatically blocks the pull request, and every other rule names the person who checks it ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)). Of the 141 core rules, 47 are automatic, 23 are automatic in part and 71 rely on people: human review, branch protection or instructions to the agent. The gates check the process; a person still has to confirm that the code does the right thing.
+2. **Enforcement first** — what can be checked automatically blocks the pull request, and every other rule names the person who checks it ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)). Of the 142 core rules, 48 are automatic, 23 are automatic in part and 71 rely on people: human review, branch protection or instructions to the agent. The gates check the process; a person still has to confirm that the code does the right thing.
 3. **Same workflow for humans and agents** — classify, specify, test first, implement, verify, document, human review ([workflow](docs/methodology/workflow.en.md)).
 4. **Versioned like code** — git tags, semver, changelog ([ADR-0003](docs/adr/0003-distribution-and-languages.md)).
 
