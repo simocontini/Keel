@@ -54,6 +54,7 @@ jobs:
         working-directory: pr
         env:
           BASE_SHA: ${{ github.sha }}
+          FRAMEWORK_TEMPLATE_REPOSITORY: ${{ github.event.repository.is_template }}
         run: ../trusted/node_modules/.bin/keel-check guard --base "$BASE_SHA"
       - name: Report the result
         if: always()

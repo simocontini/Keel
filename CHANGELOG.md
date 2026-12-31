@@ -10,6 +10,12 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - ESLint rule `keel/test-assertions` (TST-15): a test fails the lint when it has no assertion, when an `expect` has no matcher, or when an assertion compares only constants, such as `expect(true).toBe(true)`. It covers Vitest, Jest, Playwright and `node:test`, table tests included. Migration: after the upgrade run the lint. Add an assertion to each test it reports, or rename an imported helper such as `checkRow` to `expectRow`.
 
 ### Security
+- A pull request can no longer switch off its own verification without being blocked or reported (ADR-0016). Three parts work together:
+  - `keel-check gate-changes` rejects a required script that cannot fail, such as `"lint": "true"`, and lists every changed gate file as a warning on the pull request.
+  - `keel-check ci-policy` rejects a `FRAMEWORK_BASE_REF` other than the one GitHub provides, and custom shells. A base set to `HEAD` hid every change from the gates.
+  - The new workflow `keel-gates.yml` runs `keel-check guard` from the default branch and reports the status `Keel gates` on the pull request. It reads the pull request without installing or running its code.
+
+  Migration: run `keel sync`, which adds `.github/workflows/keel-gates.yml`, and merge it. From the next pull request, make the status `Keel gates` required in the rules of `main`. The workflow that runs the required commands must keep the name `CI`.
 - `keel-check eslint-disables` rejects an `eslint.config` file below the root. ESLint 10 uses the configuration closest to each file, so an empty one in a feature folder would switch the preset off there. Migration: move the settings of a nested configuration to the root file, under `files`. To keep one, list its path in `lint.nestedConfigs` in `.framework/config.json`; like every gate setting, it applies after its own merge (ADR-0015).
 
 ### Changed

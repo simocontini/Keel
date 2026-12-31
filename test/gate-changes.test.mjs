@@ -36,11 +36,11 @@ describe("gate-changes check", () => {
     it(`accepts a script that can fail: '${script}'`, () => assert.equal(isNeutralized(script), false));
   }
 
-  it("blocks a required script that is switched off or removed", () => {
-    const { errors } = check(branch({ "package.json": manifest({ lint: "true", test: SCRIPTS.test }) }));
+  it("blocks a required script that is switched off", () => {
+    const { errors } = check(branch({ "package.json": manifest({ ...SCRIPTS, lint: "true", typecheck: "tsc --noEmit || true" }) }));
     assert.equal(errors.length, 2);
     assert.match(errors.join("\n"), /package\.json scripts\.lint cannot fail: 'true'/);
-    assert.match(errors.join("\n"), /package\.json has no scripts\.typecheck/);
+    assert.match(errors.join("\n"), /package\.json scripts\.typecheck cannot fail/);
   });
 
   it("follows a recursive script into the workspaces", () => {
@@ -107,6 +107,26 @@ describe("protected gates workflow", () => {
       assert.match(policy({ "keel-gates.yml": TEMPLATE.replace(from, to) }), /keel-gates\.yml: must match the workflow shipped with Keel/);
     });
   }
+
+  it("leaves a file from another Keel version to the pull request's own CI, and reports it", () => {
+    const changed = TEMPLATE.replace("timeout-minutes: 10", "timeout-minutes: 12");
+    const run = (framework) => {
+      const repo = createRepo({ ".framework/action-pins.json": PINS, ".framework/lock.json": JSON.stringify({ framework }), ".github/workflows/keel-gates.yml": changed });
+      return checkCiPolicy({ cwd: repo.dir, config: loadConfig(repo.dir) });
+    };
+    const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+    assert.match(run(version).errors.join("\n"), /must match/);
+    const upgrade = run("99.0.0");
+    assert.doesNotMatch(upgrade.errors.join("\n"), /must match/);
+    assert.match(upgrade.warnings.join("\n"), /keel-gates\.yml: .*99\.0\.0/);
+  });
+
+  it("accepts the framework's own command only in the framework repository", () => {
+    const own = fs.readFileSync(path.join(ROOT, ".github/workflows/keel-gates.yml"), "utf8");
+    assert.match(own, /trusted\/bin\/keel-check\.mjs/);
+    assert.match(policy({ "keel-gates.yml": own }), /must match/);
+    assert.doesNotMatch(checkCiPolicy({ cwd: ROOT, config: loadConfig(ROOT) }).errors.join("\n"), /keel-gates/);
+  });
 
   it("does not relax the rules for other files", () => {
     const errors = policy({ "other.yml": TEMPLATE });

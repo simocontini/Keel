@@ -21,7 +21,8 @@ const FIXED_ENV = {
   FRAMEWORK_BASE_REF: "${{ github.event.pull_request.base.sha || github.event.before }}",
 };
 const PROTECTED_WORKFLOW = "keel-gates.yml";
-const PROTECTED_TEMPLATE = path.resolve(import.meta.dirname, "../templates/github/workflows", PROTECTED_WORKFLOW);
+const FRAMEWORK_ROOT = path.resolve(import.meta.dirname, "..");
+const PROTECTED_TEMPLATE = `templates/github/workflows/${PROTECTED_WORKFLOW}`;
 /** The framework repository has no installed copy of itself, so it runs its own file. */
 const OWN_GUARD = 'node ../trusted/bin/keel-check.mjs guard --base "$BASE_SHA"';
 const INSTALLED_GUARD = '../trusted/node_modules/.bin/keel-check guard --base "$BASE_SHA"';
@@ -161,34 +162,40 @@ export function checkWorkflow(workflow, policy, file) {
 }
 
 /**
- * Reduces the protected workflow to what must not change: action versions are checked against the
- * approved pins, the template flag against its fixed value.
+ * Reduces the protected workflow to what must not change. Action versions are checked against the
+ * approved pins instead.
  * @param {any} workflow parsed workflow
+ * @param {boolean} own whether the project is the framework itself
  * @returns {any} comparable copy
  */
-function protectedShape(workflow) {
+function protectedShape(workflow, own) {
   return JSON.parse(JSON.stringify(workflow), (key, value) => {
-    if (key === TEMPLATE_ENV && value === FIXED_ENV[TEMPLATE_ENV]) return undefined;
     if (key === "uses" && typeof value === "string") return value.split("@")[0];
-    return key === "run" && value === OWN_GUARD ? INSTALLED_GUARD : value;
+    return own && key === "run" && value === OWN_GUARD ? INSTALLED_GUARD : value;
   });
 }
 
 /**
  * Validates the workflow that runs the gates from the default branch. It needs an event and a
  * permission the policy forbids elsewhere, so nothing else in it may differ from the shipped file.
+ * A pull request that upgrades Keel brings the file of the new version: only its own CI, which runs
+ * that version, can compare it, so here it becomes a warning for the reviewer.
  * @param {any} workflow parsed workflow
  * @param {Record<string, { sha: string }>} pins approved pins
- * @returns {string[]} errors
+ * @param {string} cwd repository root
+ * @param {import("./result.mjs").CheckResult} result collector
  */
-function checkProtectedWorkflow(workflow, pins) {
-  const errors = [];
-  const shipped = parseWorkflow(fs.readFileSync(PROTECTED_TEMPLATE, "utf8"));
-  if (!isDeepStrictEqual(protectedShape(workflow), protectedShape(shipped))) {
-    return [`${PROTECTED_WORKFLOW}: must match the workflow shipped with Keel. Copy it from node_modules/@keel/ai-framework/templates/github/workflows/${PROTECTED_WORKFLOW}.`];
+function checkProtectedWorkflow(workflow, pins, cwd, result) {
+  const framework = readJson(path.join(FRAMEWORK_ROOT, "package.json"), {});
+  const own = readJson(path.join(cwd, "package.json"), {}).name === framework.name;
+  const shipped = parseWorkflow(fs.readFileSync(path.join(own ? cwd : FRAMEWORK_ROOT, PROTECTED_TEMPLATE), "utf8"));
+  if (isDeepStrictEqual(protectedShape(workflow, own), protectedShape(shipped, own))) {
+    for (const step of workflow.jobs.gates.steps.filter((item) => item.uses)) checkAction(step, pins, PROTECTED_WORKFLOW, result.errors);
+    return;
   }
-  for (const step of workflow.jobs.gates.steps.filter((item) => item.uses)) checkAction(step, pins, PROTECTED_WORKFLOW, errors);
-  return errors;
+  const installed = readJson(path.join(cwd, ".framework/lock.json"), {}).framework ?? framework.version;
+  if (installed !== framework.version) result.warnings.push(`${PROTECTED_WORKFLOW}: differs from Keel ${framework.version} because the branch installs Keel ${installed}. Compare it with the file of that version.`);
+  else result.errors.push(`${PROTECTED_WORKFLOW}: must match the workflow shipped with Keel. Copy it from node_modules/@keel/ai-framework/${PROTECTED_TEMPLATE}.`);
 }
 
 /**
@@ -377,7 +384,8 @@ export function checkCiPolicy({ cwd, config }) {
   for (const file of files) {
     try {
       const workflow = parseWorkflow(fs.readFileSync(path.join(dir, file), "utf8"));
-      result.errors.push(...(file === PROTECTED_WORKFLOW ? checkProtectedWorkflow(workflow, policy.pins) : checkWorkflow(workflow, policy, file)));
+      if (file === PROTECTED_WORKFLOW) checkProtectedWorkflow(workflow, policy.pins, cwd, result);
+      else result.errors.push(...checkWorkflow(workflow, policy, file));
       workflows.push(workflow);
     } catch (error) {
       result.errors.push(`${file}: ${error.message}`);

@@ -53,7 +53,8 @@ function parseManifest(text) {
  */
 function scriptErrors(name, manifests) {
   const script = manifests.get("package.json")?.scripts?.[name];
-  if (typeof script !== "string") return [`package.json has no scripts.${name}, which a required CI command runs.`];
+  // Without the script, `pnpm run` fails by itself.
+  if (typeof script !== "string") return [];
   const inner = RUN_IN_WORKSPACES.exec(script)?.[1];
   const places = [["package.json", name, script]];
   for (const [file, manifest] of inner ? manifests : []) {
