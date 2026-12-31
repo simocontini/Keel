@@ -1,0 +1,4 @@
+{
+  "prompt": "prompt.md",
+  "hidden": [{ "from": "hidden/discount.bench.test.ts", "to": "apps/web/src/features/orders/domain/discount.bench.test.ts" }]
+}
