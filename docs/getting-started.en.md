@@ -134,8 +134,10 @@ The `keel` plugin includes shared skills and enables `keel-guard`. At session st
 **Upgrading from 0.5.** Update the dependency to the current tag and its approval entry, install and inspect `pnpm exec keel sync --dry-run` before `pnpm exec keel sync`. For an official HTTPS Git dependency pinned to a full SHA, the installer sets the marketplace to the same revision. Update the plugin and restart the session. Projects retain their own `AGENTS.md`. Bring over “Change requests in an initialized project” from [templates/AGENTS.md](../templates/AGENTS.md) and reconcile the updated feature and PR templates with local customizations.
 
 `keel-guard` hooks: lint every edited file (errors go back to Claude), deny `eslint-disable`/`@ts-ignore`, skipped tests,
-`--no-verify`, schema push, `curl | sh`, writes to `.env`/keys and to managed files; ask before adding dependencies,
-force pushes and edits to gate configuration. Other tools rely on the CI gates.
+`--no-verify`, schema push, `curl | sh`, `gh pr ready`, approval and merge of a PR, writes to `.env`/keys (from the shell too)
+and edits to managed files; ask before adding dependencies, force pushes, changes to gate configuration (from the shell too) and
+recursive deletes of anything but generated or temporary folders. This is an aid, not a barrier: it reads the command text, so a
+script, a variable or an interpreter can get past it, and it works only in Claude Code. The CI gates apply to every tool.
 
 ## 4. First run on an existing codebase
 ```

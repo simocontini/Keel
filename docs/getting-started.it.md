@@ -135,9 +135,11 @@ Il plugin `keel` include le skill condivise e abilita `keel-guard`. All'avvio ri
 **Aggiornamento dalla 0.5.** Aggiorna la dipendenza al tag attuale e la relativa approvazione, installa e controlla `pnpm exec keel sync --dry-run` prima di `pnpm exec keel sync`. Con una dipendenza ufficiale Git HTTPS fissata a uno SHA, l'installer imposta lo stesso riferimento per il marketplace. Aggiorna il plugin e riapri la sessione. Il progetto mantiene il suo `AGENTS.md`. Riporta la sezione “Change requests in an initialized project” da [templates/AGENTS.md](../templates/AGENTS.md) e integra gli aggiornamenti ai template della specifica e della PR salvando le personalizzazioni.
 
 Hook di `keel-guard`: lint di ogni file modificato (gli errori tornano a Claude); blocco di `eslint-disable`/`@ts-ignore`, test
-saltati, `--no-verify`, push dello schema, `curl | sh`, scritture su `.env`/chiavi e sui file gestiti; richiesta di
-conferma prima di aggiungere dipendenze, di un force push e di modifiche alla configurazione dei controlli.
-Gli altri strumenti si appoggiano ai controlli della CI.
+saltati, `--no-verify`, push dello schema, `curl | sh`, `gh pr ready`, approvazione e merge di una PR, scritture su `.env`/chiavi
+(anche da shell) e modifiche ai file gestiti; richiesta di conferma prima di aggiungere dipendenze, di un force push, di modifiche
+alla configurazione dei controlli (anche da shell) e di cancellazioni ricorsive, salvo cartelle generate o temporanee. È un aiuto,
+non una barriera: legge il testo del comando, quindi uno script, una variabile o un interprete possono aggirarlo, e funziona solo in
+Claude Code. I controlli della CI valgono per tutti gli strumenti.
 
 ## 4. Primo avvio su codice esistente
 ```
