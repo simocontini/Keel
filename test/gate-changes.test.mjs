@@ -167,6 +167,6 @@ describe("keel-check guard", () => {
     const repo = branch({ "package.json": manifest({ ...SCRIPTS, lint: "true" }) });
     const { status, stdout } = spawnSync(process.execPath, [CLI, "guard", "--base", "main"], { cwd: repo.dir, encoding: "utf8" });
     assert.equal(status, 1);
-    assert.deepEqual([...stdout.matchAll(/^(?:PASS|FAIL) {2}(\S+)$/gmu)].map((match) => match[1]), ["ci-policy", "dependencies", "docs", "eslint-disables", "gate-changes", "project", "rule-ids", "secrets", "specs"]);
+    assert.deepEqual([...stdout.matchAll(/^(?:PASS|FAIL) {2}(\S+)$/gmu)].map((match) => match[1]), ["ci-policy", "dependencies", "docs", "eslint-disables", "exceptions", "gate-changes", "project", "rule-ids", "secrets", "specs"]);
   });
 });
