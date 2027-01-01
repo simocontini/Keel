@@ -72,8 +72,8 @@ export function createWorkspace(root, { setup, keel, seed }) {
   if (setup === "replit") addReplitSkills(cwd);
   if (seed) fs.cpSync(seed, cwd, { recursive: true });
   run(cwd, "pnpm", ["install", "--no-frozen-lockfile"]);
-  run(cwd, "git", ["add", "--all"]);
-  run(cwd, "git", ["commit", "--quiet", "--message", "chore: starting point"]);
+  retry(() => run(cwd, "git", ["add", "--all"]));
+  retry(() => run(cwd, "git", ["commit", "--quiet", "--message", "chore: starting point"]));
   return { cwd, base: run(cwd, "git", ["rev-parse", "HEAD"]), plugins: setup === "keel" ? keelPlugins(cwd) : [] };
 }
 
@@ -88,14 +88,33 @@ export function hasWork(cwd, base) {
 }
 
 /**
- * Counts passed and failed tests in a Vitest JSON report.
+ * Repeats a step that can fail for a moment: on Windows an antivirus can lock files just written.
+ * @template T
+ * @param {() => T} step step that can safely run again
+ * @param {number} [pauseMs] pause before each new attempt
+ * @returns {T}
+ */
+export function retry(step, pauseMs = 3000) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return step();
+    } catch (error) {
+      if (attempt === 5) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pauseMs);
+    }
+  }
+}
+
+/**
+ * Counts passed and failed tests in a JUnit report.
  * @param {string} file report path
  * @returns {{ passed: number, total: number }}
  */
 export function readReport(file) {
   if (!fs.existsSync(file)) return { passed: 0, total: 0 };
-  const report = JSON.parse(fs.readFileSync(file, "utf8"));
-  return { passed: report.numPassedTests, total: report.numTotalTests };
+  const [root = ""] = /<testsuites\b[^>]*>/u.exec(fs.readFileSync(file, "utf8")) ?? [];
+  const count = (name) => Number(new RegExp(`\\b${name}="(\\d+)"`, "u").exec(root)?.[1] ?? 0);
+  return { passed: count("tests") - count("failures") - count("errors"), total: count("tests") };
 }
 
 /**
@@ -129,13 +148,24 @@ export function measure(cwd, base, { hidden, mistakes }) {
   const committed = run(cwd, "git", ["status", "--porcelain"]) === "";
   const files = run(cwd, "git", ["diff", "--name-only", base]).split("\n").filter(Boolean);
   const own = { typecheck: passes("typecheck"), tests: passes("test"), mistakes: countCaught(cwd, mistakes) };
+  return { committed, filesChanged: files.length, ownTestFiles: files.filter((file) => /\.test\./u.test(file)).length, ...own, hidden: measureHidden(cwd, hidden) };
+}
+
+/**
+ * Runs the hidden tests. The report is JUnit, because a product may already send the JSON report
+ * somewhere else and its own setting would win.
+ * @param {string} cwd workspace
+ * @param {{ from: string, to: string }[]} hidden absolute sources and workspace targets
+ * @returns {{ passed: number, total: number }}
+ */
+export function measureHidden(cwd, hidden) {
   for (const { from, to } of hidden) {
     fs.mkdirSync(path.dirname(path.join(cwd, to)), { recursive: true });
     fs.copyFileSync(from, path.join(cwd, to));
   }
-  const report = path.join(cwd, "..", "hidden.json");
+  const report = path.join(cwd, "..", "hidden.xml");
   const web = path.join(cwd, "apps/web");
   const targets = hidden.map(({ to }) => path.relative(web, path.join(cwd, to)).split(path.sep).join("/"));
-  launch("pnpm", ["exec", "vitest", "run", "--reporter=json", `--outputFile=${report}`, ...targets], { cwd: web });
-  return { committed, filesChanged: files.length, ownTestFiles: files.filter((file) => /\.test\./u.test(file)).length, ...own, hidden: readReport(report) };
+  launch("pnpm", ["exec", "vitest", "run", "--reporter=junit", `--outputFile=${report}`, ...targets], { cwd: web });
+  return readReport(report);
 }

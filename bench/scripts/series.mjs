@@ -16,7 +16,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { agentVersion, currentKeel, readOptions, runBenchmark } from "./run.mjs";
+import { agentVersion, currentKeel, readOptions, readTask, runBenchmark } from "./run.mjs";
+import { measureHidden } from "./workspace.mjs";
 
 const BENCH = path.resolve(import.meta.dirname, "..");
 const RESULTS = path.join(BENCH, "results");
@@ -27,13 +28,31 @@ const MAX_FAILURES = 2;
 /** @typedef {{ setups: string[], tasks: string[], runs: number, keel: string, model?: string, totalUsd: number, runUsd: number }} Plan */
 
 /**
- * Keeps the results that belong to a series.
+ * Keeps the results that belong to a series. Without hidden results a run says nothing.
  * @param {Plan} plan series
  * @param {any[]} results saved results
  * @returns {any[]}
  */
 function ofSeries({ setups, tasks, keel, model }, results) {
-  return results.filter((item) => setups.includes(item.setup) && tasks.includes(item.task) && item.keel === keel && item.model === model && item.outcome.mistakes);
+  return results.filter((item) => setups.includes(item.setup) && tasks.includes(item.task) && item.keel === keel && item.model === model && item.outcome.mistakes && item.outcome.hidden.total > 0);
+}
+
+/**
+ * Measures again the runs whose hidden tests left no result. It starts no agent and spends nothing.
+ * @param {any[]} results saved results
+ * @param {{ measure: (item: any) => { passed: number, total: number } | null, save: (item: any) => void, log: (text: string) => void }} tools measurement, null when the product is gone; storage and output
+ * @returns {any[]}
+ */
+export function repairResults(results, { measure, save, log }) {
+  return results.map((item) => {
+    if (item.outcome.hidden.total > 0) return item;
+    const hidden = measure(item);
+    log(`Measured again ${item.task}, setup ${item.setup}: ${hidden?.total ? `hidden tests ${hidden.passed}/${hidden.total}` : "not possible, the run will be repeated"}.`);
+    if (!hidden?.total) return item;
+    const repaired = { ...item, outcome: { ...item.outcome, hidden } };
+    save(repaired);
+    return repaired;
+  });
 }
 
 /**
@@ -64,6 +83,7 @@ export function runSeries(plan, { results, run, log }) {
   const finished = ofSeries(plan, results);
   const pending = nextRuns(plan, results);
   let failures = 0;
+  let failed = 0;
   for (const [index, { setup, task }] of pending.entries()) {
     const spent = finished.reduce((sum, item) => sum + item.usage.costUsd, 0);
     const budgetUsd = Math.min(plan.runUsd, plan.totalUsd - spent);
@@ -74,11 +94,12 @@ export function runSeries(plan, { results, run, log }) {
       failures = 0;
     } catch (error) {
       failures += 1;
+      failed += 1;
       log(`This run failed and is not counted: ${error.message}`);
       if (failures === MAX_FAILURES) return { results: finished, stopped: `two runs in a row failed: ${error.message}` };
     }
   }
-  return { results: finished, stopped: null };
+  return { results: finished, stopped: failed > 0 ? `${failed} run${failed > 1 ? "s" : ""} failed` : null };
 }
 
 /**
@@ -130,8 +151,15 @@ export function summarize(results) {
  */
 function savedResults() {
   const files = fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).filter((file) => file.endsWith(".json")).sort() : [];
-  return files.map((file) => JSON.parse(fs.readFileSync(path.join(RESULTS, file), "utf8")));
+  return files.map((file) => ({ ...JSON.parse(fs.readFileSync(path.join(RESULTS, file), "utf8")), file: path.join(RESULTS, file) }));
 }
+
+/** How to measure and store again a saved result. */
+const REPAIR = {
+  measure: ({ workspace, task }) => (fs.existsSync(path.join(workspace, "node_modules")) ? measureHidden(workspace, readTask(task).hidden) : null),
+  save: ({ file, ...item }) => fs.writeFileSync(file, `${JSON.stringify(item, null, 2)}\n`),
+  log: console.log,
+};
 
 /**
  * Reads the command line.
@@ -163,7 +191,7 @@ function readSeries(args) {
  */
 function main(args) {
   const { plan, report } = readSeries(args);
-  const results = savedResults();
+  const results = repairResults(savedResults(), REPAIR);
   if (report) {
     console.log(summarize(ofSeries(plan, results)));
     return 0;

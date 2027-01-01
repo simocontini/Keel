@@ -21,7 +21,7 @@ It prepares the product and measures it without starting the agent, so it spends
 ```sh
 node bench/scripts/series.mjs --max-usd 30
 ```
-It runs three tasks with `none` and `keel`, three times each: 18 runs, one after the other, at most $5 each. The limit covers the whole series. Stop with Ctrl+C whenever you want and repeat the command: finished runs are not repeated. After two failed runs in a row, for example because your plan's allowance is used up, it stops by itself. `--report` prints the results so far.
+It runs three tasks with `none` and `keel`, three times each: 18 runs, one after the other, at most $5 each. The limit covers the whole series. Stop with Ctrl+C whenever you want and repeat the command: finished runs are not repeated. After two failed runs in a row, for example because your plan's allowance is used up, it stops by itself. `--report` prints the results so far. Both first measure again, without the agent, any saved run that lacks hidden results.
 
 | Task | What it asks | What it can show |
 |---|---|---|
