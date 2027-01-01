@@ -5,6 +5,15 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- Register of exceptions, `.framework/exceptions.json`, for DOC-1, DOC-3 and TST-12. Each entry names files, reason, approver and an expiry within 90 days. `keel-check exceptions` rejects incomplete or expired entries, and the other checks warn about each one a pull request uses (ADR-0019). Migration: upgrade first, then record exceptions in a later pull request, because the protected gates of the previous version do not know the register.
+
+### Security
+- `keel-check secrets` shows the reviewer each new line marked with `keel-allow-secret`.
+
+### Deprecated
+- `Docs-Impact`, `Spec-Impact` and `Tests-Waiver` work during 0.8 with a warning and end with 0.9. Anyone could write them, they covered the whole pull request and left no expiry.
+
 ## [0.7.0] - 2027-01-01
 
 ### Added

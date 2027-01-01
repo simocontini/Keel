@@ -93,6 +93,6 @@ describe("specs check", () => {
     repo.commit("refactor: move file\n\nSpec-Impact: none - file move without behaviour change");
     const result = checkSpecs({ cwd: repo.dir, base: repo.base, config });
     assert.deepEqual(result.errors, []);
-    assert.match(result.notes[0], /waived/);
+    assert.match(result.warnings.join("\n"), /Spec-Impact used: file move/);
   });
 });

@@ -4,7 +4,7 @@ Documentation is part of the feature, not a follow-up.
 
 | ID | Rule | Enforcement |
 |---|---|---|
-| DOC-1 | A pull request that changes source code MUST change documentation (`docs/`, a `README`, `CHANGELOG.md`) or declare `Docs-Impact: none - <reason>` in a commit message. | `keel-check docs` |
+| DOC-1 | A pull request that changes source code MUST change documentation (`docs/`, a `README`, `CHANGELOG.md`) or have a `DOC-1` exception in `.framework/exceptions.json` (SEC-A3). | `keel-check docs` |
 | DOC-2 | `CHANGELOG.md` gets an entry for every user-visible change, under `Unreleased`, grouped as Added / Changed / Fixed / Removed / Security. | review |
 | DOC-3 | Each feature has a page in `docs/features/<feature>.md` describing behaviour, roles, rules, edge cases and the API operations it uses, with an "Acceptance criteria" list. The spec is committed before or with the first code change of the feature; `docs/features/_template.md` is the starting point. | `keel-check specs` |
 | DOC-13 | Show the complete plan before approval. For planned work keep the scope, risks, rollback, ordered tasks, paths, proofs, observations and append-only revision reasons in the feature spec. Reconfirm material changes. | `keel-check specs` checks links and Git history. Reviewers compare the actual proposal and consent because Git cannot authenticate chat. |

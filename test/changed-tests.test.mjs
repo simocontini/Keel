@@ -89,7 +89,7 @@ describe("changed tests gate", () => {
       cwd: repo.dir, encoding: "utf8", env: { ...process.env, GITHUB_EVENT_NAME: "pull_request", GITHUB_EVENT_PATH: path.join(repo.dir, "event.json") },
     });
     assert.equal(outcome.status, 0, outcome.stderr);
-    assert.match(outcome.stdout, /Tests-Waiver declared/);
+    assert.match(outcome.stdout, /Tests-Waiver used: Existing test evidence/);
   });
 });
 

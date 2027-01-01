@@ -97,7 +97,7 @@ describe("exceptions in the checks", () => {
     for (const check of [checkDocs, checkSpecs]) {
       const result = check({ cwd: repo.dir, base: repo.base, config });
       assert.deepEqual(result.errors, []);
-      assert.match(result.warnings.join("\n"), /exceptions\.json.*0\.9/);
+      assert.match(result.warnings.join("\n"), /0\.9.*exceptions\.json/);
     }
   });
 

@@ -1,8 +1,9 @@
 /**
  * Check `docs` (standard DOC-1): a change to source code must ship with a
- * documentation change, or declare `Docs-Impact: none - <reason>` in a commit.
+ * documentation change, or have an exception in the register.
  */
 import { changedFiles, commitMessages } from "./lib/git.mjs";
+import { applyExceptions, EXCEPTIONS_FILE, oldFormWarning } from "./lib/exceptions.mjs";
 import { matchesAny } from "./lib/glob.mjs";
 import { createResult } from "./result.mjs";
 
@@ -39,8 +40,8 @@ export function findWaiver(messages) {
  */
 export function checkDocs({ cwd, base, config }) {
   const result = createResult("docs");
-  const { source, docs } = classifyChanges(changedFiles(base, cwd), config.docs);
-  if (source.length === 0) {
+  const { source: changed, docs } = classifyChanges(changedFiles(base, cwd), config.docs);
+  if (changed.length === 0) {
     result.notes.push("No source changes: nothing to document.");
     return result;
   }
@@ -50,12 +51,15 @@ export function checkDocs({ cwd, base, config }) {
   }
   const waiver = findWaiver(commitMessages(base, cwd));
   if (waiver) {
-    result.notes.push(`Docs waived by commit trailer: ${waiver}`);
+    result.warnings.push(oldFormWarning("Docs-Impact", "DOC-1", waiver));
     return result;
   }
+  const { files: source, warnings } = applyExceptions(cwd, "DOC-1", changed);
+  result.warnings.push(...warnings);
+  if (source.length === 0) return result;
   result.errors.push(
     `${source.length} source file(s) changed without documentation (${source.slice(0, 5).join(", ")}${source.length > 5 ? ", ..." : ""}). ` +
-      "Update docs/, a README or CHANGELOG.md, or add the commit trailer 'Docs-Impact: none - <reason of at least 10 chars>'.",
+      `Update docs/, a README or CHANGELOG.md. When there is nothing to document, propose a DOC-1 exception in ${EXCEPTIONS_FILE}.`,
   );
   return result;
 }

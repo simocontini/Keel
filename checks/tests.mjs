@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { git } from "./lib/git.mjs";
+import { applyExceptions, oldFormWarning } from "./lib/exceptions.mjs";
 import { matchesAny } from "./lib/glob.mjs";
 import { readLineCoverage } from "./lib/lcov.mjs";
 import { createResult } from "./result.mjs";
@@ -75,17 +76,20 @@ export function checkTests({ cwd, base, config, prBodyFile }) {
     const options = config.tests;
     const files = git(["diff", "--name-only", "-z", "--diff-filter=ACMRT", `${base}...HEAD`], cwd, false).split("\0").filter(Boolean);
     const tests = files.filter((file) => TEST_EXTENSION.test(file));
-    const production = changedProductionFiles(files, options, tests);
-    if (production.length === 0) {
+    const changed = changedProductionFiles(files, options, tests);
+    if (changed.length === 0) {
       result.notes.push("No production files in the covered layers changed.");
       return result;
     }
     const githubEvent = process.env.GITHUB_EVENT_NAME === "pull_request" ? process.env.GITHUB_EVENT_PATH : undefined;
     const waiver = readTestWaiver(readPrBody(cwd, prBodyFile, githubEvent));
     if (waiver) {
-      result.notes.push(`Tests-Waiver declared in PR body for ${production.length} file(s). Verify the justification during human review.`);
+      result.warnings.push(oldFormWarning("Tests-Waiver", "TST-12", waiver));
       return result;
     }
+    const { files: production, warnings } = applyExceptions(cwd, "TST-12", changed);
+    result.warnings.push(...warnings);
+    if (production.length === 0) return result;
     if (!Number.isFinite(options.minLineCoverage) || options.minLineCoverage <= 0 || options.minLineCoverage > 100) {
       throw new Error("tests.minLineCoverage must be a percentage greater than 0 and at most 100.");
     }

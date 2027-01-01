@@ -16,6 +16,5 @@ Rules: `.framework/standards/core/06-documentation.md`.
 5. Decisions taken → ADR (`write-adr`); ADR implemented → update its status line.
 6. Something surprising learned (pitfall, root cause, tool behaviour) → `docs/lessons/<topic>.md` with the symptom, cause and rule; link it from the relevant doc.
 7. Bilingual guides (`*.en.md` / `*.it.md`): update both in the same commit.
-8. If truly nothing needs documenting (pure refactor, test-only, internal rename), add to the commit body:
-   `Docs-Impact: none - <reason of at least 10 characters>`.
-9. Commit the documentation (or the `Docs-Impact` line) first: the check reads only committed changes. Then run `pnpm exec keel-check docs --base <base>` on that commit.
+8. Prefer one line in `CHANGELOG.md` over an exception. If truly nothing needs documenting, propose a `DOC-1` entry in `.framework/exceptions.json` with `rule`, `paths`, `reason`, `approvedBy`, `date` and `expires` (within 90 days). Use the code owner for `approvedBy`, and tell the user they approve it by merging.
+9. Commit the documentation (or the exception) first: the check reads only committed changes. Then run `pnpm exec keel-check docs --base <base>` on that commit.
