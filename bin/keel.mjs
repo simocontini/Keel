@@ -82,7 +82,7 @@ async function runNew(cwd, flags) {
   const entries = await createFromStarter(cwd, { ref });
   console.log(`Copied ${STARTER_REPO}@${ref} into ${cwd} (${entries.length} top-level entries).`);
   if (!flags["no-install"]) {
-    const result = spawnSync("pnpm", ["install"], { cwd, stdio: "inherit" });
+    const result = spawnSync("pnpm", ["install"], { cwd, stdio: "inherit", shell: process.platform === "win32" });
     if (result.status !== 0) console.warn("pnpm install did not complete: install pnpm 10 (for example 'corepack enable') and run it again.");
   }
   console.log(NEXT_STEPS);

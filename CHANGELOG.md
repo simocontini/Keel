@@ -5,6 +5,8 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Added
 - `keel mutation` alters the calculations a branch changed and reports each alteration that no test notices. It is optional and never blocks. Migration: run `keel add mutation-testing` to get the workflow and the dependencies (ADR-0021).
 - `keel-check evidence` proves each plan with the JSON report of its tests (Vitest, Jest or Playwright). It blocks a named test that failed, was skipped or did not run, and shows criterion, expected value and assertions side by side in the summary of the CI run. With `tests.requireResults` the hand-written `pass` rows are no longer needed (ADR-0020). Migration: nothing changes until a project writes reports, apart from a warning. To adopt them follow "Results of the tests" in the getting started guide. Keel 0.9 will require them.
@@ -12,6 +14,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ### Security
 - `keel-check secrets` shows the reviewer each new line marked with `keel-allow-secret`.
+
+### Fixed
+- `keel new` installs the dependencies on Windows too, where pnpm is a batch file.
 
 ### Deprecated
 - `Docs-Impact`, `Spec-Impact` and `Tests-Waiver` work during 0.8 with a warning and end with 0.9. Anyone could write them, they covered the whole pull request and left no expiry.

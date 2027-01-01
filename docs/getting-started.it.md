@@ -81,7 +81,7 @@ pnpm lo scarica via HTTPS senza chiavi SSH, deploy key o secret in CI. Installa
 il framework con ESLint 10 e TypeScript 5.9 dalla radice del progetto.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.7.0" "eslint@^10.17.0" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.8.0" "eslint@^10.17.0" "typescript@~5.9.3"
 ```
 
 Per provare una revisione non ancora rilasciata, usa lo stesso URL con lo SHA
