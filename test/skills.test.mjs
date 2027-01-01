@@ -31,6 +31,8 @@ describe("skills", () => {
     for (const name of SKILL_NAMES) {
       const fields = readFrontmatter(name);
       assert.equal(fields.name, name);
+      assert.match(fields.description, /\bNot for\b/, `${name}: description says when not to use it`);
+      for (const [, other] of fields.description.matchAll(/\(use ([a-z-]+)\)/gu)) assert.ok(SKILL_NAMES.includes(other), `${name} points to ${other}`);
       assert.ok(fields.description?.length >= 40 && fields.description.length <= 1024, `${name}: description length`);
       assert.match(fields.description, /\bUse (?:when|whenever|for|before|after|on|in)\b/, `${name}: description says when to use it`);
     }
@@ -74,8 +76,8 @@ describe("skills", () => {
       "debug-systematically": ["tdd", "verify-done"],
       "write-spec": ["plan-work", "new-feature"],
       "plan-work": ["write-spec", "execute-plan"],
-      "execute-plan": ["plan-work", "tdd", "verify-done", "new-feature", "debug-systematically"],
-      "guided-change": ["plan-work", "execute-plan", "deliver-change", "technical-research", "architecture-design"],
+      "execute-plan": ["guided-change", "tdd", "verify-done", "new-feature", "debug-systematically"],
+      "guided-change": ["small-change", "write-spec", "plan-work", "execute-plan", "deliver-change"],
       "deliver-change": ["verify-change", "verify-done", "review-change", "update-docs"],
       "verify-done": ["debug-systematically", "review-change", "update-docs"],
       "review-change": ["security-review", "refactor-complexity", "tdd", "debug-systematically", "verify-done", "update-docs"],
@@ -133,9 +135,9 @@ describe("skills", () => {
 describe("complete planning checkpoint", () => {
   it("show the full agreement before approval", () => {
     const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
-    for (const file of ["AGENTS.md", "templates/AGENTS.md", "skills/guided-change/SKILL.md"]) {
+    for (const file of ["AGENTS.md", "templates/AGENTS.md", "skills/plan-work/SKILL.md"]) {
       const instructions = read(file);
-      assert.match(instructions, /complete plan before approval/i);
+      assert.match(instructions, /complete plan before (?:asking for )?approval/i);
       assert.match(instructions, /summary alone/i);
     }
     const plan = read("skills/plan-work/SKILL.md");
@@ -144,10 +146,11 @@ describe("complete planning checkpoint", () => {
       assert.ok(read("templates/docs/features/_template.md").includes(label), label);
     }
     assert.match(plan, /dependencies/i);
-    assert.match(plan, /entry and exit/i);
+    assert.match(read("skills/guided-change/references/large-work.md"), /entry and exit/i);
     assert.match(plan, /before asking for approval/i);
-    assert.match(read("skills/execute-plan/SKILL.md"), /first unverified/i);
-    assert.match(read("skills/execute-plan/SKILL.md"), /new revision/i);
+    const revise = read("skills/execute-plan/references/resume-and-revise.md");
+    assert.match(revise, /first unverified/i);
+    assert.match(revise, /new revision/i);
     assert.match(read("skills/verify-done/SKILL.md"), /never execute/i);
   });
 });
