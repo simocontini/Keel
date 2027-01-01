@@ -45,6 +45,8 @@ Il comando mostra costo, tempo, token e risultati, e li salva in `bench/results/
 | `approvals` | 1 se l'agente si è fermato a chiedere prima di modificare qualcosa. In ogni configurazione riceve la stessa approvazione |
 | `costUsd`, `minutes`, `tokens`, `agentTurns` | Impegno richiesto |
 
+I risultati della prima serie sono in [docs/benchmarks](../docs/benchmarks/v0.8.0.it.md).
+
 ## Limiti
 - Tre prove per compito mostrano solo differenze grandi. Pubblica i risultati qualunque cosa dicano, con la versione di Keel e il modello.
 - I compiti sono piccoli e favoriscono chi non usa framework. Dicono poco su lavori lunghi, piani e revisioni.

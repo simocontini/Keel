@@ -45,6 +45,8 @@ The command prints cost, time, tokens and results, and saves them in `bench/resu
 | `approvals` | 1 when the agent stopped to ask before changing anything. It gets the same go-ahead in every setup |
 | `costUsd`, `minutes`, `tokens`, `agentTurns` | Effort |
 
+The results of the first series are in [docs/benchmarks](../docs/benchmarks/v0.8.0.en.md).
+
 ## Limits
 - Three runs for each task show large differences only. Publish the results whatever they say, together with the version of Keel and the model.
 - The tasks are small, which favours working without a framework. They say little about long work, planning and review.
