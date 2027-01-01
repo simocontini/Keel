@@ -10,7 +10,7 @@
  * --max-usd   spending limit of the run, required
  * --check     prepare and measure without starting the agent: it spends nothing
  * --model     model alias or name; default: the agent's own
- * --keel      Keel release tag; default: the version in package.json
+ * --keel      Keel release tag; default: the version in package.json, or with --check the one the starter uses
  * --agent     agent executable; default: claude
  */
 import fs from "node:fs";
@@ -26,7 +26,7 @@ const BENCH = path.resolve(import.meta.dirname, "..");
 /**
  * Reads and validates the command line.
  * @param {string[]} args arguments
- * @returns {{ setup: string, task: string, budgetUsd: number, model?: string, keel: string, agent: string, check: boolean }}
+ * @returns {{ setup: string, task: string, budgetUsd: number, model?: string, keel?: string, agent: string, check: boolean }}
  */
 export function readOptions(args) {
   const text = Object.fromEntries(["setup", "task", "max-usd", "model", "keel", "agent"].map((name) => [name, { type: "string" }]));
@@ -35,7 +35,7 @@ export function readOptions(args) {
   if (!SETUPS.includes(values.setup)) throw new Error(`--setup must be one of: ${SETUPS.join(", ")}.`);
   if (!/^[a-z0-9-]+$/u.test(values.task ?? "") || !fs.existsSync(path.join(BENCH, "tasks", values.task, "task.json"))) throw new Error("--task must name a folder in bench/tasks.");
   if (!values.check && !(budgetUsd > 0)) throw new Error("--max-usd is required: it limits what the run can spend.");
-  return { setup: values.setup, task: values.task, budgetUsd, model: values.model, keel: values.keel ?? currentKeel(), agent: values.agent ?? "claude", check: values.check };
+  return { setup: values.setup, task: values.task, budgetUsd, model: values.model, keel: values.keel ?? (values.check ? undefined : currentKeel()), agent: values.agent ?? "claude", check: values.check };
 }
 
 /**

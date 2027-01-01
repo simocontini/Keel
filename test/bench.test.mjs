@@ -35,6 +35,11 @@ describe("agent benchmark", () => {
     assert.throws(() => readOptions(["--setup", "keel", "--task", "../x", "--max-usd", "2"]), /--task must name/);
   });
 
+  it("checks a computer with the release the starter uses, also while a new one is being prepared", () => {
+    assert.equal(readOptions(["--setup", "keel", "--task", "discount", "--check"]).keel, undefined);
+    assert.match(readOptions(VALID).keel, /^v\d/);
+  });
+
   it("leaves out personal settings and passes the limit to the agent", () => {
     const args = claudeArguments({ budgetUsd: 1.5, plugins: ["/a"] });
     for (const [flag, value] of [["--setting-sources", "project"], ["--max-budget-usd", "1.50"], ["--plugin-dir", "/a"]]) {
