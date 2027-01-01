@@ -186,7 +186,6 @@ Esegui il comando dopo aver unito la pull request che cambia la modalità: vale 
 
 - Con il piano gratuito GitHub protegge i branch solo nei repository pubblici. In uno privato i controlli avvisano ma non impediscono il merge, e il comando lo dice.
 - Un agente che usa il tuo accesso GitHub per GitHub sei tu. In modalità `solo` nulla su GitHub gli impedisce di unire: resta un'istruzione, che il plugin `keel-guard` fa rispettare in Claude Code. Per una separazione più forte dai all'agente un account GitHub suo e scegli `team`: sarai tu ad approvare le sue pull request.
-- Per il repository del framework, richiedi anche `Fresh consumer smoke`.
 
 ## 7. Blueprint (punti di partenza opzionali)
 ```

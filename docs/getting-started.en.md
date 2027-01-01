@@ -183,7 +183,6 @@ Run it after merging the pull request that changes the mode: the setting of `mai
 
 - On the free plan GitHub protects branches in public repositories only. In a private one the checks warn but cannot block a merge, and the command says so.
 - An agent that uses your GitHub login looks like you to GitHub. In `solo` mode nothing on GitHub stops it from merging: that stays an instruction, which the `keel-guard` plugin enforces in Claude Code. For a stronger separation give the agent its own GitHub account and choose `team`: you then approve its pull requests.
-- For the framework repository, also require `Fresh consumer smoke`.
 
 ## 7. Blueprints (optional starting points)
 ```
