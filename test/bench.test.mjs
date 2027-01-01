@@ -4,7 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { claudeArguments, parseTurn, runSession } from "../bench/scripts/agent.mjs";
+import { commandLine } from "../bench/scripts/command.mjs";
 import { readOptions, totals } from "../bench/scripts/run.mjs";
+import { nextRuns, runSeries, summarize } from "../bench/scripts/series.mjs";
 import { readReport, stripKeel } from "../bench/scripts/workspace.mjs";
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), "keel-bench-test-"));
@@ -14,7 +16,7 @@ const VALID = ["--setup", "keel", "--task", "discount", "--max-usd", "2"];
 function fakeAgent(costUsd) {
   const file = path.join(temp(), "agent.mjs");
   const reply = { session_id: "s1", total_cost_usd: costUsd, num_turns: 2, duration_ms: 1000, usage: { output_tokens: 5 }, result: "plan" };
-  fs.writeFileSync(file, `#!/usr/bin/env node\nimport fs from "node:fs";\nfs.appendFileSync("log.txt", JSON.stringify(process.argv.slice(2)) + "\\n");\nconsole.log(${JSON.stringify(JSON.stringify(reply))});\n`, { mode: 0o755 });
+  fs.writeFileSync(file, `#!/usr/bin/env node\nimport fs from "node:fs";\nfs.appendFileSync("log.txt", JSON.stringify([...process.argv.slice(2), fs.readFileSync(0, "utf8")]) + "\\n");\nconsole.log(${JSON.stringify(JSON.stringify(reply))});\n`, { mode: 0o755 });
   return file;
 }
 
@@ -34,7 +36,7 @@ describe("agent benchmark", () => {
   });
 
   it("leaves out personal settings and passes the limit to the agent", () => {
-    const args = claudeArguments({ prompt: "x", budgetUsd: 1.5, plugins: ["/a"] });
+    const args = claudeArguments({ budgetUsd: 1.5, plugins: ["/a"] });
     for (const [flag, value] of [["--setting-sources", "project"], ["--max-budget-usd", "1.50"], ["--plugin-dir", "/a"]]) {
       assert.equal(args[args.indexOf(flag) + 1], value);
     }
@@ -46,6 +48,7 @@ describe("agent benchmark", () => {
     assert.equal(turns.length, 2);
     assert.equal(calls[1][calls[1].indexOf("--resume") + 1], "s1");
     assert.equal(calls[1][calls[1].indexOf("--max-budget-usd") + 1], "0.60");
+    assert.deepEqual([calls[0].at(-1), calls[1].at(-1).slice(0, 8)], ["Do it", "Approved"]);
     assert.deepEqual([totals(turns).costUsd, totals(turns).approvals, totals(turns).tokens.output], [0.8, 1, 10]);
   });
 
@@ -69,7 +72,64 @@ describe("agent benchmark", () => {
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8")), { scripts: { test: "b" }, devDependencies: { typescript: "2" } });
   });
 
+  it("quotes arguments for the Windows shell, where pnpm and claude are batch files", () => {
+    assert.deepEqual(commandLine("pnpm", ["run", "test"], "linux"), { command: "pnpm", args: ["run", "test"], shell: false });
+    assert.deepEqual(commandLine("pnpm", ["--name", "Demo shop", "C:\\a b\\c"], "win32"), { command: '"pnpm" "--name" "Demo shop" "C:\\a b\\c"', args: [], shell: true });
+    for (const unsafe of ['a"b', "50%", "a\nb"]) assert.throws(() => commandLine("pnpm", [unsafe], "win32"), /Windows/);
+  });
+
+  it("gives every task hidden tests and known mistakes", () => {
+    const root = path.resolve(import.meta.dirname, "../bench/tasks");
+    for (const task of fs.readdirSync(root)) {
+      const { prompt, seed, hidden, mistakes } = JSON.parse(fs.readFileSync(path.join(root, task, "task.json"), "utf8"));
+      assert.ok(mistakes.from.length >= 3, task);
+      for (const file of [prompt, ...(seed ? [seed] : []), ...hidden.map(({ from }) => from), ...mistakes.from]) assert.ok(fs.existsSync(path.join(root, task, file)), `${task}/${file}`);
+    }
+  });
+
   it("counts a missing test report as no test passed", () => {
     assert.deepEqual(readReport(path.join(temp(), "none.json")), { passed: 0, total: 0 });
+  });
+});
+
+/** A saved result. */
+const saved = (setup, task, changes = {}) => ({ setup, task, keel: "v1", model: undefined, usage: { costUsd: 1, minutes: 10, approvals: 0 }, outcome: { tests: true, hidden: { passed: 9, total: 9 }, mistakes: { caught: 2, total: 3 } }, ...changes });
+const PLAN = { setups: ["none", "keel"], tasks: ["discount", "refund"], runs: 2, keel: "v1", model: undefined, totalUsd: 10, runUsd: 3 };
+
+describe("benchmark series", () => {
+  it("alternates the setups, so that neither always runs first, and skips what is done", () => {
+    const all = nextRuns(PLAN, []);
+    assert.equal(all.length, 8);
+    assert.deepEqual(all.slice(0, 2).map(({ setup }) => setup), ["none", "keel"]);
+    assert.deepEqual(all.slice(4, 6).map(({ setup }) => setup), ["keel", "none"]);
+    const left = nextRuns(PLAN, [saved("none", "discount"), saved("keel", "refund", { keel: "v0" }), saved("keel", "refund", { model: "other" })]);
+    assert.equal(left.length, 7);
+    assert.equal(left.filter(({ setup, task }) => setup === "none" && task === "discount").length, 1);
+  });
+
+  it("stops before the total limit, counting earlier runs of the series", () => {
+    const budgets = [];
+    const report = runSeries(PLAN, { results: [saved("none", "discount", { usage: { costUsd: 4, minutes: 1, approvals: 0 } })], log: () => {}, run: ({ setup, task, budgetUsd }) => {
+      budgets.push(budgetUsd);
+      return saved(setup, task, { usage: { costUsd: 2.8, minutes: 1, approvals: 0 } });
+    } });
+    assert.deepEqual(budgets.map((value) => Number(value.toFixed(2))), [3, 3]);
+    assert.equal(report.results.length, 3);
+    assert.match(report.stopped, /limit/);
+  });
+
+  it("stops after two failures in a row, for example when the plan's allowance is used up", () => {
+    let calls = 0;
+    const report = runSeries(PLAN, { results: [], log: () => {}, run: () => { calls += 1; throw new Error("usage limit"); } });
+    assert.equal(calls, 2);
+    assert.match(report.stopped, /usage limit/);
+  });
+
+  it("summarizes each setup without hiding failures", () => {
+    const failed = saved("keel", "discount", { outcome: { tests: false, hidden: { passed: 6, total: 9 }, mistakes: { caught: 0, total: 3 } }, usage: { costUsd: 3, minutes: 30, approvals: 1 } });
+    const text = summarize([saved("none", "discount"), saved("keel", "discount"), failed]);
+    assert.match(text, /\| discount \| none \| 1 \| 1\/1 \| 100% \| 67% \| 1\.00 \| 10 \|/);
+    assert.match(text, /\| discount \| keel \| 2 \| 1\/2 \| 83% \| 33% \| 2\.00 \| 20 \|/);
+    assert.match(text, /\| \*\*all\*\* \| keel \| 2 \| 1\/2/);
   });
 });

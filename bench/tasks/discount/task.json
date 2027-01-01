@@ -1,4 +1,8 @@
 {
   "prompt": "prompt.md",
-  "hidden": [{ "from": "hidden/discount.bench.test.ts", "to": "apps/web/src/features/orders/domain/discount.bench.test.ts" }]
+  "hidden": [{ "from": "hidden/discount.bench.test.ts", "to": "apps/web/src/features/orders/domain/discount.bench.test.ts" }],
+  "mistakes": {
+    "file": "apps/web/src/features/orders/domain/calculate-discount.ts",
+    "from": ["mistakes/rounds-up.ts", "mistakes/no-validation.ts", "mistakes/raises-price.ts"]
+  }
 }

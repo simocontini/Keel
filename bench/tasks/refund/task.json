@@ -1,0 +1,8 @@
+{
+  "prompt": "prompt.md",
+  "hidden": [{ "from": "hidden/refund.bench.test.ts", "to": "apps/web/src/features/refunds/domain/refund.bench.test.ts" }],
+  "mistakes": {
+    "file": "apps/web/src/features/refunds/domain/request-refund.ts",
+    "from": ["mistakes/ignores-shop.ts", "mistakes/forgets-earlier-refunds.ts", "mistakes/wrong-status.ts"]
+  }
+}
