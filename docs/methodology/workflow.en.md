@@ -74,7 +74,7 @@ Set the optional `workflow` section in the project's `.framework/config.json`. M
 
 ```json
 {
-  "workflow": { "mode": "balanced", "staging": "off" }
+  "workflow": { "mode": "balanced", "staging": "off", "review": "solo" }
 }
 ```
 
@@ -83,6 +83,8 @@ Set the optional `workflow` section in the project's `.framework/config.json`. M
 | `assisted` | Ask | Confirm each phase | Ask | Confirm before trigger |
 | `balanced` (default) | Ask | Continue | Automatic | Existing pipeline |
 | `autonomous` | Automatic for clear, authorized scope | Continue | Automatic | Existing pipeline |
+
+`review` says who decides on a pull request. With `solo` (default) the developer reads it and merges it. With `team` another person approves it. `pnpm exec keel protect` shows the matching GitHub rules for the default branch.
 
 `staging` accepts `off` (default) or `pipeline`. The latter lets the agent report an existing authorized preview for the checked commit. Keel installs no deployment pipeline. Keep production protected, and require separate human approval for release. Existing ADR, permissions, dependency and destructive action rules apply in every mode.
 

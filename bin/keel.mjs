@@ -6,12 +6,13 @@
  *                              copy the Keel starter into an empty folder, then follow its AGENTS.md
  *   keel init [--tools claude,codex,replit,cursor,copilot] [--profile ts-fullstack] [--blueprints a,b] [--no-gates] [--force] [--dry-run]
  *   keel bootstrap --name <name> --summary <text> [--design keel-admin-ui|custom] [--accent #hex] [--logo <path>]
- *                 [--assistant yes|no] [--locale it-tu|it-lei|en] [--source <path>] [--owner <@user|@org/team>] [--tools a,b] [--force] [--dry-run]
+ *                 [--assistant yes|no] [--locale it-tu|it-lei|en] [--source <path>] [--owner <@user|@org/team>] [--review solo|team] [--tools a,b] [--force] [--dry-run]
  *                              start a product: install the framework and record choices in .framework/project.json
  *   keel add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
  *   keel sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
  *   keel workflow [ready [--base <ref>]]   print the policy or run local verification on a clean commit
- *   keel status                 show installed version, tools and drift
+ *   keel status [--remote]      show installed version, tools and drift; --remote also reads the rules on GitHub
+ *   keel protect [--yes]        show the GitHub rules main needs for workflow.review; --yes applies them
  *   keel codegen [--check]      generate or verify OpenAPI artifacts
  *   keel check <name>          run one or all framework checks
  *   keel blueprints             list available blueprints
@@ -143,6 +144,7 @@ function runBootstrap(cwd, flags) {
     locale: stringFlag(flags, "locale"),
     source: stringFlag(flags, "source"),
     owner: stringFlag(flags, "owner"),
+    review: stringFlag(flags, "review"),
     force: Boolean(flags.force),
   };
   const dryRun = Boolean(flags["dry-run"]);
@@ -222,6 +224,18 @@ function runStatus(cwd) {
 }
 
 /**
+ * Runs `status --remote`: the local status, then the rules of the default branch on GitHub.
+ * @param {string} cwd project root
+ * @returns {Promise<number>} exit status
+ */
+async function runRemoteStatus(cwd) {
+  const local = runStatus(cwd);
+  const { gaps } = (await import("./protect.mjs")).reportProtection(cwd);
+  if (gaps.length > 0) console.log("Run 'keel protect' to see the rules to apply.");
+  return Math.max(local, gaps.length === 0 ? 0 : 1);
+}
+
+/**
  * Generates or verifies the project contract without changing application code.
  * @param {string} cwd project root
  * @param {string[]} args command options
@@ -251,7 +265,8 @@ async function main() {
     if (command === "add") return runAdd(cwd, rest[0], parseFlags(rest.slice(1)));
     if (command === "blueprints") return runListBlueprints();
     if (command === "sync") return runSync(cwd, flags);
-    if (command === "status") return runStatus(cwd);
+    if (command === "status") return flags.remote ? await runRemoteStatus(cwd) : runStatus(cwd);
+    if (command === "protect") return (await import("./protect.mjs")).runProtect(cwd, rest);
     if (command === "codegen") return await runCodegen(cwd, rest);
     if (command === "workflow") return await (await import("./workflow.mjs")).runWorkflow(cwd, rest);
     if (command === "check") return await (await import("../checks/cli.mjs")).runChecks(rest);
@@ -259,7 +274,7 @@ async function main() {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: Keel <new|init|bootstrap|add|sync|status|workflow|blueprints|codegen|check> [options]");
+  console.error("Usage: Keel <new|init|bootstrap|add|sync|status|protect|workflow|blueprints|codegen|check> [options]");
   return 2;
 }
 

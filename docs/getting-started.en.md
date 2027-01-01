@@ -169,12 +169,22 @@ Preserve existing application customizations and keep applied database migration
 immutable (DB-1).
 
 ## 6. Protect main
-Configure a GitHub branch protection rule or ruleset for `main`. Require pull
-requests, at least one approving human review, and code owner review for paths
-covered by `CODEOWNERS`. Make the `verify` job in `CI` a required status check.
-Require `contract-and-db` when you install that blueprint. For the framework
-repository, also require `Fresh consumer smoke`. Review the names shown on a
-pull request when selecting the required checks.
+The checks block a merge only when the GitHub rules of `main` require them. Choose who decides on a pull request in `.framework/config.json`:
+
+| `workflow.review` | Who decides | Rules on `main` |
+|---|---|---|
+| `solo` (default) | You read the pull request and merge it | Pull request and green checks. No formal approval, because GitHub does not let you approve your own pull request |
+| `team` | Another person approves it | As above, plus one approval, code owner review and a new approval after each new commit |
+
+```
+pnpm exec keel protect            # shows what is missing and the rules to apply, changes nothing
+pnpm exec keel protect --yes      # applies them with your GitHub CLI login
+pnpm exec keel status --remote    # verifies them later
+```
+Run it after merging the pull request that changes the mode: the setting of `main` applies. The command requires the jobs that run the commands in `ci.requiredCommands`, and `Keel gates` once its workflow is on `main`. It needs administrator rights on the repository. Checks you add to its ruleset are kept.
+
+- On the free plan GitHub protects branches in public repositories only. In a private one the checks warn but cannot block a merge, and the command says so.
+- An agent that uses your GitHub login looks like you to GitHub. In `solo` mode nothing on GitHub stops it from merging: that stays an instruction, which the `keel-guard` plugin enforces in Claude Code. For a stronger separation give the agent its own GitHub account and choose `team`: you then approve its pull requests.
 
 ## 7. Blueprints (optional starting points)
 ```

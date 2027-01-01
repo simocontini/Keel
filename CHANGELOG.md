@@ -6,6 +6,8 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 ## [Unreleased]
 
 ### Added
+- Review mode `workflow.review`: with `solo` (default) the developer reads and merges the pull request, with `team` another person approves it. `keel bootstrap --review` records the answer. `keel protect` shows the GitHub rules `main` needs and applies them with `--yes`; `keel status --remote` verifies them (ADR-0017). Migration: upgrade Keel first. In a later pull request add `"review": "team"` if you work in a team, because the protected gates of the old version reject the new key. Then run `keel protect`.
+- The `specs` check shows the plan revision and warns about revisions added after the first code commit. The pull request template starts with four points to check before merging.
 - Agent benchmark in `bench/`: one command runs a real agent on the same task without a framework, with the Replit Agent Skills or with Keel, within a spending limit, and measures the result with hidden tests. It is not part of the installed package.
 - ESLint rule `keel/test-assertions` (TST-15): a test fails the lint when it has no assertion, when an `expect` has no matcher, or when an assertion compares only constants, such as `expect(true).toBe(true)`. It covers Vitest, Jest, Playwright and `node:test`, table tests included. Migration: after the upgrade run the lint. Add an assertion to each test it reports, or rename an imported helper such as `checkRow` to `expectRow`.
 
@@ -22,6 +24,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - `keel-guard` also covers the shell: it denies `gh pr ready` and writes to `.env` or key files, and asks before changes to gate files and recursive deletes outside generated or temporary folders. Edits to `tsconfig`, Vite, Vitest and Playwright configurations, `.npmrc` and pnpm settings now ask too. It is an aid, not a barrier. Migration: update the plugin.
 - ESLint 10 is the version Keel installs and tests with, because ESLint 9 is no longer maintained. Projects on ESLint 9.30 or later still work during 0.7. Migration: run `pnpm add -D eslint@^10.17.0`, update its approval entry, check that any other ESLint plugin supports version 10, then run the lint.
 - `keel/cognitive-complexity` (CPX-1) and `keel/no-identical-functions` (CPX-8) replace the two rules of `eslint-plugin-sonarjs`, which is no longer a dependency. The licence file shipped with that plugin excludes uses that Keel needs, such as passing lint results to an AI agent. The complexity standard now defines how the score is counted. Migration: in `eslint.config.mjs` rename exceptions from `sonarjs/…` to `keel/…`. A function close to the limit can score a point more or less than before.
+- GIT-1 no longer requires a formal approval from a developer who works alone, because GitHub does not allow one on your own pull request.
 
 ## [0.6.1] - 2026-12-30
 

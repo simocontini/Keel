@@ -1,6 +1,6 @@
 # 0016 — Gates a pull request cannot change
 
-**Status** Proposed · 2026-12-31
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 ADR-0012 moved the gate settings to the target branch. Scripts and workflows still come from the branch under review, and three changes kept the CI green in a product with untested and undocumented code:

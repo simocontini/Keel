@@ -27,4 +27,4 @@ On failure use `debug-systematically`, add a failing regression test for defects
 
 ## 4. Human decision
 
-Return the PR or local reference, exact revision, evidence, preview status and a clear request for human review. Stop. Only a person approves and merges. Production requires a separate human release decision and the protected pipeline, even in autonomous mode. Plan approval never authorizes release.
+Return the PR or local reference, exact revision, evidence, preview status and a clear request for human review. Fill in "Check before merging" in the PR and repeat those four points in the answer. Say who decides from `review` in `keel workflow`: with `solo` the user reads and merges, with `team` another person approves first. Stop. Only a person approves and merges. Production requires a separate human release decision and the protected pipeline, even in autonomous mode. Plan approval never authorizes release.
