@@ -160,7 +160,7 @@ Then, in a terminal (not at the Claude Code prompt), refresh the plugins to the 
 Read the framework `CHANGELOG.md` before updating. The installed package supplies
 the new ESLint preset and checks. `keel sync` refreshes the managed rules, skills
 and tool adapters. Update the framework spec in `.framework/approved-dependencies.json`
-to the new tag, or the `dependencies` check fails (DEP-1). Review and commit the diff.
+to the value now in `package.json` (pnpm may shorten it to `github:simocontini/Keel#vX.Y.Z`), or the `dependencies` check fails (DEP-1). Review and commit the diff.
 
 For a security fix in an already copied blueprint, install the new version into
 a temporary project with the same blueprint. Compare the affected files, port
