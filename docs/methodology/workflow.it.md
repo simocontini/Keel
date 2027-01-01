@@ -9,11 +9,22 @@ Segui gli otto passi di `AGENTS.md` alla radice del progetto. Scrivi i criteri d
 
 | Classe | Esempi | Stati obbligatori |
 |---|---|---|
-| **S — piccolo** | refuso, testo, valore di configurazione, patch di una dipendenza, rinomina interna a un modulo | 0, 4, 5, 7 (+ 6 se visibile all'utente; + 2 quando tocca il codice di una funzionalità senza una spec valida) |
-| **M — funzionalità / correzione** | nuova schermata, nuovo endpoint, correzione di un bug, cambio di comportamento | tutti gli stati 0–9 (il 2 solo se cambiano contratto o specifica) |
+| **S — piccolo** | refuso, testo, una correzione o un calcolo circoscritti in non più di 3 file sorgente di una sola area (skill `small-change`) | 0, 3, 4, 5, 7 (il 3 non serve per commenti e testi; + 6 se cambia un comportamento o un testo) |
+| **M — funzionalità / correzione** | nuova schermata, nuovo endpoint, correzione più ampia, tutto ciò che riguarda permessi, pagamenti, dati, configurazione o la patch di una dipendenza | tutti gli stati 0–9 (il 2 solo se cambiano contratto o specifica) |
 | **L — strutturale** | nuovo modulo o servizio, modifica dello schema, nuova dipendenza, sicurezza/autenticazione, nuova infrastruttura, deroga a un MUST | tutti gli stati + ADR nello stato 2 + revisione del design prima dello stato 4 |
 
 Nel dubbio si sceglie la classe più alta. La classe si indica nel template della PR.
+
+`keel-check` ricava la classe S dal diff, quindi non occorre fidarsi dell'etichetta:
+
+| Classe ricavata | Come si riconosce | Che cosa serve |
+|---|---|---|
+| Commenti | stesso codice, tolti commenti e formattazione; i commenti che danno istruzioni a uno strumento non contano | i controlli esistenti |
+| Testo | solo testo in JSX e nelle etichette `title`, `alt`, `placeholder` e `aria-` | una riga di documentazione |
+| Modifica piccola | non più di 3 file sorgente e 80 righe cambiate in una sola area, con un test modificato, senza segni di permessi, pagamenti, dati, route, contratti o configurazione | test, copertura e una riga di documentazione |
+| Tutto il resto | | specifica e piano |
+
+Il controllo `specs` stampa la classe e il motivo. `shortPath` in `.framework/config.json` cambia i limiti, aggiunge percorsi e parole sensibili o disattiva il percorso breve. Una funzionalità senza specifica che supera il triplo del limite di righe ne richiede una.
 
 ## 2. Stati
 
@@ -66,7 +77,7 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 
 ## Modifiche guidate
 
-Dopo la configurazione descrivi la modifica in linguaggio naturale. La skill `guided-change` legge il progetto e prepara una proposta con `write-spec` e `plan-work`. Include obiettivo, rischi, file interessati, passi in ordine e una verifica per ciascun criterio. La proposta resta in chat. Puoi correggerla o annullarla prima che l'agente crei branch, modifichi file, generi contratti o registri commit.
+Dopo la configurazione descrivi la modifica in linguaggio naturale. Per una modifica piccola la skill `small-change` la mostra in un messaggio e la esegue dopo il tuo sì. Per le altre la skill `guided-change` legge il progetto e prepara una proposta con `write-spec` e `plan-work`. Include obiettivo, rischi, file interessati, passi in ordine e una verifica per ciascun criterio. La proposta resta in chat. Puoi correggerla o annullarla prima che l'agente crei branch, modifichi file, generi contratti o registri commit.
 
 In modalità bilanciata l'approvazione della proposta corrente avvia subito `execute-plan`. L'agente salva il piano nella specifica della funzionalità e inizia dai test. Se cambiano perimetro o rischi, esamina la proposta aggiornata. Nei lavori lunghi riparti dall'ultimo passo verificato e conferma il piano se la conversazione è andata persa. La sola pianificazione si ferma sempre prima dello sviluppo.
 

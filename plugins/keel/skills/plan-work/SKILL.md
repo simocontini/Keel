@@ -13,7 +13,7 @@ Start from the existing spec or a draft from `write-spec`. Read the request, ins
 
 ## 2. Choose depth and prepare the agreement
 
-Consider reach, reversibility, uncertainty and stakeholders. A small editorial change can fit on one line if it names the exact change, path, check, expected result and undo action. For a feature or fix use the full structure below even for one task. Add design review for structural work. For a longer initiative show the whole roadmap, prerequisites, entry and exit checks for each phase, current slice and resumption point. Separate independent PRs. State which slice approval would cover.
+Consider reach, reversibility, uncertainty and stakeholders. A small change follows `small-change` and has no plan. For a feature or a larger fix use the full structure below even for one task. Add design review for structural work. For a longer initiative show the whole roadmap, prerequisites, entry and exit checks for each phase, current slice and resumption point. Separate independent PRs. State which slice approval would cover.
 
 Show the complete plan before asking for approval. Use the user's language for the content. Show readable tables in chat or the literal specimen below. Include all fields, IDs and paths. A summary alone is insufficient. The eventual home of a feature plan is the `## Plan` section of `docs/features/<feature>.md`, never write it in a separate file. Present the draft in chat only.
 

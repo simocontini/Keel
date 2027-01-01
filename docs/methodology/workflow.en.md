@@ -9,11 +9,22 @@ Start with the eight-step feature procedure in the project’s root `AGENTS.md`.
 
 | Class | Examples | Mandatory states |
 |---|---|---|
-| **S — small** | typo, copy change, config value, dependency patch bump, pure rename inside one module | 0, 4, 5, 7 (+ 6 if user-visible; + 2 when it touches feature code without a valid spec) |
-| **M — feature / fix** | new screen, new endpoint, bug fix, behaviour change | all states 0–9 (2 only if the contract or a spec changes) |
+| **S — small** | typo, text, a contained fix or calculation in up to 3 source files of one area (`small-change` skill) | 0, 3, 4, 5, 7 (3 not for comments and texts; + 6 if behaviour or text changes) |
+| **M — feature / fix** | new screen, new endpoint, larger fix, anything with permissions, payments, data, configuration or a dependency patch | all states 0–9 (2 only if the contract or a spec changes) |
 | **L — structural** | new module or service, schema change, new dependency, security/auth change, new infrastructure, deviation from a MUST | all states + ADR in state 2 + design review before state 4 |
 
 When in doubt, pick the higher class. The class is written in the PR template.
+
+`keel-check` derives class S from the diff, so nobody has to trust the label:
+
+| Derived class | How it is recognized | What is required |
+|---|---|---|
+| Comments | same code once comments and formatting are removed; comments that direct a tool do not count | existing checks |
+| Text | only text in JSX and in `title`, `alt`, `placeholder` and `aria-` labels | a line of documentation |
+| Small change | up to 3 source files and 80 changed lines in one area, with a changed test, and no sign of permissions, payments, data, routes, contracts or configuration | test, coverage and a line of documentation |
+| Anything else | | spec and plan |
+
+The `specs` check prints the class and the reason. `shortPath` in `.framework/config.json` changes the limits, adds sensitive paths and words, or turns the short path off. A feature without a spec that grows beyond three times the line limit needs one.
 
 ## 2. States
 
@@ -66,7 +77,7 @@ When in doubt, pick the higher class. The class is written in the PR template.
 
 ## Guided changes
 
-After setup, ask for a change in plain language. The `guided-change` skill reads the project and prepares a proposal using `write-spec` and `plan-work`. It includes scope, risks, affected paths, ordered steps and a check for each criterion. The proposal stays in chat. You can revise or cancel it before any branch, file, generated contract or commit changes.
+After setup, ask for a change in plain language. For a small change the `small-change` skill shows it in one message and makes it after your yes. For the others the `guided-change` skill reads the project and prepares a proposal using `write-spec` and `plan-work`. It includes scope, risks, affected paths, ordered steps and a check for each criterion. The proposal stays in chat. You can revise or cancel it before any branch, file, generated contract or commit changes.
 
 In balanced mode, approval of the current proposal starts `execute-plan` immediately. It records the plan in the feature spec, then works test first. If the agreed scope or risk changes, review the revised plan. For a long task, resume from the latest verified step and confirm approval again if the conversation was lost. Standalone planning always stops before implementation.
 

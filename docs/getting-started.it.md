@@ -128,7 +128,7 @@ e Claude Code propone di installarli dopo che hai accettato la fiducia nella car
 claude plugin marketplace add simocontini/Keel
 claude plugin install keel@keel --scope project
 ```
-Il plugin `keel` include le skill condivise e abilita `keel-guard`. All'avvio ricorda a Claude di usare `guided-change` nelle richieste ordinarie. I comandi espliciti restano facoltativi. Usa `/keel-plan` per fermarti alla proposta, `/keel-build` per riprendere un piano concordato e `/keel-help` per l'elenco completo. Vedi [modalità e verifiche](methodology/workflow.it.md#modifiche-guidate).
+Il plugin `keel` include le skill condivise e abilita `keel-guard`. All'avvio ricorda a Claude di usare `small-change` per le modifiche piccole e a basso rischio e `guided-change` per le altre. I comandi espliciti restano facoltativi. Usa `/keel-plan` per fermarti alla proposta, `/keel-build` per riprendere un piano concordato e `/keel-help` per l'elenco completo. Vedi [modalità e verifiche](methodology/workflow.it.md#modifiche-guidate).
 
 **Piani verificabili.** Alla prima modifica approvata di una funzionalità dopo la configurazione iniziale, registra la revisione completa prima del codice. Dopo l’aggiornamento del pacchetto e `pnpm exec keel sync` confronta `AGENTS.md`, il modello della specifica e quello della PR con i modelli del pacchetto. Integra le novità conservando le personalizzazioni locali. Vedi [piani verificabili](methodology/workflow.it.md#piani-verificabili).
 
