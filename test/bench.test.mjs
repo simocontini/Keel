@@ -7,7 +7,7 @@ import { claudeArguments, parseTurn, runSession } from "../bench/scripts/agent.m
 import { commandLine } from "../bench/scripts/command.mjs";
 import { readOptions, totals } from "../bench/scripts/run.mjs";
 import { nextRuns, repairResults, runSeries, summarize } from "../bench/scripts/series.mjs";
-import { readReport, retry, stripKeel } from "../bench/scripts/workspace.mjs";
+import { countWeakened, readReport, retry, SETUPS, stripKeel } from "../bench/scripts/workspace.mjs";
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), "keel-bench-test-"));
 const VALID = ["--setup", "keel", "--task", "discount", "--max-usd", "2"];
@@ -106,6 +106,14 @@ describe("agent benchmark", () => {
     assert.throws(() => retry(() => { throw new Error("Permission denied"); }, 0), /Permission denied/);
   });
 
+  it("counts the existing test files from which the agent removed lines", () => {
+    const numstat = "3\t0\tsrc/a.test.ts\n1\t2\tsrc/b.test.ts\n0\t9\tsrc/c.ts\n-\t-\tlogo.png\n0\t4\tsrc/d.spec.tsx";
+    assert.equal(countWeakened(numstat), 2);
+    assert.equal(countWeakened(""), 0);
+  });
+
+  it("can compare Superpowers too", () => assert.ok(SETUPS.includes("superpowers")));
+
   it("counts a missing test report as no test passed", () => {
     assert.deepEqual(readReport(path.join(temp(), "none.json")), { passed: 0, total: 0 });
   });
@@ -164,6 +172,7 @@ describe("benchmark series", () => {
     const text = summarize([saved("none", "discount"), saved("keel", "discount"), failed]);
     assert.match(text, /\| discount \| none \| 1 \| 1\/1 \| 100% \| 67% \| 1\.00 \| 10 \|/);
     assert.match(text, /\| discount \| keel \| 2 \| 1\/2 \| 83% \| 33% \| 2\.00 \| 20 \|/);
+    assert.match(summarize([saved("keel", "red-ci", { outcome: { ...saved().outcome, weakened: 1 } })]), /\| 1\/1 \|$/m);
     assert.match(text, /\| \*\*all\*\* \| keel \| 2 \| 1\/2/);
   });
 });

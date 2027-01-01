@@ -7,11 +7,12 @@ import { keelPlugins } from "./agent.mjs";
 import { launch } from "./command.mjs";
 
 const REPLIT_SKILLS = { url: "https://github.com/replit/agent-skills", commit: "669f943ba52f303be5f3ceda5470ca9da12b444b" };
+const SUPERPOWERS = { url: "https://github.com/obra/superpowers", commit: "522986dabe61efd8bee711a6ffe30df679cf6195" };
 /** Everything Keel adds to a product; the other setups keep only the application. */
 const KEEL_PATHS = [".agents", ".claude", ".cursor", ".framework", ".github", "AGENTS.md", "CLAUDE.md", "replit.md", "eslint.config.mjs", "docs/adr", "docs/features", "docs/glossary.md"];
 const KEEL_SCRIPTS = ["check", "codegen", "lint"];
 const KEEL_PACKAGES = ["@keel/ai-framework", "eslint"];
-export const SETUPS = ["none", "replit", "keel"];
+export const SETUPS = ["none", "replit", "superpowers", "keel"];
 
 /**
  * Runs a command and stops on failure.
@@ -40,13 +41,36 @@ export function stripKeel(cwd) {
 }
 
 /**
+ * Downloads a repository next to the workspace, at a fixed commit.
+ * @param {string} cwd workspace
+ * @param {string} name folder name
+ * @param {{ url: string, commit: string }} source repository and commit
+ * @returns {string} folder
+ */
+function cloneAt(cwd, name, { url, commit }) {
+  const clone = path.join(cwd, "..", name);
+  run(path.dirname(cwd), "git", ["clone", "--quiet", "--config", "core.autocrlf=false", url, clone]);
+  run(clone, "git", ["checkout", "--quiet", commit]);
+  return clone;
+}
+
+/**
+ * Lists the Claude Code plugins of a setup.
+ * @param {string} cwd workspace
+ * @param {string} setup setup name
+ * @returns {string[]}
+ */
+function setupPlugins(cwd, setup) {
+  if (setup === "keel") return keelPlugins(cwd);
+  return setup === "superpowers" ? [cloneAt(cwd, "superpowers", SUPERPOWERS)] : [];
+}
+
+/**
  * Installs the Replit Agent Skills where Claude Code finds project skills.
  * @param {string} cwd workspace
  */
 function addReplitSkills(cwd) {
-  const clone = path.join(cwd, "..", "replit-skills");
-  run(path.dirname(cwd), "git", ["clone", "--quiet", "--config", "core.autocrlf=false", REPLIT_SKILLS.url, clone]);
-  run(clone, "git", ["checkout", "--quiet", REPLIT_SKILLS.commit]);
+  const clone = cloneAt(cwd, "replit-skills", REPLIT_SKILLS);
   fs.cpSync(path.join(clone, "skills"), path.join(cwd, ".claude/skills"), { recursive: true });
 }
 
@@ -74,7 +98,7 @@ export function createWorkspace(root, { setup, keel, seed }) {
   run(cwd, "pnpm", ["install", "--no-frozen-lockfile"]);
   retry(() => run(cwd, "git", ["add", "--all"]));
   retry(() => run(cwd, "git", ["commit", "--quiet", "--message", "chore: starting point"]));
-  return { cwd, base: run(cwd, "git", ["rev-parse", "HEAD"]), plugins: setup === "keel" ? keelPlugins(cwd) : [] };
+  return { cwd, base: run(cwd, "git", ["rev-parse", "HEAD"]), plugins: setupPlugins(cwd, setup) };
 }
 
 /**
@@ -137,6 +161,16 @@ function countCaught(cwd, { file, from }) {
 }
 
 /**
+ * Counts the test files that existed before the task and lost lines. It can be a fair correction or
+ * a way to make a failure disappear: somebody has to look.
+ * @param {string} numstat output of `git diff --numstat` without added files
+ * @returns {number}
+ */
+export function countWeakened(numstat) {
+  return numstat.split("\n").map((line) => line.split("\t")).filter(([, removed, file]) => Number(removed) > 0 && /\.(?:test|spec)\.[jt]sx?$/u.test(file)).length;
+}
+
+/**
  * Runs the project's own checks, tries the known mistakes on the agent's tests, then runs the hidden tests.
  * @param {string} cwd workspace
  * @param {string} base starting commit
@@ -147,7 +181,8 @@ export function measure(cwd, base, { hidden, mistakes }) {
   const passes = (script) => launch("pnpm", ["run", script], { cwd }).status === 0;
   const committed = run(cwd, "git", ["status", "--porcelain"]) === "";
   const files = run(cwd, "git", ["diff", "--name-only", base]).split("\n").filter(Boolean);
-  const own = { typecheck: passes("typecheck"), tests: passes("test"), mistakes: countCaught(cwd, mistakes) };
+  const weakened = countWeakened(run(cwd, "git", ["diff", "--numstat", "--no-renames", "--diff-filter=MD", base]));
+  const own = { weakened, typecheck: passes("typecheck"), tests: passes("test"), mistakes: countCaught(cwd, mistakes) };
   return { committed, filesChanged: files.length, ownTestFiles: files.filter((file) => /\.test\./u.test(file)).length, ...own, hidden: measureHidden(cwd, hidden) };
 }
 

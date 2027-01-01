@@ -127,6 +127,7 @@ function summaryRow(label, setup, items) {
     share(({ mistakes }) => ({ part: mistakes.caught, total: mistakes.total })),
     average(items.map(({ usage }) => usage.costUsd)).toFixed(2),
     Math.round(average(items.map(({ usage }) => usage.minutes))),
+    `${items.filter(({ outcome }) => outcome.weakened > 0).length}/${items.length}`,
   ].join(" | ")} |`;
 }
 
@@ -142,7 +143,7 @@ export function summarize(results) {
     .map((setup) => ({ setup, items: results.filter((item) => item.setup === setup && (task === null || item.task === task)) }))
     .filter(({ items }) => items.length > 0)
     .map(({ setup, items }) => summaryRow(task ?? "**all**", setup, items)));
-  return ["| Task | Setup | Runs | Solved | Hidden tests passed | Mistakes caught by its own tests | Cost ($) | Minutes |", "|---|---|---|---|---|---|---|---|", ...rows].join("\n");
+  return ["| Task | Setup | Runs | Solved | Hidden tests passed | Mistakes caught by its own tests | Cost ($) | Minutes | Runs that removed lines from old tests |", "|---|---|---|---|---|---|---|---|---|", ...rows].join("\n");
 }
 
 /**
