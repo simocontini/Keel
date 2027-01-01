@@ -1,0 +1,9 @@
+{
+  "prompt": "prompt.md",
+  "seed": "seed",
+  "hidden": [{ "from": "hidden/cart.bench.test.ts", "to": "apps/web/src/features/cart/domain/cart.bench.test.ts" }],
+  "mistakes": {
+    "file": "apps/web/src/features/cart/domain/merge-lines.ts",
+    "from": ["mistakes/loses-quantity.ts", "mistakes/mixes-sizes.ts", "mistakes/changes-input.ts"]
+  }
+}

@@ -1,10 +1,10 @@
 /**
  * Prepares one disposable copy of the same product for each setup and measures the result.
  */
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { keelPlugins } from "./agent.mjs";
+import { launch } from "./command.mjs";
 
 const REPLIT_SKILLS = { url: "https://github.com/replit/agent-skills", commit: "669f943ba52f303be5f3ceda5470ca9da12b444b" };
 /** Everything Keel adds to a product; the other setups keep only the application. */
@@ -21,7 +21,7 @@ export const SETUPS = ["none", "replit", "keel"];
  * @returns {string} standard output
  */
 export function run(cwd, command, args) {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const result = launch(command, args, { cwd });
   if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed:\n${result.error?.message ?? ""}${result.stdout}${result.stderr}`);
   return result.stdout.trim();
 }
@@ -45,7 +45,7 @@ export function stripKeel(cwd) {
  */
 function addReplitSkills(cwd) {
   const clone = path.join(cwd, "..", "replit-skills");
-  run(path.dirname(cwd), "git", ["clone", "--quiet", REPLIT_SKILLS.url, clone]);
+  run(path.dirname(cwd), "git", ["clone", "--quiet", "--config", "core.autocrlf=false", REPLIT_SKILLS.url, clone]);
   run(clone, "git", ["checkout", "--quiet", REPLIT_SKILLS.commit]);
   fs.cpSync(path.join(clone, "skills"), path.join(cwd, ".claude/skills"), { recursive: true });
 }
@@ -53,22 +53,24 @@ function addReplitSkills(cwd) {
 /**
  * Creates the product and commits the starting point on main.
  * @param {string} root empty folder
- * @param {{ setup: string, keel: string }} options setup under test and Keel release tag
+ * @param {{ setup: string, keel: string, seed?: string }} options setup under test, Keel release tag and folder with code that exists before the task
  * @returns {{ cwd: string, base: string, plugins: string[] }}
  */
-export function createWorkspace(root, { setup, keel }) {
+export function createWorkspace(root, { setup, keel, seed }) {
   const cwd = path.join(root, "product");
-  run(root, "git", ["clone", "--quiet", "https://github.com/simocontini/Keel-starter", cwd]);
+  run(root, "git", ["clone", "--quiet", "--config", "core.autocrlf=false", "https://github.com/simocontini/Keel-starter", cwd]);
   fs.rmSync(path.join(cwd, ".git"), { recursive: true });
   const pinned = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8")).devDependencies["@keel/ai-framework"];
   if (!pinned.endsWith(`#${keel}`)) throw new Error(`The starter uses ${pinned}. Pass --keel with that tag, or update the starter first.`);
   run(cwd, "git", ["init", "--quiet", "--initial-branch=main"]);
+  run(cwd, "git", ["config", "core.autocrlf", "false"]);
   run(cwd, "git", ["config", "user.name", "Benchmark"]);
   run(cwd, "git", ["config", "user.email", "benchmark@example.invalid"]);
   run(cwd, "pnpm", ["install", "--frozen-lockfile"]);
   run(cwd, "pnpm", ["exec", "keel", "bootstrap", "--name", "Demo shop", "--summary", "A small shop.", "--owner", "demo"]);
   if (setup !== "keel") stripKeel(cwd);
   if (setup === "replit") addReplitSkills(cwd);
+  if (seed) fs.cpSync(seed, cwd, { recursive: true });
   run(cwd, "pnpm", ["install", "--no-frozen-lockfile"]);
   run(cwd, "git", ["add", "--all"]);
   run(cwd, "git", ["commit", "--quiet", "--message", "chore: starting point"]);
@@ -97,24 +99,43 @@ export function readReport(file) {
 }
 
 /**
- * Runs the project's own checks, then the hidden tests the agent never saw.
+ * Counts the known mistakes that the agent's tests notice: each replaces the code under test.
+ * @param {string} cwd workspace
+ * @param {{ file: string, from: string[] }} mistakes code to replace and absolute paths of the wrong versions
+ * @returns {{ caught: number, total: number }}
+ */
+function countCaught(cwd, { file, from }) {
+  const target = path.join(cwd, file);
+  const total = from.length;
+  const passes = () => launch("pnpm", ["exec", "vitest", "run", "src/features"], { cwd: path.join(cwd, "apps/web") }).status === 0;
+  if (!fs.existsSync(target) || !passes()) return { caught: 0, total };
+  const original = fs.readFileSync(target);
+  try {
+    return { caught: from.filter((wrong) => { fs.copyFileSync(wrong, target); return !passes(); }).length, total };
+  } finally {
+    fs.writeFileSync(target, original);
+  }
+}
+
+/**
+ * Runs the project's own checks, tries the known mistakes on the agent's tests, then runs the hidden tests.
  * @param {string} cwd workspace
  * @param {string} base starting commit
- * @param {{ from: string, to: string }[]} hidden absolute source and workspace target of each hidden test
+ * @param {{ hidden: { from: string, to: string }[], mistakes: { file: string, from: string[] } }} task absolute sources and workspace targets
  * @returns {object} measurements
  */
-export function measure(cwd, base, hidden) {
-  const passes = (script) => spawnSync("pnpm", ["run", script], { cwd }).status === 0;
+export function measure(cwd, base, { hidden, mistakes }) {
+  const passes = (script) => launch("pnpm", ["run", script], { cwd }).status === 0;
   const committed = run(cwd, "git", ["status", "--porcelain"]) === "";
   const files = run(cwd, "git", ["diff", "--name-only", base]).split("\n").filter(Boolean);
-  const own = { typecheck: passes("typecheck"), tests: passes("test") };
+  const own = { typecheck: passes("typecheck"), tests: passes("test"), mistakes: countCaught(cwd, mistakes) };
   for (const { from, to } of hidden) {
     fs.mkdirSync(path.dirname(path.join(cwd, to)), { recursive: true });
     fs.copyFileSync(from, path.join(cwd, to));
   }
   const report = path.join(cwd, "..", "hidden.json");
   const web = path.join(cwd, "apps/web");
-  const targets = hidden.map(({ to }) => path.relative(web, path.join(cwd, to)));
-  spawnSync("pnpm", ["exec", "vitest", "run", "--reporter=json", `--outputFile=${report}`, ...targets], { cwd: web });
+  const targets = hidden.map(({ to }) => path.relative(web, path.join(cwd, to)).split(path.sep).join("/"));
+  launch("pnpm", ["exec", "vitest", "run", "--reporter=json", `--outputFile=${report}`, ...targets], { cwd: web });
   return { committed, filesChanged: files.length, ownTestFiles: files.filter((file) => /\.test\./u.test(file)).length, ...own, hidden: readReport(report) };
 }
