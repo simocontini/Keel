@@ -12,7 +12,7 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 
 ## Inizia qui
 
-> Versione attuale: **v0.6.1**. [Note di rilascio](docs/releases/v0.6.1.it.md)
+> Versione attuale: **v0.7.0**. [Note di rilascio](docs/releases/v0.7.0.it.md)
 
 **Con Claude Code** (consigliato se è la prima volta):
 
@@ -74,11 +74,11 @@ La [struttura TypeScript](standards/profiles/ts-fullstack/structure.md) contiene
 ## Avvio rapido
 
 Il repository del framework è pubblico: installalo via HTTPS da un tag di rilascio, senza
-chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.6.1`
+chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.7.0`
 nel comando con lo SHA completo del commit. Vedi la [guida all'installazione](docs/getting-started.it.md).
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.7.0" "eslint@^10.17.0" "typescript@~5.9.3"
 pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
@@ -98,7 +98,8 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.4** — esempio delle note, file rimovibili nei blueprint e installazione in progetti esistenti. [Note di rilascio](docs/releases/v0.4.0.it.md)
 - **v0.5** — plugin `keel` per Claude Code con i comandi `/keel-*` e le skill di Keel, per chi usa il framework per la prima volta; skill di flusso per spec, piano, verifica, review, adozione e aggiornamento delle dipendenze. [Note di rilascio](docs/releases/v0.5.0.it.md)
 - **v0.6** — modifiche guidate a partire da una richiesta in linguaggio naturale, piani completi approvati prima del codice, prove verificate e `keel workflow`. [Note di rilascio](docs/releases/v0.6.0.it.md). La v0.6.1 aggiunge la licenza MIT, le impostazioni dei controlli lette dal branch di destinazione e i code owner di ogni prodotto. [Note di rilascio](docs/releases/v0.6.1.it.md)
-- **Prossimi passi** — server MCP, template Replit, ESLint 10 e report di `keel sync` guidato dal changelog.
+- **v0.7** — controlli che una pull request non può spegnere, revisione da soli o in team con `keel protect`, regole contro i test vuoti, ESLint 10. [Note di rilascio](docs/releases/v0.7.0.it.md)
+- **Prossimi passi** — server MCP, template Replit e report di `keel sync` guidato dal changelog.
 
 Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).
 

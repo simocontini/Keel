@@ -5,8 +5,10 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-01
+
 ### Added
-- Review mode `workflow.review`: with `solo` (default) the developer reads and merges the pull request, with `team` another person approves it. `keel bootstrap --review` records the answer. `keel protect` shows the GitHub rules `main` needs and applies them with `--yes`; `keel status --remote` verifies them (ADR-0017). Migration: upgrade Keel first. In a later pull request add `"review": "team"` if you work in a team, because the protected gates of the old version reject the new key. Then run `keel protect`.
+- Review mode `workflow.review`: with `solo` (default) the developer reads and merges the pull request, with `team` another person approves it. `keel bootstrap --review` records the answer. `keel protect` shows the GitHub rules `main` needs and applies them with `--yes`; `keel status --remote` verifies them (ADR-0017). Migration: add `"review": "team"` to `workflow` if you work in a team, merge the upgrade, then run `keel protect`.
 - The `specs` check shows the plan revision and warns about revisions added after the first code commit. The pull request template starts with four points to check before merging.
 - Agent benchmark in `bench/`: one command runs a real agent on the same task without a framework, with the Replit Agent Skills or with Keel, within a spending limit, and measures the result with hidden tests. It is not part of the installed package.
 - ESLint rule `keel/test-assertions` (TST-15): a test fails the lint when it has no assertion, when an `expect` has no matcher, or when an assertion compares only constants, such as `expect(true).toBe(true)`. It covers Vitest, Jest, Playwright and `node:test`, table tests included. Migration: after the upgrade run the lint. Add an assertion to each test it reports, or rename an imported helper such as `checkRow` to `expectRow`.

@@ -78,17 +78,17 @@ Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente
 
 Usa Node.js 22.18 o successivo. Il repository del framework è pubblico, quindi
 pnpm lo scarica via HTTPS senza chiavi SSH, deploy key o secret in CI. Installa
-il framework con ESLint 9 e TypeScript 5.9 dalla radice del progetto.
+il framework con ESLint 10 e TypeScript 5.9 dalla radice del progetto.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.7.0" "eslint@^10.17.0" "typescript@~5.9.3"
 ```
 
 Per provare una revisione non ancora rilasciata, usa lo stesso URL con lo SHA
 completo di un commit del framework che puoi scaricare. Sostituisci `FULL_COMMIT_SHA` nel comando.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^10.17.0" "typescript@~5.9.3"
 ```
 
 Il lockfile registra il commit del tag, quindi `pnpm install --frozen-lockfile`
