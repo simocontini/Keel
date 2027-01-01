@@ -230,7 +230,32 @@ Run your project test suite with LCOV output and then run `pnpm exec keel check 
 
 The default report is `coverage/lcov.info` and the default minimum is 80%. Set `tests.coverageReport`, `tests.minLineCoverage` and any `tests.mappings` in `.framework/config.json`. A mapping is an object such as `{ "source": "apps/api/src/routes/note-*.ts", "tests": ["apps/api/src/routes/notes-http.test.ts"] }`. Generate the coverage and route inventory during CI tests, keep coverage artifacts out of Git and run the framework gates afterwards.
 
-For an exceptional case, put a visible `Tests-Waiver: <specific reason>` line and supporting evidence in the PR body for the human reviewer. The runner reads the GitHub pull request payload. To reproduce it locally, pass `--pr-body <file>`. All other checks still run. See the [testing standard](../standards/core/05-testing.md).
+For an exceptional case, record a `TST-12` exception and put the evidence in the PR body. All other checks still run. See the [testing standard](../standards/core/05-testing.md).
+
+### Exceptions
+When a rule cannot apply to some files for a while, add an entry to `.framework/exceptions.json` (create the file the first time):
+
+```json
+{
+  "exceptions": [
+    {
+      "rule": "TST-12",
+      "paths": ["apps/api/src/services/legacy/**"],
+      "reason": "Moved from the old repository; tests arrive with issue 42",
+      "approvedBy": "@your-name",
+      "date": "2027-01-10",
+      "expires": "2027-02-10"
+    }
+  ]
+}
+```
+
+- `rule` accepts `DOC-1` (documentation), `DOC-3` (feature spec) and `TST-12` (tests and coverage).
+- `paths` starts with a folder or file name, so an entry cannot cover the whole project.
+- `expires` is at most 90 days after `date`. An expired entry fails `keel-check exceptions` until you remove or renew it.
+- The checks list the entries in force and warn about each one a pull request uses. `approvedBy` is a statement: the real approval is the merge, or the code owner's review in a team.
+
+`Docs-Impact`, `Spec-Impact` and `Tests-Waiver` still work during 0.8 with a warning. A known fake secret keeps its `keel-allow-secret: <reason>` marker, which covers one line only; the check shows each new one to the reviewer.
 
 ## 10. Review the recommended skill sets
 
@@ -246,8 +271,9 @@ The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature
 | `keel-check adapters` | managed framework files are missing, edited locally or from another version |
 | `keel-check ci-policy` | workflow security settings are invalid or a required command is missing, conditional, or allowed to fail |
 | `keel-check dependencies` | a dependency is added or its declaration changes without the matching approval (`--verify-registry` checks registry-backed packages on npm) |
-| `keel-check docs` | source changed without docs and without `Docs-Impact: none - <reason>` |
+| `keel-check docs` | source changed without docs and without a `DOC-1` exception |
 | `keel-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule; an `eslint.config` file exists below the root and `lint.nestedConfigs` in `.framework/config.json` does not allow it |
+| `keel-check exceptions` | an entry of `.framework/exceptions.json` is incomplete, covers the whole project or has expired |
 | `keel-check gate-changes` | a script behind a required command cannot fail, such as `"lint": "true"` or `eslint . \|\| true`; changes to scripts, workflows, tool configurations and `.framework/` appear as warnings for the reviewer |
 | `keel-check project` | `.framework/project.json` exists but does not follow the schema or points to missing files |
 | `keel-check specs` | missing or late feature spec, incomplete [verified plan](methodology/workflow.en.md#verified-plans), missing test, stale proof, undeclared file or silent revision |

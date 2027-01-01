@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { showFile, trackedFiles } from "./lib/git.mjs";
 import { readJson } from "./lib/config.mjs";
+import { isIsoDate } from "./lib/exceptions.mjs";
 import { createResult } from "./result.mjs";
 
 const SECTIONS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
@@ -88,17 +89,6 @@ function changedDeclarations(cwd, base) {
 }
 
 /**
- * Validates a review date as a real calendar date in ISO format.
- * @param {string} value approval date
- * @returns {boolean}
- */
-function validDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value);
-  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-}
-
-/**
  * Describes malformed approval metadata.
  * @param {Approval} entry review record
  * @returns {string | undefined}
@@ -106,7 +96,7 @@ function validDate(value) {
 function invalidApproval(entry) {
   const missing = REQUIRED_FIELDS.filter((field) => typeof entry?.[field] !== "string" || !entry[field].trim());
   if (missing.length > 0) return `is missing: ${missing.join(", ")}`;
-  if (!validDate(entry.date)) return "needs a valid date (YYYY-MM-DD)";
+  if (!isIsoDate(entry.date)) return "needs a valid date (YYYY-MM-DD)";
   if (entry.section !== undefined || entry.spec !== undefined || entry.registry !== undefined) {
     if (!SECTIONS.includes(entry.section) || typeof entry.spec !== "string" || !entry.spec.trim()) return "needs section and spec together";
     if (entry.registry !== undefined && entry.registry !== false) return "accepts only registry: false for a private registry";

@@ -5,7 +5,7 @@
 <!-- Fill in for the reviewer: one line each, with file names, or "none". -->
 - Expected values in the tests: where each one comes from
 - Gate files touched (the `gate-changes` and `specs` warnings in CI list them, with plan changes after approval):
-- Exceptions and waivers:
+- Exceptions added to or used from `.framework/exceptions.json`, and lines marked as fake secrets:
 - Effects on data, permissions and money:
 
 ## Task class
@@ -16,7 +16,7 @@
 - [ ] 2 Specify — contract / migration / feature doc / ADR updated first (or not applicable)
 - [ ] 3 Test first — tests written before the implementation and seen failing
 - [ ] 5 Verify — CI green, no rule disabled, no test skipped
-- [ ] 6 Document — docs + CHANGELOG updated, or `Docs-Impact: none - <reason>` in a commit
+- [ ] 6 Document — docs + CHANGELOG updated, or an exception for DOC-1
 
 ## Plan
 - Feature document and agreed revision
@@ -28,7 +28,7 @@
 - [ ] No new dependency  - [ ] New dependency approved in `.framework/approved-dependencies.json` (DEP-1)
 
 ## Evidence
-<!-- Test names, screenshots for UI, CI run link. If you need an exception under TST-12, include a visible Tests-Waiver line with the specific reason and supporting evidence. -->
+<!-- Test names, screenshots for UI, CI run link. For a TST-12 exception add the supporting evidence here. -->
 
 Checked commit and base:
 CI / preview status:

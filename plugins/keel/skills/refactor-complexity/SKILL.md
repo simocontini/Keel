@@ -14,4 +14,4 @@ Rules: `.framework/standards/core/03-complexity.md` (CPX-1…7, CPX-R1…R5).
 5. Keep public signatures unchanged.
 6. Re-run lint and the tests with `verify-done`: outputs must be identical (golden/characterization tests byte-identical).
 7. Commit: `refactor(<area>): reduce complexity of <function> (<before> → <after>)`, one function or cohesive group per commit. A bug discovered on the way → `debug-systematically`, then a separate `fix` commit with its regression test.
-8. Docs: usually `Docs-Impact: none - pure refactoring, behaviour unchanged` in the commit body.
+8. Docs: one line in `CHANGELOG.md` is usually enough (`update-docs`).

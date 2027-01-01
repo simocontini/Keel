@@ -236,7 +236,32 @@ Esegui i test del progetto con output LCOV e poi `pnpm exec keel check tests --b
 
 Il report predefinito è `coverage/lcov.info` e la soglia minima è 80%. Imposta `tests.coverageReport`, `tests.minLineCoverage` ed eventuali `tests.mappings` in `.framework/config.json`. Una mappatura è un oggetto come `{ "source": "apps/api/src/routes/note-*.ts", "tests": ["apps/api/src/routes/notes-http.test.ts"] }`. Genera copertura e inventario delle route durante i test in CI, tieni gli artefatti di copertura fuori da Git ed esegui poi i controlli del framework.
 
-In un caso eccezionale inserisci la riga visibile `Tests-Waiver: <motivazione specifica>` e le prove a supporto nel corpo della PR per il revisore umano. Il runner legge il payload della pull request GitHub. Per riprodurlo localmente, passa `--pr-body <file>`. Gli altri controlli vengono eseguiti. Vedi lo [standard sui test](../standards/core/05-testing.md).
+In un caso eccezionale registra un'eccezione `TST-12` e metti le prove nel corpo della PR. Gli altri controlli vengono eseguiti. Vedi lo [standard sui test](../standards/core/05-testing.md).
+
+### Eccezioni
+Quando una regola non può valere per alcuni file per un periodo, aggiungi una voce a `.framework/exceptions.json` (crea il file la prima volta):
+
+```json
+{
+  "exceptions": [
+    {
+      "rule": "TST-12",
+      "paths": ["apps/api/src/services/legacy/**"],
+      "reason": "Spostato dal vecchio repository; i test arrivano con la issue 42",
+      "approvedBy": "@your-name",
+      "date": "2027-01-10",
+      "expires": "2027-02-10"
+    }
+  ]
+}
+```
+
+- `rule` accetta `DOC-1` (documentazione), `DOC-3` (specifica della funzionalità) e `TST-12` (test e copertura).
+- `paths` inizia con il nome di una cartella o di un file, quindi una voce non può coprire tutto il progetto.
+- `expires` è al massimo 90 giorni dopo `date`. Una voce scaduta fa fallire `keel-check exceptions` finché non la togli o la rinnovi.
+- I controlli elencano le voci in vigore e segnalano quelle usate da una pull request. `approvedBy` è una dichiarazione: l'approvazione reale è il merge, oppure la revisione del code owner in team.
+
+`Docs-Impact`, `Spec-Impact` e `Tests-Waiver` funzionano ancora durante la 0.8 con un avviso. Un segreto finto noto conserva il marcatore `keel-allow-secret: <motivo>`, che copre una sola riga; il controllo mostra ogni nuovo marcatore a chi revisiona.
 
 ## 10. Verificare le skill consigliate
 
@@ -252,8 +277,9 @@ La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo
 | `keel-check adapters` | i file gestiti dal framework mancano, sono stati modificati o sono di un'altra versione |
 | `keel-check ci-policy` | le impostazioni di sicurezza dei workflow sono invalide o un comando obbligatorio manca, è condizionale o può fallire senza bloccare la CI |
 | `keel-check dependencies` | una dipendenza è stata aggiunta o la sua dichiarazione è cambiata senza approvazione corrispondente (`--verify-registry` verifica su npm i pacchetti distribuiti tramite registry) |
-| `keel-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |
+| `keel-check docs` | è cambiato codice senza documentazione e senza un'eccezione `DOC-1` |
 | `keel-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna; esiste un file `eslint.config` sotto la radice che `lint.nestedConfigs` in `.framework/config.json` non consente |
+| `keel-check exceptions` | una voce di `.framework/exceptions.json` è incompleta, copre tutto il progetto o è scaduta |
 | `keel-check gate-changes` | uno script usato da un comando obbligatorio non può fallire, per esempio `"lint": "true"` o `eslint . \|\| true`; le modifiche a script, workflow, configurazioni degli strumenti e `.framework/` compaiono come avvisi per chi revisiona |
 | `keel-check project` | `.framework/project.json` esiste ma non rispetta lo schema o punta a file inesistenti |
 | `keel-check specs` | specifica mancante o tardiva, [piano verificabile](methodology/workflow.it.md#piani-verificabili) incompleto, test mancante, esito superato da una nuova revisione, file fuori piano o revisione senza motivo |

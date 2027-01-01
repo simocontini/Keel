@@ -28,13 +28,21 @@ const WAIVER = /keel-allow-secret:\s*\S{3,}/;
 const MAX_FILE_BYTES = 1024 * 1024;
 
 /**
+ * Returns the ids of secret patterns matched by a line.
+ * @param {string} line source line
+ * @returns {string[]}
+ */
+function matchPatterns(line) {
+  return SECRET_PATTERNS.filter((pattern) => pattern.regex.test(line)).map((pattern) => pattern.id);
+}
+
+/**
  * Returns the ids of secret patterns matched by a line (empty when waived).
  * @param {string} line source line
  * @returns {string[]}
  */
 export function findSecrets(line) {
-  if (WAIVER.test(line)) return [];
-  return SECRET_PATTERNS.filter((pattern) => pattern.regex.test(line)).map((pattern) => pattern.id);
+  return WAIVER.test(line) ? [] : matchPatterns(line);
 }
 
 /**
@@ -94,6 +102,7 @@ export function checkSecrets({ cwd, base, config, all = false }) {
   for (const { file, line, text } of lines) {
     if (matchesAny(file, config.secrets.ignoreGlobs)) continue;
     const ids = findSecrets(text);
+    if (!all && ids.length === 0 && matchPatterns(text).length > 0) result.warnings.push(`${file}:${line} is marked as a fake secret: check that it is one.`);
     if (ids.length > 0) result.errors.push(`Possible secret (${ids.join(", ")}) at ${file}:${line}. Remove it and rotate it; if it is a known fake add 'keel-allow-secret: <reason>' on the line.`);
   }
   result.notes.push(`${lines.length} line(s) scanned${all ? " in all tracked files" : " added since base"}.`);

@@ -185,7 +185,7 @@ pnpm exec keel status
 pnpm install --lockfile-only --no-frozen-lockfile
 pnpm install --frozen-lockfile
 git add -- .
-git commit --quiet -m "chore: bootstrap Smoke console" -m "Docs-Impact: none - rehearsal of the bootstrap without product documentation"
+git commit --quiet -m "chore: bootstrap Smoke console"
 pnpm run typecheck
 pnpm run lint
 pnpm run test

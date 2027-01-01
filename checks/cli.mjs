@@ -7,6 +7,7 @@
  *   keel-check tests [--base <ref>] [--pr-body <file>]
  *   keel-check ci-policy
  *   keel-check adapters                    installed rules/skills/adapters match the framework version
+ *   keel-check exceptions                  the register of exceptions is complete and nothing has expired
  *   keel-check project                     validate .framework/project.json when present
  *   keel-check rule-ids                    validate rule citations in tracked paths and text
  *   keel-check secrets --all               scan every tracked file
@@ -17,7 +18,7 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkGateChanges, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkExceptions, checkGateChanges, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
 import { loadAgreedConfig, PENDING_NOTICE } from "./lib/agreed-config.mjs";
 import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
 
@@ -29,6 +30,7 @@ const CHECKS = {
   dependencies: (context) => checkDependencies(context),
   docs: (context) => checkDocs(context),
   "eslint-disables": (context) => checkEslintDisables(context),
+  exceptions: (context) => checkExceptions(context),
   "gate-changes": (context) => checkGateChanges(context),
   project: checkProject,
   "rule-ids": (context) => checkRuleIds(context),
@@ -38,7 +40,7 @@ const CHECKS = {
 };
 
 /** Checks that neither run project code nor need its test results, safe on an untrusted branch. */
-const GUARD = ["ci-policy", "dependencies", "docs", "eslint-disables", "gate-changes", "project", "rule-ids", "secrets", "specs"];
+const GUARD = ["ci-policy", "dependencies", "docs", "eslint-disables", "exceptions", "gate-changes", "project", "rule-ids", "secrets", "specs"];
 
 /**
  * Lists the checks behind a command.

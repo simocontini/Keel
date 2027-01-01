@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { changedFiles, commitMessages, git, showFile } from "./lib/git.mjs";
+import { applyExceptions, oldFormWarning } from "./lib/exceptions.mjs";
 import { matchesAny } from "./lib/glob.mjs";
 import { checkPlans } from "./lib/plan-history.mjs";
 import { createResult } from "./result.mjs";
@@ -106,19 +107,33 @@ function checkFeature({ cwd, base, name, files, specsDir, commits, changed }) {
 }
 
 /**
+ * Finds the changed feature files that a DOC-3 exception covers.
+ * @param {{ cwd: string, base: string, config: typeof import("./lib/config.mjs").DEFAULT_CONFIG }} context
+ * @returns {{ files: Set<string>, warnings: string[] }}
+ */
+function exceptedFiles({ cwd, base, config }) {
+  const files = [...touchedFeatures(changedFiles(base, cwd), config.specs).values()].flat();
+  const { files: remaining, warnings } = applyExceptions(cwd, "DOC-3", files);
+  return { files: new Set(files.filter((file) => !remaining.includes(file))), warnings };
+}
+
+/**
  * Runs the specs check.
  * @param {{ cwd: string, base: string, config: typeof import("./lib/config.mjs").DEFAULT_CONFIG }} context
  * @returns {import("./result.mjs").CheckResult}
  */
 export function checkSpecs({ cwd, base, config }) {
   const result = createResult("specs");
-  const changed = changedFiles(base, cwd);
   const specsDir = config.specs.dir;
+  const excepted = exceptedFiles({ cwd, base, config });
+  result.warnings.push(...excepted.warnings);
+  const applies = (file) => !excepted.files.has(file);
+  const changed = changedFiles(base, cwd).filter(applies);
   const specifications = changed.filter((file) => file.startsWith(`${specsDir}/`) && file.endsWith(".md") && !path.posix.basename(file).startsWith("_"));
   const specErrors = specifications
     .filter((file) => fs.existsSync(path.join(cwd, file)) && countAcceptanceCriteria(fs.readFileSync(path.join(cwd, file), "utf8")) === 0)
     .map((file) => `${file} has no list item under an "Acceptance criteria" heading (TST-2).`);
-  const paths = git(["diff", "--no-renames", "--name-only", "-z", `${base}...HEAD`], cwd, false).split("\0").filter(Boolean);
+  const paths = git(["diff", "--no-renames", "--name-only", "-z", `${base}...HEAD`], cwd, false).split("\0").filter(Boolean).filter(applies);
   const scope = touchedFeatures(paths, config.specs);
   const plans = checkPlans({ cwd, base, specsDir }, paths, scope);
   specErrors.push(...plans.errors);
@@ -129,7 +144,7 @@ export function checkSpecs({ cwd, base, config }) {
   const featureErrors = [...features].map(([name, files]) => checkFeature({ cwd, base, name, files, specsDir, commits, changed })).filter((error) => error !== null);
   const waiver = featureErrors.length > 0 ? findSpecWaiver(commitMessages(base, cwd)) : null;
   const errors = new Set(specErrors);
-  if (waiver !== null) result.notes.push(`Feature specs waived by commit trailer: ${waiver}`);
+  if (waiver !== null) result.warnings.push(oldFormWarning("Spec-Impact", "DOC-3", waiver));
   else featureErrors.forEach((error) => errors.add(error));
   result.errors.push(...errors);
   if (result.errors.length === 0) result.notes.push(features.size === 0 ? "No feature code changed." : `${features.size} feature(s) checked against ${specsDir}/: ${[...features.keys()].join(", ")}.`);
