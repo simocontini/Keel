@@ -125,7 +125,8 @@ function readMutants({ cwd, dir, report }) {
     for (const { status, replacement, location } of mutants) {
       if (DETECTED.includes(status) || UNDETECTED[status]) total += 1;
       if (!UNDETECTED[status]) continue;
-      warnings.push({ file, line: location.start.line, text: `'${short(originalText(source, location))}' became '${short(replacement ?? "")}' and ${UNDETECTED[status]}.` });
+      const change = replacement === "{}" ? "The whole block was removed" : `'${short(originalText(source, location))}' became '${short(replacement ?? "")}'`;
+      warnings.push({ file, line: location.start.line, text: `${change} and ${UNDETECTED[status]}.` });
     }
   }
   return { warnings, total };

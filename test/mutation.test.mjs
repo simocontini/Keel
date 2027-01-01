@@ -60,6 +60,7 @@ describe("keel mutation", () => {
     assert.match(warnings[0].text, /cents \* 0\.9.*cents \/ 0\.9.*no test failed/);
     assert.match(warnings[1].text, /no test runs/);
     assert.match(notes.join("\n"), /2 of 4/);
+    assert.match(runMutation(context, stryker([{ ...mutant("Survived"), replacement: "{}" }]).run).warnings[0].text, /whole block was removed and no test failed/);
     assert.equal(calls[0].cwd, path.join(context.cwd, "apps/api"));
     assert.equal(calls[0].settings.thresholds.break, null);
   });

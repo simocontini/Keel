@@ -1,6 +1,6 @@
 # 0019 — One register for exceptions
 
-**Status** Proposed · 2027-01-01
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 A commit trailer (`Docs-Impact`, `Spec-Impact`) or a line in the pull request (`Tests-Waiver`) switched a check off for the whole pull request. An agent could write it, the check passed with a quiet note, and nobody could list the exceptions of a project or know when they would end. In a bootstrapped product `Spec-Impact` did not even work, because the plan check ignored it.

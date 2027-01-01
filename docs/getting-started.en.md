@@ -198,6 +198,7 @@ pnpm exec keel add iac-adr                                 # on an installed pro
 |---|---|---|
 | `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 via Compose, and the PostgreSQL client), `.env.example` | INF-1 |
 | `ci-contract-db` | `.github/workflows/contract-and-db.yml` validates OpenAPI response examples, checks generated code, applies migrations, and requires zero pending files on the second run | API-2, DB-4 |
+| `mutation-testing` | `.github/workflows/mutation.yml` runs `keel mutation` on pull requests without blocking them, and Stryker as a development dependency | TST-15 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (decision checklist), `infra/README.md` | INF-2..INF-9 |
 | `web-vite-shadcn` | `apps/web`: React, Vite, React Router, Tailwind v4, shadcn/ui primitives in `shared/ui/primitives`, Keel tokens and brand overrides, Vitest with LCOV at the root. Applied by `keel bootstrap`. | UI-1, UI-2, ARC-5, TST-1 |
 | `keel-admin-ui` | The default design system: 30 components in `apps/web/src/shared/ui` (AppShell, DataTable, Dialog, Drawer, FormField, Toast and the rest) with tests, and the reference in `docs/design-system`. Applied by `keel bootstrap --design keel-admin-ui`. | UI-1, UI-2, ARC-5 |
@@ -240,6 +241,16 @@ For an exceptional case, record a `TST-12` exception and put the evidence in the
 3. Remove the `pass` rows from the Evidence section of the plans you change: the report states the result.
 
 A report comes from code of the pull request, so it stops a hurried agent, not one that forges it. A passing test can also expect the wrong value: compare the three columns in the summary of the CI run.
+
+### Do the tests notice a mistake? (optional)
+Line coverage says that a test ran the code, not that it checks it. `keel mutation` alters the calculations changed by a pull request, for example `>=` into `>`, and reports each alteration that no test notices. It uses Stryker and supports workspaces with Vitest.
+
+```
+pnpm exec keel add mutation-testing      # a separate CI workflow and two development dependencies
+pnpm install --no-frozen-lockfile        # then approve @stryker-mutator/core and @stryker-mutator/vitest-runner (DEP-1)
+pnpm exec keel mutation --base origin/main
+```
+It looks only at changed lines in `domain/`, `services/` and the `.ts` files of `features/` (`mutation.sourceGlobs`), stops after 10 minutes (`mutation.timeoutMinutes`) and never blocks. Some alterations do not change the behaviour: ignore those.
 
 ### Exceptions
 When a rule cannot apply to some files for a while, add an entry to `.framework/exceptions.json` (create the file the first time):
