@@ -1,6 +1,6 @@
 {
   "name": "keel-guard",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Enforces Keel AI framework rules inside Claude Code sessions through hooks.",
   "author": { "name": "simocontini" },
   "license": "MIT"

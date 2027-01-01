@@ -1,6 +1,6 @@
 # 0021 — Mutation testing observes changed calculations
 
-**Status** Proposed · 2027-01-01
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 A test can run a line, satisfy the coverage threshold and check nothing. `keel/test-assertions` rejects the plain cases, but not an assertion on the wrong thing or a missing boundary. Mutation testing alters the code and looks for a test that fails.

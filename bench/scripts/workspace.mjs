@@ -53,7 +53,7 @@ function addReplitSkills(cwd) {
 /**
  * Creates the product and commits the starting point on main.
  * @param {string} root empty folder
- * @param {{ setup: string, keel: string, seed?: string }} options setup under test, Keel release tag and folder with code that exists before the task
+ * @param {{ setup: string, keel?: string, seed?: string }} options setup under test, Keel release tag and folder with code that exists before the task
  * @returns {{ cwd: string, base: string, plugins: string[] }}
  */
 export function createWorkspace(root, { setup, keel, seed }) {
@@ -61,7 +61,7 @@ export function createWorkspace(root, { setup, keel, seed }) {
   run(root, "git", ["clone", "--quiet", "--config", "core.autocrlf=false", "https://github.com/simocontini/Keel-starter", cwd]);
   fs.rmSync(path.join(cwd, ".git"), { recursive: true });
   const pinned = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8")).devDependencies["@keel/ai-framework"];
-  if (!pinned.endsWith(`#${keel}`)) throw new Error(`The starter uses ${pinned}. Pass --keel with that tag, or update the starter first.`);
+  if (keel && !pinned.endsWith(`#${keel}`)) throw new Error(`The starter uses ${pinned}. Pass --keel with that tag, or update the starter first.`);
   run(cwd, "git", ["init", "--quiet", "--initial-branch=main"]);
   run(cwd, "git", ["config", "core.autocrlf", "false"]);
   run(cwd, "git", ["config", "user.name", "Benchmark"]);
