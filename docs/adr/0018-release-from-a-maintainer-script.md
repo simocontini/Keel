@@ -1,6 +1,6 @@
 # 0018 — Releases run from a maintainer script
 
-**Status** Proposed · 2027-01-01
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 Version 0.6.1 needed manual changes in eleven files, a tag, a GitHub release and a pull request in Keel-starter. For a while the install commands on `main` named a tag that did not exist, and nothing checked the public install afterwards.

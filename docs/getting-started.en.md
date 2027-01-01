@@ -77,17 +77,17 @@ The sections below cover adopting the framework in an existing project. An agent
 
 Use Node.js 22.18 or later. The framework repository is public, so pnpm
 fetches it over HTTPS with no SSH key, deploy key or CI secret. Install the
-framework with ESLint 9 and TypeScript 5.9 from the project root.
+framework with ESLint 10 and TypeScript 5.9 from the project root.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.7.0" "eslint@^10.17.0" "typescript@~5.9.3"
 ```
 
 To try an unreleased revision, pin the same URL to the full commit SHA of a
 framework revision you can fetch. Replace `FULL_COMMIT_SHA` in the command.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^10.17.0" "typescript@~5.9.3"
 ```
 
 The lockfile records the commit behind the tag, so `pnpm install --frozen-lockfile`
@@ -160,7 +160,7 @@ Then, in a terminal (not at the Claude Code prompt), refresh the plugins to the 
 Read the framework `CHANGELOG.md` before updating. The installed package supplies
 the new ESLint preset and checks. `keel sync` refreshes the managed rules, skills
 and tool adapters. Update the framework spec in `.framework/approved-dependencies.json`
-to the new tag, or the `dependencies` check fails (DEP-1). Review and commit the diff.
+to the value now in `package.json` (pnpm may shorten it to `github:simocontini/Keel#vX.Y.Z`), or the `dependencies` check fails (DEP-1). Review and commit the diff.
 
 For a security fix in an already copied blueprint, install the new version into
 a temporary project with the same blueprint. Compare the affected files, port

@@ -1,6 +1,6 @@
 # 0017 — Review alone or in a team
 
-**Status** Proposed · 2027-01-01
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 GIT-1 required a human approval on every pull request. GitHub does not let authors approve their own pull requests, so a developer working alone had to ignore the rule or switch the protection off. Keel also described the protection of `main` in the guide without checking that it exists.

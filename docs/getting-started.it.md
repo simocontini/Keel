@@ -78,17 +78,17 @@ Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente
 
 Usa Node.js 22.18 o successivo. Il repository del framework è pubblico, quindi
 pnpm lo scarica via HTTPS senza chiavi SSH, deploy key o secret in CI. Installa
-il framework con ESLint 9 e TypeScript 5.9 dalla radice del progetto.
+il framework con ESLint 10 e TypeScript 5.9 dalla radice del progetto.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.6.1" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.7.0" "eslint@^10.17.0" "typescript@~5.9.3"
 ```
 
 Per provare una revisione non ancora rilasciata, usa lo stesso URL con lo SHA
 completo di un commit del framework che puoi scaricare. Sostituisci `FULL_COMMIT_SHA` nel comando.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^10.17.0" "typescript@~5.9.3"
 ```
 
 Il lockfile registra il commit del tag, quindi `pnpm install --frozen-lockfile`
@@ -161,7 +161,8 @@ Poi, in un terminale (non nel prompt di Claude Code), aggiorna i plugin al tag f
 `claude plugin update keel-guard@keel` (prima di Claude Code 2.1.281 aggiungi `--scope` con l'ambito in cui l'hai installato: `user`, `project` o `local`). Riavvia Claude Code, oppure esegui `/reload-plugins`.
 Leggi il `CHANGELOG.md` del framework prima di aggiornare. Il pacchetto installato
 fornisce le nuove versioni del preset ESLint e dei controlli. `keel sync` aggiorna
-regole, skill e adattatori gestiti. Aggiorna al nuovo tag la specifica del framework in
+regole, skill e adattatori gestiti. Riporta la specifica del framework ora presente in `package.json`
+(pnpm può abbreviarla in `github:simocontini/Keel#vX.Y.Z`) in
 `.framework/approved-dependencies.json`, altrimenti il controllo `dependencies` fallisce (DEP-1).
 Rivedi il diff e salvalo in un commit.
 
