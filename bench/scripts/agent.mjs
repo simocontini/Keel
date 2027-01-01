@@ -1,8 +1,8 @@
 /**
  * Runs a coding agent without a terminal and reports what the session used.
  */
-import { spawnSync } from "node:child_process";
 import path from "node:path";
+import { launch } from "./command.mjs";
 
 /** Sent once when the agent stops to ask, for example to approve a plan. It is the same for every setup. */
 export const GO_AHEAD = "Approved as proposed. Go on until the work is finished and committed, without asking again.";
@@ -11,13 +11,14 @@ const TIMEOUT_MS = 45 * 60 * 1000;
 
 /**
  * Builds the arguments of one Claude Code turn. Personal settings, skills and MCP servers are left out,
- * so that results depend on the setup under test and not on whose computer runs it.
- * @param {{ prompt: string, session?: string, budgetUsd: number, model?: string, plugins: string[] }} turn turn options
+ * so that results depend on the setup under test and not on whose computer runs it. The prompt goes
+ * through standard input.
+ * @param {{ session?: string, budgetUsd: number, model?: string, plugins: string[] }} turn turn options
  * @returns {string[]}
  */
-export function claudeArguments({ prompt, session, budgetUsd, model, plugins }) {
+export function claudeArguments({ session, budgetUsd, model, plugins }) {
   return [
-    "-p", prompt,
+    "-p",
     "--output-format", "json",
     "--permission-mode", "acceptEdits",
     "--allowedTools", TOOLS,
@@ -33,7 +34,7 @@ export function claudeArguments({ prompt, session, budgetUsd, model, plugins }) 
 /**
  * Reads the JSON result of a turn.
  * @param {string} output standard output
- * @returns {{ session: string, costUsd: number, turns: number, durationMs: number, tokens: Record<string, number>, text: string }}
+ * @returns {{ session: string, costUsd: number, turns: number, durationMs: number, tokens: Record<string, number>, models: string[], text: string }}
  */
 export function parseTurn(output) {
   let result;
@@ -44,6 +45,8 @@ export function parseTurn(output) {
   }
   const usage = result.usage ?? {};
   if (result.terminal_reason === "api_error") throw new Error(`The agent could not start: ${result.result}`);
+  // Reaching the spending limit is a result; a used-up allowance or a broken connection is not.
+  if (result.is_error && !String(result.subtype).startsWith("error_max_")) throw new Error(`The agent stopped: ${result.result ?? result.subtype}`);
   return {
     session: result.session_id,
     costUsd: result.total_cost_usd ?? 0,
@@ -55,6 +58,7 @@ export function parseTurn(output) {
       cacheRead: usage.cache_read_input_tokens ?? 0,
       output: usage.output_tokens ?? 0,
     },
+    models: Object.keys(result.modelUsage ?? {}),
     text: result.result ?? "",
   };
 }
@@ -63,11 +67,11 @@ export function parseTurn(output) {
  * Runs one turn in the workspace.
  * @param {string} cwd workspace
  * @param {string} command agent executable
- * @param {Parameters<typeof claudeArguments>[0]} turn turn options
+ * @param {Parameters<typeof claudeArguments>[0] & { prompt: string }} turn turn options
  * @returns {ReturnType<typeof parseTurn>}
  */
 function runTurn(cwd, command, turn) {
-  const result = spawnSync(command, claudeArguments(turn), { cwd, encoding: "utf8", timeout: TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] });
+  const result = launch(command, claudeArguments(turn), { cwd, timeout: TIMEOUT_MS, input: turn.prompt, stdio: ["pipe", "pipe", "inherit"] });
   if (result.error) throw result.error;
   return parseTurn(result.stdout);
 }

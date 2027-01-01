@@ -59,6 +59,8 @@ describe("agent benchmark", () => {
 
   it("explains a missing sign-in instead of recording an empty result", () => {
     assert.throws(() => parseTurn(JSON.stringify({ terminal_reason: "api_error", result: "Not signed in" })), /could not start: Not signed in/);
+    assert.throws(() => parseTurn(JSON.stringify({ is_error: true, subtype: "success", result: "Usage limit reached" })), /Usage limit reached/);
+    assert.equal(parseTurn(JSON.stringify({ is_error: true, subtype: "error_max_budget_usd", total_cost_usd: 5 })).costUsd, 5);
     assert.throws(() => parseTurn("oops"), /did not return JSON/);
   });
 
