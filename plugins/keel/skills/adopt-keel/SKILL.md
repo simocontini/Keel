@@ -1,6 +1,6 @@
 ---
 name: adopt-keel
-description: Bring Keel into an existing repository that already has code - install the framework, map the current architecture and conventions into docs/architecture.md and AGENTS.md, set the dependency baseline and plan the gaps, without rewriting working code. Use when the user wants Keel in a project that was not created from the Keel starter.
+description: Bring Keel into an existing repository that already has code - install the framework, map the current architecture and conventions into docs/architecture.md and AGENTS.md, set the dependency baseline and plan the gaps, without rewriting working code. Use when the user wants Keel in a project that was not created from the Keel starter. Not for a new product (use bootstrap-mvp).
 ---
 
 # Adopt Keel in an existing project

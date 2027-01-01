@@ -1,6 +1,6 @@
 ---
 name: architecture-design
-description: Compare viable designs against existing boundaries, data ownership and migration cost. Use for class L choices, new services, authentication changes or a requested design review before coding.
+description: Compare viable designs against existing boundaries, data ownership and migration cost. Use for class L choices, new services, authentication changes or a requested design review before coding. Not for finding out whether something is possible (use technical-research), nor for recording a decision already taken (use write-adr).
 ---
 
 # Compare designs

@@ -1,6 +1,6 @@
 # 0022 — A short path, derived from the diff
 
-**Status** Proposed · 2027-01-01
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 A calculation of twenty lines needed a spec, a plan with tasks and proofs, a revision history and several skills. Class S existed in the workflow, but the checks did not know it.

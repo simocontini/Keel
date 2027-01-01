@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Review a change for security issues against the Keel SEC standard (input validation, authorization, secrets, injection, uploads, logging, dependencies, CI, AI-agent rules). Use before requesting human review on any class M/L change (`review-change` calls it), or when asked for a security review.
+description: Review a change for security issues against the Keel SEC standard (input validation, authorization, secrets, injection, uploads, logging, dependencies, CI, AI-agent rules). Use before requesting human review on any class M/L change (`review-change` calls it), or when asked for a security review. Not for the general review of a change (use review-change).
 ---
 
 # Security review

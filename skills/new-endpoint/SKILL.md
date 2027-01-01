@@ -1,6 +1,6 @@
 ---
 name: new-endpoint
-description: Add or change an HTTP API operation contract-first (OpenAPI, codegen, validation, authorization, integration tests, docs). Use whenever a request/response shape, route, status code or error changes.
+description: Add or change an HTTP API operation contract-first (OpenAPI, codegen, validation, authorization, integration tests, docs). Use whenever a request/response shape, route, status code or error changes. Not for a change behind the contract that leaves it as it is (use new-feature).
 ---
 
 # New or changed endpoint

@@ -1,31 +1,24 @@
 ---
 name: plan-work
-description: Show a complete read-only plan with a revision, scope, risks, rollback, ordered tasks and observable proof. Use before implementation or for planning alone. Return to the caller at the approval checkpoint.
+description: Write the complete read-only plan of a change, with scope, risks, rollback, ordered tasks and a proof for each criterion, and show it for approval. Use before implementing a feature or a larger fix, or when asked only for a plan. Not for a small change (use small-change), nor for choosing between designs (use architecture-design).
 ---
 
 # Plan the work
 
-Follow `.framework/methodology/workflow.en.md`. Adapted from Superpowers and Replit (MIT, see NOTICE.md).
+Adapted from Superpowers and Replit (MIT, see NOTICE.md). Everything here is read-only: no files, branches, tests or generated code.
 
-## 1. Understand the request
+## 1. Prepare
+Start from the spec or the draft of `write-spec`. Check the real package scripts and test runner. Answer factual questions from the repository. Ask only about choices that change behaviour, safety or scope, with a recommended answer.
 
-Start from the existing spec or a draft from `write-spec`. Read the request, instructions, policy, existing spec, branch, HEAD, base, diff and nearby code and tests. Check the actual package scripts and runner. State the goal, users, exclusions, constraints and assumptions. Resolve factual questions from the repository. Ask about only the remaining choices that affect behaviour, safety or scope, with a recommended default where useful.
+## 2. Write the agreement
+1. **Frame**: working branch and HEAD, target and delivery (local or draft PR), visible result, exclusions, permission changes and who decides. Name the layers, the code to reuse, and the effects on API, schema, dependencies, UI and deployment, including "none".
+2. **Criteria**: number them, with limits and failures. Keep existing numbers.
+3. **Tasks**: in order of dependencies: contract and codegen, migration, domain, service, repository, routes, UI, docs. Give exact paths, including tests, generated files, docs, renames and deletions. For an endpoint include the cases of `new-endpoint` section 4. Each task can be checked on its own.
+4. **Proofs**: for each, the test file, the exact literal title (planned for a new test), the command and the expected result. For something a person uses, add the entry point, the actions and what they see. Reuse an existing test only if it really shows the behaviour. End with the final project checks.
+5. **Check**: every criterion has a task and a proof, and the plan covers the whole request and nothing else. A plan much longer than the work it describes is too long: give decisions, not code.
 
-## 2. Choose depth and prepare the agreement
-
-Consider reach, reversibility, uncertainty and stakeholders. A small change follows `small-change` and has no plan. For a feature or a larger fix use the full structure below even for one task. Add design review for structural work. For a longer initiative show the whole roadmap, prerequisites, entry and exit checks for each phase, current slice and resumption point. Separate independent PRs. State which slice approval would cover.
-
-Show the complete plan before asking for approval. Use the user's language for the content. Show readable tables in chat or the literal specimen below. Include all fields, IDs and paths. A summary alone is insufficient. The eventual home of a feature plan is the `## Plan` section of `docs/features/<feature>.md`, never write it in a separate file. Present the draft in chat only.
-
-1. State the working branch, HEAD, intended target and planned delivery (local or draft PR). Explain the user-visible result, invariants, exclusions, permission changes and who must decide. Name the affected layers, reuse candidates, API, schema, dependencies, UI and any deployment risks, including when inapplicable.
-2. Number observable criteria individually, including boundary and failure cases. Keep existing numbers stable. Include one or more task IDs and proof IDs per criterion. Reuse an existing test only when it actually demonstrates the behaviour.
-3. Order tasks by dependencies. Cover contract and codegen first where applicable, then migration, domain, service, repository, routes, UI and docs. Include every applicable case from `new-endpoint` section 4. Name exact paths, including tests, generated files, docs, renames and deletions. The plan's own path is implicit. Each task must be independently checkable. Keep any tracker work local to this proposal unless the user separately requests publication.
-4. For every proof give the tracked test path, exact literal test title (planned for new tests), runnable command, expected result and, for interactive work, the real entry point, actions and visible outcomes. Include final project checks, rollout, rollback and necessary approvals.
-5. Check every criterion has both a task and proof. Reconcile all tasks, dependencies, files and checks with the request. Show the complete revised proposal after corrections. Leave all new checkboxes open and results empty.
-
-## 3. Format for the single feature document
-
-This example illustrates the fields. Replace the example with the actual proposal. Keep one item per line. Use commas for lists and a single vertical bar between fields. Keep the labels as written. Use exact repository-relative paths and no wildcards. A dash in the dependency field means no prerequisite.
+## 3. Format
+Use this structure, in the user's language, with the labels as written. One item per line, commas in lists, a vertical bar between fields, repository paths without wildcards. A dash means no prerequisite. Leave checkboxes open and results empty. The plan's own path is implicit. This format wins over an older project template.
 
 ```markdown
 ## Acceptance criteria
@@ -36,7 +29,7 @@ Scope: Show the initial count on the home page. No persistence.
 Risks: A stale value could survive a remount.
 Rollback: Restore the static page.
 - [ ] T1 | 1 | - | src/features/home/home.test.tsx, src/features/home/home.tsx | Display and test the initial count.
-- [ ] T2 | 1 | T1 | CHANGELOG.md | Verify the page and record the behaviour.
+- [ ] T2 | 1 | T1 | CHANGELOG.md | Record the behaviour.
 
 ## Proof
 - P1 | 1 | src/features/home/home.test.tsx | starts at zero | pnpm test | Opening / shows zero selected.
@@ -47,8 +40,9 @@ Rollback: Restore the static page.
 ## Evidence
 ```
 
-A task row lists ID, criteria, earlier task IDs, files and action. A proof row lists ID, criteria, test file, title, command and expected outcome. Use a static `it` or `test` title in a JS/TS test or spec file. The result of each proof comes from the test report when `tests.requireResults` is true in `.framework/config.json`. Then Evidence holds only what a person or agent saw at runtime, e.g. `- P1 | R1 | observed | Opening / showed zero in Chromium.` Without reports write one row per proof, e.g. `- P1 | R1 | pass | Opening / showed zero and the named test passed.` Preserve earlier revision reasons. Use the next R number for a new agreement. Never claim that a revision entry proves consent.
+A task has ID, criteria, earlier tasks, files and action. A proof has ID, criteria, test file, title, command and expected outcome; the title belongs to a plain `it` or `test`. A new agreement takes the next R number and keeps the earlier reasons.
 
-## 4. Stop
+After approval the plan lives in the `## Plan` section of `docs/features/<feature>.md`, never write it in a separate file.
 
-Return the proposal to `guided-change`. When invoked on its own wait for the user. No writes, branches, tests, code generation, implementation or PR. Only `execute-plan` persists the agreement after the checkpoint.
+## 4. Show it and stop
+Show the complete plan before asking for approval, and again after every correction. A summary alone is insufficient, and so is detail added silently to an approved outline. Publish nothing to a tracker unless asked. Return it to `guided-change`, or wait for the user when you were called alone. Only `execute-plan` saves it. A revision entry never proves consent.

@@ -281,7 +281,7 @@ Quando una regola non può valere per alcuni file per un periodo, aggiungi una v
 - `expires` è al massimo 90 giorni dopo `date`. Una voce scaduta fa fallire `keel-check exceptions` finché non la togli o la rinnovi.
 - I controlli elencano le voci in vigore e segnalano quelle usate da una pull request. `approvedBy` è una dichiarazione: l'approvazione reale è il merge, oppure la revisione del code owner in team.
 
-`Docs-Impact`, `Spec-Impact` e `Tests-Waiver` funzionano ancora durante la 0.8 con un avviso. Un segreto finto noto conserva il marcatore `keel-allow-secret: <motivo>`, che copre una sola riga; il controllo mostra ogni nuovo marcatore a chi revisiona.
+`Docs-Impact`, `Spec-Impact` e `Tests-Waiver` funzionano ancora fino alla 1.0 con un avviso. Un segreto finto noto conserva il marcatore `keel-allow-secret: <motivo>`, che copre una sola riga; il controllo mostra ogni nuovo marcatore a chi revisiona.
 
 ## 10. Verificare le skill consigliate
 

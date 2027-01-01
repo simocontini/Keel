@@ -275,7 +275,7 @@ When a rule cannot apply to some files for a while, add an entry to `.framework/
 - `expires` is at most 90 days after `date`. An expired entry fails `keel-check exceptions` until you remove or renew it.
 - The checks list the entries in force and warn about each one a pull request uses. `approvedBy` is a statement: the real approval is the merge, or the code owner's review in a team.
 
-`Docs-Impact`, `Spec-Impact` and `Tests-Waiver` still work during 0.8 with a warning. A known fake secret keeps its `keel-allow-secret: <reason>` marker, which covers one line only; the check shows each new one to the reviewer.
+`Docs-Impact`, `Spec-Impact` and `Tests-Waiver` still work until 1.0 with a warning. A known fake secret keeps its `keel-allow-secret: <reason>` marker, which covers one line only; the check shows each new one to the reviewer.
 
 ## 10. Review the recommended skill sets
 

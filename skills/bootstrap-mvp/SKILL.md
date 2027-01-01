@@ -1,6 +1,6 @@
 ---
 name: bootstrap-mvp
-description: Start a new product (MVP) from the Keel starter. Asks the user what to build and which design system to use, runs `keel bootstrap`, verifies the gates and opens the first PR. Use on the first open of a project whose `.framework/project.json` is missing, or when the user asks to start a new MVP.
+description: Start a new product (MVP) from the Keel starter. Asks the user what to build and which design system to use, runs `keel bootstrap`, verifies the gates and opens the first PR. Use on the first open of a project whose `.framework/project.json` is missing, or when the user asks to start a new MVP. Not for a repository that already has code (use adopt-keel).
 ---
 
 # Bootstrap an MVP
