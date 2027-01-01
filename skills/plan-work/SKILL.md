@@ -47,7 +47,7 @@ Rollback: Restore the static page.
 ## Evidence
 ```
 
-A task row lists ID, criteria, earlier task IDs, files and action. A proof row lists ID, criteria, test file, title, command and expected outcome. Use a static `it` or `test` title in a JS/TS test or spec file. Real observations come later, e.g. `- P1 | R1 | pass | Opening / showed zero in Chromium and the named test passed.` Preserve earlier revision reasons. Use the next R number for a new agreement. Never claim that a revision entry proves consent.
+A task row lists ID, criteria, earlier task IDs, files and action. A proof row lists ID, criteria, test file, title, command and expected outcome. Use a static `it` or `test` title in a JS/TS test or spec file. The result of each proof comes from the test report when `tests.requireResults` is true in `.framework/config.json`. Then Evidence holds only what a person or agent saw at runtime, e.g. `- P1 | R1 | observed | Opening / showed zero in Chromium.` Without reports write one row per proof, e.g. `- P1 | R1 | pass | Opening / showed zero and the named test passed.` Preserve earlier revision reasons. Use the next R number for a new agreement. Never claim that a revision entry proves consent.
 
 ## 4. Stop
 

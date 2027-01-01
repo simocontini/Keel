@@ -1,8 +1,6 @@
 /** Parse the line-oriented agreement in the feature document. Never execute proof text. */
-import { createRequire } from "node:module";
-import { showFile } from "./git.mjs";
+import { isRepoPath, readTests } from "./test-source.mjs";
 
-const load = createRequire(import.meta.url);
 const HEADINGS = new Map([
   ["acceptance criteria", "criteria"], ["criteri di accettazione", "criteria"],
   ["plan", "plan"], ["piano", "plan"], ["proof", "proof"], ["prove", "proof"],
@@ -119,49 +117,25 @@ function addFiles({ id, cells }, files, errors) {
   }
 }
 
-function isRepoPath(file) {
-  return !/[\\:*?\x00]/u.test(file) && !file.split("/").some((part) => ["", ".", ".."].includes(part));
-}
-
-function isSkipped(ts, node) {
-  const options = node.arguments[1];
-  if (!options || !ts.isObjectLiteralExpression(options)) return false;
-  return options.properties.some((prop) =>
-    ["skip", "todo", "only"].includes(prop.name?.text) && prop.initializer?.kind !== ts.SyntaxKind.FalseKeyword);
-}
-
-// Use the existing TypeScript peer only for planned changes. Read committed sources,
-// never import a test, run a command from a spec or follow a working-tree symlink.
-function readTestNames(file, cwd) {
-  const names = new Set();
-  if (!isRepoPath(file) || !/\.(?:test|spec)\.(?:[cm]?[jt]s|[jt]sx)$/u.test(file)) return names;
-  const source = showFile("HEAD", file, cwd);
-  if (!source) return names;
-  const ts = load("typescript");
-  function visit(node) {
-    if (ts.isCallExpression(node)) {
-      const call = node.expression.getText(tree);
-      if (/\.(?:skip|todo|only|fixme)$/u.test(call) || isSkipped(ts, node)) return;
-      const title = node.arguments[0];
-      if (/^(?:it|test)$/u.test(call) && title && ts.isStringLiteralLike(title) && node.arguments.length > 1) names.add(title.text);
-    }
-    ts.forEachChild(node, visit);
+/** With reports the result comes from the tests, so a row is optional and holds only what a person saw. */
+function checkOutcome(id, cells, { revision, measured }, errors) {
+  const [ref, status, observed] = cells ?? [];
+  if (measured && !cells) return;
+  const accepted = measured ? "observed" : "pass";
+  if (!observed || isPlaceholder(observed)) errors.push(`${id} needs observed evidence.`);
+  else if (status !== accepted || ref !== revision) {
+    errors.push(measured ? `${id} accepts only "observed" for ${revision}: the test report states the result.` : `${id} needs a pass for ${revision}.`);
   }
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
-  visit(tree);
-  return names;
 }
 
-function checkProofs({ proofs, evidence, revision }, cwd, errors) {
+function checkProofs({ proofs, evidence, revision, measured }, cwd, errors) {
   const tests = new Map();
   for (const { id, cells } of proofs.values()) {
     const [, file, title, command, expected] = cells;
-    if (!tests.has(file)) tests.set(file, readTestNames(file, cwd));
+    if (!tests.has(file)) tests.set(file, readTests(file, cwd));
     if (!tests.get(file).has(title)) errors.push(`${id} needs an active named test "${title}" in ${file}.`);
     if ([command, expected].some(isPlaceholder)) errors.push(`${id} needs a command and expected outcome.`);
-    const [ref, status, observed] = evidence.get(id)?.cells ?? [];
-    if (!observed || isPlaceholder(observed)) errors.push(`${id} needs observed evidence.`);
-    else if (status !== "pass" || ref !== revision) errors.push(`${id} needs a pass for ${revision}.`);
+    checkOutcome(id, evidence.get(id)?.cells, { revision, measured }, errors);
   }
   for (const id of evidence.keys()) {
     if (!proofs.has(id)) errors.push(`Evidence references unknown proof ${id}.`);
@@ -189,8 +163,26 @@ export function readAgreement(text) {
   };
 }
 
-/** Validate the tasks, proof matrix and recorded outcomes for a single feature document. */
-export function inspectPlan(text, cwd) {
+/**
+ * Lists the proofs of a feature document with the criteria they cover. `inspectPlan` reports malformed rows.
+ * @param {string} text feature document
+ * @returns {{ id: string, criteria: { id: string, text: string }[], file: string, title: string, expected: string }[]}
+ */
+export function readProofs(text) {
+  const group = sections(text, []);
+  const criteria = new Map((group.criteria ?? []).map((line) => /^(\d+)\.\s+(.*)$/u.exec(line)?.slice(1)).filter(Boolean));
+  return [...readRows(group.proof ?? [], ROWS.proof, []).values()].map(({ id, cells: [ids, file, title, , expected] }) =>
+    ({ id, criteria: list(ids).map((key) => ({ id: key, text: criteria.get(key) ?? "?" })), file, title, expected }));
+}
+
+/**
+ * Validate the tasks, proof matrix and recorded outcomes for a single feature document.
+ * @param {string} text feature document
+ * @param {string} cwd repository root
+ * @param {boolean} [measured] whether the project proves results with test reports
+ * @returns {{ errors: string[], files: Set<string>, revision: string | undefined }}
+ */
+export function inspectPlan(text, cwd, measured = false) {
   const errors = [];
   const group = sections(text, errors);
   const ids = readCriteria(group.criteria ?? [], errors);
@@ -200,6 +192,6 @@ export function inspectPlan(text, cwd) {
   const revision = readRevisions(group.revisions ?? [], errors);
   checkLinks(ids, tasks, "task", errors);
   checkLinks(ids, proofs, "proof", errors);
-  checkProofs({ proofs, evidence, revision }, cwd, errors);
+  checkProofs({ proofs, evidence, revision, measured }, cwd, errors);
   return { errors, files, revision };
 }

@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
+    // The JSON report proves the results of the plan for `keel-check evidence`.
+    reporters: ["default", ["json", { outputFile: "../../coverage/test-results/web.json" }]],
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

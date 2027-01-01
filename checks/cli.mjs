@@ -7,6 +7,7 @@
  *   keel-check tests [--base <ref>] [--pr-body <file>]
  *   keel-check ci-policy
  *   keel-check adapters                    installed rules/skills/adapters match the framework version
+ *   keel-check evidence [--base <ref>]     the tests named by the plan ran and passed
  *   keel-check exceptions                  the register of exceptions is complete and nothing has expired
  *   keel-check project                     validate .framework/project.json when present
  *   keel-check rule-ids                    validate rule citations in tracked paths and text
@@ -18,11 +19,11 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkExceptions, checkGateChanges, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkEvidence, checkExceptions, checkGateChanges, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
 import { loadAgreedConfig, PENDING_NOTICE } from "./lib/agreed-config.mjs";
 import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
 
-const NEEDS_BASE = new Set(["api", "docs", "dependencies", "gate-changes", "secrets", "specs", "tests"]);
+const NEEDS_BASE = new Set(["api", "docs", "dependencies", "evidence", "gate-changes", "secrets", "specs", "tests"]);
 const CHECKS = {
   adapters: checkAdapters,
   api: checkApi,
@@ -30,6 +31,7 @@ const CHECKS = {
   dependencies: (context) => checkDependencies(context),
   docs: (context) => checkDocs(context),
   "eslint-disables": (context) => checkEslintDisables(context),
+  evidence: (context) => checkEvidence(context),
   exceptions: (context) => checkExceptions(context),
   "gate-changes": (context) => checkGateChanges(context),
   project: checkProject,

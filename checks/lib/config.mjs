@@ -45,6 +45,8 @@ export const DEFAULT_CONFIG = {
     coverageReport: "coverage/lcov.info",
     minLineCoverage: 80,
     mappings: [],
+    resultsDir: "coverage/test-results",
+    requireResults: false,
   },
   secrets: {
     ignoreGlobs: ["**/pnpm-lock.yaml", "**/package-lock.json", "**/yarn.lock", "**/*.snap"],

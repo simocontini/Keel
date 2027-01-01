@@ -6,6 +6,7 @@
     "ignoreGlobs": ["**/*.test.*", "**/*.spec.*", "**/e2e/**", "**/generated/**", "packages/contracts/**"],
     "docGlobs": ["docs/**", "CHANGELOG.md", "**/README.md", "**/README.*.md"]
   },
+  "tests": { "requireResults": true },
   "ci": {
     "requiredCommands": [
       "pnpm install --frozen-lockfile",

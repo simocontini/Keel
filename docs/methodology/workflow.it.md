@@ -120,12 +120,12 @@ Rollback: Ripristinare la pagina statica.
 - R1 | Primo contatore.
 
 ## Esiti
-- P1 | R1 | pass | Test superato e conteggio a zero dopo il ricaricamento in Chromium.
+- P1 | R1 | observed | Conteggio a zero dopo il ricaricamento in Chromium.
 ```
 
 - Una voce per riga. Separa le colonne con una barra verticale e gli elementi di una lista con virgole. Mantieni le tre etichette tecniche in inglese. Elenca i percorsi esatti, anche di documenti, test, file generati, eliminati e rinominati, con vecchio e nuovo nome. La specifica stessa è implicita.
 - Per un’attività indica ID, criteri, dipendenze precedenti o trattino, percorsi e azione. Per una prova indica ID, criteri, file di test o spec JS/TS in Git, titolo letterale di `it` o `test`, comando ed esito atteso. Una prova può coprire più criteri se li verifica davvero. Per un’interazione descrivi anche i passaggi nell’app.
-- Per ogni prova registra ID, revisione, stato e osservazione. Solo `pass` consente la consegna. Lascia incompleti i controlli falliti, bloccati o non eseguiti. Riparti dalla prima attività da verificare con prerequisiti soddisfatti.
+- Con `tests.requireResults: true` il risultato di ogni prova arriva dal report JSON dei test. `keel-check evidence` blocca un test citato che è fallito, è stato saltato o non è partito, e affianca criterio, valore atteso e asserzioni nel riepilogo della CI. La sezione Esiti contiene allora solo ciò che si è osservato nell'app, con lo stato `observed`. Senza report, per ogni prova registra ID, revisione, stato e osservazione. Solo `pass` consente la consegna. Lascia incompleti i controlli falliti, bloccati o non eseguiti. Riparti dalla prima attività da verificare con prerequisiti soddisfatti.
 - Per un nuovo accordo mostra la differenza, spiega il motivo, ottieni il consenso e aggiungi la motivazione successiva, ad esempio `- R2 | Aggiungere azzeramento da tastiera.` Conserva lo storico, elimina gli esiti superati e riprova tutto su R2. Spunte ed esiti da soli non richiedono una revisione. Il controllo esamina anche i commit intermedi. Una nota successiva non giustifica una riscrittura precedente.
 - Esegui `pnpm exec keel-check specs --base origin/main` sul lavoro registrato per vedere le omissioni. Un piano aperto blocca la consegna. Alla fine esegui `pnpm exec keel workflow ready --base origin/main` con il repository pulito, indicando la destinazione effettiva. Keel non esegue comandi letti dal documento. Il revisore verifica consenso, pertinenza dei test ed esiti reali.
 

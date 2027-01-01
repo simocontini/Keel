@@ -6,6 +6,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 ## [Unreleased]
 
 ### Added
+- `keel-check evidence` proves each plan with the JSON report of its tests (Vitest, Jest or Playwright). It blocks a named test that failed, was skipped or did not run, and shows criterion, expected value and assertions side by side in the summary of the CI run. With `tests.requireResults` the hand-written `pass` rows are no longer needed (ADR-0020). Migration: nothing changes until a project writes reports, apart from a warning. To adopt them follow "Results of the tests" in the getting started guide. Keel 0.9 will require them.
 - Register of exceptions, `.framework/exceptions.json`, for DOC-1, DOC-3 and TST-12. Each entry names files, reason, approver and an expiry within 90 days. `keel-check exceptions` rejects incomplete or expired entries, and the other checks warn about each one a pull request uses (ADR-0019). Migration: upgrade first, then record exceptions in a later pull request, because the protected gates of the previous version do not know the register.
 
 ### Security
