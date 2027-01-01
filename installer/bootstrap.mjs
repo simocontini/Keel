@@ -5,6 +5,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { CONFIG_FILE } from "../checks/lib/config.mjs";
+import { REVIEW_MODES } from "../checks/lib/workflow.mjs";
 import { approveBlueprintDependencies } from "./approvals.mjs";
 import { applyBrand, applyLanguage, applyProductName } from "./brand.mjs";
 import { readText } from "./files.mjs";
@@ -139,9 +141,24 @@ function readPreviousSettings(projectRoot) {
 }
 
 /**
+ * Records who decides on pull requests. Without an answer the default applies.
+ * @param {string} projectRoot project root
+ * @param {string | undefined} review `solo` or `team`
+ * @param {boolean} dryRun report without writing
+ * @returns {{ path: string, action: string }[]}
+ */
+function applyReview(projectRoot, review, dryRun) {
+  if (review === undefined) return [];
+  const file = path.join(projectRoot, CONFIG_FILE);
+  const config = JSON.parse(readText(file) ?? "{}");
+  if (!dryRun) fs.writeFileSync(file, `${JSON.stringify({ ...config, workflow: { ...config.workflow, review } }, null, 2)}\n`);
+  return [{ path: CONFIG_FILE, action: "updated" }];
+}
+
+/**
  * Runs the bootstrap: validates the answers, installs the framework and writes the project file.
  * @param {string} projectRoot project root
- * @param {Parameters<typeof buildProjectSettings>[0] & { force?: boolean }} answers user answers
+ * @param {Parameters<typeof buildProjectSettings>[0] & { force?: boolean, review?: string }} answers user answers
  * @param {{ tools?: string[], dryRun?: boolean, now?: Date }} [options] install options and clock
  * @returns {{ settings: object, log: { path: string, action: string }[] }}
  */
@@ -151,6 +168,7 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   if (!answers.force && !firstRun) {
     throw new Error(`${PROJECT_FILE} already records a completed bootstrap. Change it through a reviewed PR, or pass --force to replace it.`);
   }
+  if (answers.review !== undefined && !REVIEW_MODES.includes(answers.review)) throw new Error("--review takes solo or team.");
   const settings = buildProjectSettings({ ...answers, owner: answers.owner ?? previous?.owner }, { version: FRAMEWORK_VERSION, now });
   const errors = validateProjectSettings(settings);
   if (errors.length > 0) throw new Error(`Invalid bootstrap answers:\n- ${errors.join("\n- ")}`);
@@ -158,6 +176,7 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   const blueprints = blueprintsForDesign(settings.design.system);
   const log = installForBootstrap(projectRoot, blueprints, { tools, dryRun });
   const owners = applyOwner(projectRoot, { owner: settings.owner, previousOwner: previous?.owner, dryRun });
+  const review = applyReview(projectRoot, answers.review, dryRun);
   const date = now.toISOString().slice(0, 10);
   const approvals = approveBlueprintDependencies(projectRoot, { frameworkRoot: FRAMEWORK_ROOT, blueprints, version: FRAMEWORK_VERSION, date, dryRun });
   const brand = [
@@ -166,5 +185,5 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
     ...applyProductName(projectRoot, settings.product.name, dryRun),
   ];
   if (!dryRun) writeProjectSettings(projectRoot, settings);
-  return { settings, log: [...renamed, ...log, ...owners, ...approvals, ...brand, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
+  return { settings, log: [...renamed, ...log, ...owners, ...review, ...approvals, ...brand, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
 }

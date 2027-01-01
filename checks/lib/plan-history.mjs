@@ -46,6 +46,8 @@ function checkStart({ cwd, start }, file, changes, plan) {
   if (agreed.history.length <= initial.history.length) {
     plan.errors.push("Refresh the plan with a new revision before or with the first feature code commit.");
   }
+  const later = readAgreement(showFile("HEAD", file, cwd) ?? "").history.slice(agreed.history.length);
+  plan.warnings.push(...later.map((entry) => `the plan changed after the work started: ${entry.replace(/^\s*-\s*/u, "")}`));
 }
 
 function readPlan(context, file, required) {
@@ -53,10 +55,10 @@ function readPlan(context, file, required) {
   const history = readHistory(context, file);
   if (!required && !history.some((entry) => entry.active)) return null;
   const text = showFile("HEAD", file, cwd);
-  if (!text || !readAgreement(text).active) return { files: [], errors: ["Missing the complete Plan. Restore it or migrate the legacy spec."] };
+  if (!text || !readAgreement(text).active) return { files: [], warnings: [], errors: ["Missing the complete Plan. Restore it or migrate the legacy spec."] };
   const plan = inspectPlan(text, cwd);
   checkHistory(history, plan.errors);
-  return plan;
+  return { ...plan, warnings: [] };
 }
 
 function checkPaths(cwd, paths, allowed, errors) {
@@ -71,22 +73,27 @@ function checkPaths(cwd, paths, allowed, errors) {
   }
 }
 
-/** Validate recorded plans and exact changed paths, including deletions and both sides of renames. */
+/**
+ * Validate recorded plans and exact changed paths, including deletions and both sides of renames.
+ * Notes and warnings tell the reviewer which agreement applies and what changed after the work began.
+ */
 export function checkPlans({ cwd, base, specsDir }, paths, scope) {
   const start = git(["merge-base", base, "HEAD"], cwd);
   const context = { cwd, start, specsDir };
   const initialized = showFile(start, ".framework/project.json", cwd) !== null;
   const features = new Map([...scope].map(([name, paths]) => [`${specsDir}/${name}.md`, paths]));
   const allowed = new Set();
-  const errors = [];
+  const [errors, warnings, notes] = [[], [], []];
   for (const file of planFiles(context, paths, features.keys())) {
     const plan = readPlan(context, file, initialized && features.has(file));
     if (!plan) continue;
     if (features.has(file)) checkStart(context, file, features.get(file), plan);
     errors.push(...plan.errors.map((error) => `${file}: ${error}`));
+    warnings.push(...plan.warnings.map((warning) => `${file}: ${warning}`));
+    if (plan.revision) notes.push(`${file}: plan at ${plan.revision}.`);
     allowed.add(file);
     for (const entry of plan.files) allowed.add(entry);
   }
   checkPaths(cwd, paths, allowed, errors);
-  return errors;
+  return { errors, warnings, notes };
 }

@@ -2,7 +2,7 @@
 
 | ID | Rule | Enforcement |
 |---|---|---|
-| GIT-1 | `main` is protected: changes arrive only through pull requests with green CI and at least one human approval. | GitHub branch protection |
+| GIT-1 | `main` is protected: changes arrive only through pull requests with green CI that a person has read and decides to merge. With `workflow.review: team` another person approves them first. An agent never approves or merges. | GitHub rules set by `keel protect`; review |
 | GIT-2 | Branch names: `<type>/<short-topic>` (`feat/notes-search`, `fix/login-redirect`); agents MAY use their tool prefix (`claude/…`, `codex/…`). | review |
 | GIT-3 | Commit messages follow Conventional Commits: `<type>(<scope>): <imperative summary>`; types `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `ci`, `build`, `revert`. Body explains why. | review |
 | GIT-4 | One logical change per commit; refactoring and behaviour changes are separate commits (`CPX-R1`). | review |

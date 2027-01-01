@@ -47,7 +47,7 @@ In un progetto che ha già del codice, `/keel-new` propone di aggiungere Keel se
 
 ## Principi
 1. **Una fonte di verità per tutti gli strumenti** — `AGENTS.md` + Agent Skills, adattatori minimi per strumento ([ADR-0001](docs/adr/0001-cross-tool-open-standards.md)).
-2. **Prima i controlli** — ciò che si può verificare in automatico blocca la pull request; ogni altra regola indica chi la verifica ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)). Delle 142 regole di base, 48 hanno una verifica automatica, 23 una verifica automatica parziale e 71 dipendono dalle persone: revisione umana, protezione dei branch o istruzioni per l'agente. I controlli verificano il processo; che il codice faccia la cosa giusta deve confermarlo una persona.
+2. **Prima i controlli** — ciò che si può verificare in automatico blocca la pull request; ogni altra regola indica chi la verifica ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)). Delle 142 regole di base, 48 hanno una verifica automatica, 24 una verifica automatica parziale e 70 dipendono dalle persone: revisione umana, protezione dei branch o istruzioni per l'agente. I controlli verificano il processo; che il codice faccia la cosa giusta deve confermarlo una persona.
 3. **Stesso flusso per persone e agenti** — classificare, specificare, test prima, implementare, verificare, documentare, review umana ([flusso](docs/methodology/workflow.it.md)).
 4. **Versionato come il codice** — tag git, semver, changelog ([ADR-0003](docs/adr/0003-distribution-and-languages.md)).
 

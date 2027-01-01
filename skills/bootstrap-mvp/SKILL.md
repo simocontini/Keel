@@ -22,7 +22,8 @@ Ground rules:
 Ask in one message and wait for the answers:
 1. **Product**: its name and one sentence on what it does and for whom.
 2. **First feature**: what the user should be able to do first, as 2–5 testable acceptance criteria. Offer to draft them from a rough description with the `write-spec` skill.
-3. **Reviewer**: the GitHub user or team (`@name` or `@org/team`) responsible for the project's checks, dependencies and migrations. Someone working alone gives their own user. When `gh auth status` succeeds, offer the result of `gh api user --jq .login`. Without a GitHub account yet, leave it out and say that `keel status` will ask for it.
+3. **Review**: "Do you work alone or in a team?" Alone (`solo`): they read each pull request and merge it. In a team (`team`): another person must approve it.
+4. **Reviewer**: the GitHub user or team (`@name` or `@org/team`) responsible for the project's checks, dependencies and migrations. Someone working alone gives their own user. When `gh auth status` succeeds, offer the result of `gh api user --jq .login`. Without a GitHub account yet, leave it out and say that `keel status` will ask for it.
 
 ## 3. Ask the design questions
 1. Ask this question on its own and wait for the answer. Do not assume A, and do not skip it because the starter ships the Keel Admin UI:
@@ -41,12 +42,12 @@ Run one command with the answers. Quote values that contain spaces.
 
 ```sh
 pnpm exec keel bootstrap --name "<product name>" --summary "<one sentence>" \
-  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu --owner @<user or org/team>
+  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu --owner @<user or org/team> --review solo
 # custom design system:   --design custom --source design/
 # logo provided:          --logo design/logo.svg
 ```
 
-The command installs the framework layout and the web app (`web-vite-shadcn`); with `keel-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It writes the reviewer in `.github/CODEOWNERS`, applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`.
+The command installs the framework layout and the web app (`web-vite-shadcn`); with `keel-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It writes the reviewer in `.github/CODEOWNERS` and the review mode in `.framework/config.json`, applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`.
 
 With `--design custom` the command only records where the design files are (`design.source`): it does not read or apply them. Tell the user so, then create the bootstrap branch (`git switch -c chore/bootstrap`) and, before the checks in step 6, map the supplied tokens (colours, typography, radius, spacing) onto the web app's token files in `apps/web/src/shared/ui/` (`tokens.css`, `theme.css`, `brand.css`) in their own commit, and list in the PR what was mapped and what the files did not cover. In that commit, set `design.tokensPending` to `false` in `.framework/project.json`. Ask the user before guessing any value the files leave out. Do not edit managed framework files to work around an error: fix the answers and run it again.
 
@@ -65,4 +66,5 @@ With `--design custom` the command only records where the design files are (`des
    - if `gh auth status` succeeds, propose `gh repo create <package name> --private --source . --remote origin` with the name from `package.json`, and run it only after the user agrees;
    - otherwise Git needs a way to sign in to GitHub first: a GitHub password does not work for `git push`. Suggest installing the GitHub CLI (https://cli.github.com) and running `gh auth login` in a terminal, then use the step above. When `gh auth login` asks whether to authenticate Git with GitHub credentials, the user should answer yes; if they answered no, `gh auth setup-git` sets it up afterwards. If the user prefers the browser, give the steps in plain words: sign in at https://github.com (or create a free account), open https://github.com/new, enter the name, choose Private, do not add a README, .gitignore or licence, create it, and paste the repository URL here; then run `git remote add origin <url>`. If the first push asks for a password, stop and point to GitHub's guide on signing in from Git (https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git).
    If `origin/main` does not exist yet, push the baseline first (`git push -u origin main`). Then push the branch and open a PR against `main` for human review (with `gh pr create` when `gh` is signed in; otherwise give the user the compare link that `git push` prints).
-2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature, which writes its tests first with `tdd`; bugs go through `debug-systematically`. With `keel-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.
+2. Say that the checks block a merge only once the GitHub rules require them. After the user has merged the bootstrap PR, run `git switch main && git pull`, then `pnpm exec keel protect`, show what it prints, and run `pnpm exec keel protect --yes` only after the user agrees. If GitHub does not protect branches on the repository's plan, pass the message on and continue.
+3. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature, which writes its tests first with `tdd`; bugs go through `debug-systematically`. With `keel-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.

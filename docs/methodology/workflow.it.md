@@ -74,7 +74,7 @@ Puoi aggiungere la sezione facoltativa `workflow` all'oggetto esistente in `.fra
 
 ```json
 {
-  "workflow": { "mode": "balanced", "staging": "off" }
+  "workflow": { "mode": "balanced", "staging": "off", "review": "solo" }
 }
 ```
 
@@ -83,6 +83,8 @@ Puoi aggiungere la sezione facoltativa `workflow` all'oggetto esistente in `.fra
 | `assisted` (assistita) | Manuale | Conferma per ogni fase | Manuale | Conferma prima dell'avvio |
 | `balanced` (bilanciata, predefinita) | Manuale | Automatico | Automatica | Pipeline esistente |
 | `autonomous` (autonoma) | Automatica entro un perimetro chiaro e autorizzato | Automatico | Automatica | Pipeline esistente |
+
+`review` indica chi decide su una pull request. Con `solo` (predefinito) lo sviluppatore la legge e la unisce. Con `team` la approva un'altra persona. `pnpm exec keel protect` mostra le regole GitHub corrispondenti per il branch predefinito.
 
 `staging` accetta `off` (predefinito) o `pipeline`. Con la seconda opzione l'agente riporta l'anteprima già autorizzata per il commit verificato. Keel non installa pipeline di deploy. Proteggi la produzione e richiedi una decisione umana separata per il rilascio. Le regole su ADR, permessi, dipendenze e operazioni distruttive valgono in tutte le modalità.
 

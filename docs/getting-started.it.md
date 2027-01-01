@@ -170,12 +170,23 @@ ed esegui i controlli pertinenti. Conserva le personalizzazioni dell'applicazion
 e lascia intatte le migrazioni già applicate (DB-1).
 
 ## 6. Proteggere main
-Configura una protezione del branch o un ruleset GitHub per `main`. Richiedi
-pull request, almeno una review umana di approvazione e la review dei code owner
-per i percorsi indicati in `CODEOWNERS`. Rendi obbligatorio il job `verify` del
-workflow `CI`. Se usi il blueprint dedicato, richiedi anche `contract-and-db`.
-Per il repository del framework, richiedi anche `Fresh consumer smoke`. Quando
-selezioni i controlli obbligatori, verifica i nomi mostrati nella pull request.
+I controlli impediscono il merge solo quando le regole GitHub di `main` li rendono obbligatori. Scegli chi decide su una pull request in `.framework/config.json`:
+
+| `workflow.review` | Chi decide | Regole su `main` |
+|---|---|---|
+| `solo` (predefinito) | Leggi la pull request e la unisci | Pull request e controlli verdi. Nessuna approvazione formale, perché GitHub non permette di approvare le proprie pull request |
+| `team` | La approva un'altra persona | Come sopra, più un'approvazione, la revisione dei code owner e una nuova approvazione dopo ogni nuovo commit |
+
+```
+pnpm exec keel protect            # mostra che cosa manca e le regole da applicare, non cambia nulla
+pnpm exec keel protect --yes      # le applica con il tuo accesso alla GitHub CLI
+pnpm exec keel status --remote    # le verifica in seguito
+```
+Esegui il comando dopo aver unito la pull request che cambia la modalità: vale l'impostazione di `main`. Il comando rende obbligatori i job che eseguono i comandi di `ci.requiredCommands` e `Keel gates`, quando il suo workflow è su `main`. Servono i diritti di amministratore sul repository. I controlli che aggiungi al suo ruleset restano.
+
+- Con il piano gratuito GitHub protegge i branch solo nei repository pubblici. In uno privato i controlli avvisano ma non impediscono il merge, e il comando lo dice.
+- Un agente che usa il tuo accesso GitHub per GitHub sei tu. In modalità `solo` nulla su GitHub gli impedisce di unire: resta un'istruzione, che il plugin `keel-guard` fa rispettare in Claude Code. Per una separazione più forte dai all'agente un account GitHub suo e scegli `team`: sarai tu ad approvare le sue pull request.
+- Per il repository del framework, richiedi anche `Fresh consumer smoke`.
 
 ## 7. Blueprint (punti di partenza opzionali)
 ```

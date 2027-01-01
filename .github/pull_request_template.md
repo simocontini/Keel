@@ -1,6 +1,13 @@
 ## What and why
 <!-- One paragraph. Link the issue. -->
 
+## Check before merging
+<!-- Fill in for the reviewer: one line each, with file names, or "none". -->
+- Expected values in the tests: where each one comes from
+- Gate files touched (the `gate-changes` and `specs` warnings in CI list them, with plan changes after approval):
+- Exceptions and waivers:
+- Effects on data, permissions and money:
+
 ## Task class
 - [ ] S — small   - [ ] M — feature / fix   - [ ] L — structural (ADR: #/link)
 
@@ -13,8 +20,7 @@
 
 ## Plan
 - Feature document and agreed revision
-- Changes since approval, reasons and renewed consent if applicable
-- [ ] Reviewed task order, actual diff, test relevance and evidence for this revision
+- Consent for the changes made since approval, if any
 <!-- Files per layer, contract changes, migrations, risks. -->
 
 ## Security impact

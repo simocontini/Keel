@@ -62,7 +62,7 @@ describe("rules for main", () => {
   });
 
   it("names a required approval that someone working alone cannot give", () => {
-    assert.match(findGaps("solo", CHECKS, active(buildRuleset("team", CHECKS))).join("\n"), /cannot approve your own pull request/);
+    assert.match(findGaps("solo", CHECKS, active(buildRuleset("team", CHECKS))).join("\n"), /does not let you approve your own pull request/);
   });
 
   it("requires the jobs that run the required commands, by the name GitHub shows", () => {
