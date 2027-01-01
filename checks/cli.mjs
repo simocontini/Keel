@@ -70,7 +70,7 @@ function parseArgs(argv) {
  * @param {string} text message
  * @returns {string}
  */
-function escapeAnnotation(text) {
+export function escapeAnnotation(text) {
   return text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
 }
 

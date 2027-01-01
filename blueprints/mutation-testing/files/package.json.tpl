@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/vitest-runner": "10.3.0"
+  }
+}

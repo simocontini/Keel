@@ -48,6 +48,12 @@ export const DEFAULT_CONFIG = {
     resultsDir: "coverage/test-results",
     requireResults: false,
   },
+  mutation: {
+    // Where calculations live. Components (.tsx), routes and repositories are left out.
+    sourceGlobs: ["**/{domain,services}/**/*.ts", "{domain,services}/**/*.ts", "{apps,packages,src}/**/features/**/*.ts"],
+    ignoreGlobs: ["**/*.test.*", "**/*.spec.*", "**/*.d.ts", "**/{generated,test,tests,__tests__,e2e}/**"],
+    timeoutMinutes: 10,
+  },
   secrets: {
     ignoreGlobs: ["**/pnpm-lock.yaml", "**/package-lock.json", "**/yarn.lock", "**/*.snap"],
   },
@@ -71,7 +77,7 @@ export function readJson(file, fallback) {
  */
 export function mergeConfig(user) {
   const merged = { ...DEFAULT_CONFIG, ...user };
-  for (const key of ["docs", "dependencies", "ci", "lint", "secrets", "adapters", "project", "specs", "tests"]) {
+  for (const key of ["docs", "dependencies", "ci", "lint", "secrets", "adapters", "project", "specs", "tests", "mutation"]) {
     merged[key] = { ...DEFAULT_CONFIG[key], ...(user[key] ?? {}) };
   }
   return merged;

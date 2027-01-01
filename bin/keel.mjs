@@ -14,6 +14,7 @@
  *   keel status [--remote]      show installed version, tools and drift; --remote also reads the rules on GitHub
  *   keel protect [--yes]        show the GitHub rules main needs for workflow.review; --yes applies them
  *   keel codegen [--check]      generate or verify OpenAPI artifacts
+ *   keel mutation [--base <ref>]   alter the changed calculations and report what no test notices; never fails for it
  *   keel check <name>          run one or all framework checks
  *   keel blueprints             list available blueprints
  *
@@ -269,12 +270,13 @@ async function main() {
     if (command === "protect") return (await import("./protect.mjs")).runProtect(cwd, rest);
     if (command === "codegen") return await runCodegen(cwd, rest);
     if (command === "workflow") return await (await import("./workflow.mjs")).runWorkflow(cwd, rest);
+    if (command === "mutation") return (await import("./mutation.mjs")).runMutationCommand(cwd, rest);
     if (command === "check") return await (await import("../checks/cli.mjs")).runChecks(rest);
   } catch (error) {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: Keel <new|init|bootstrap|add|sync|status|protect|workflow|blueprints|codegen|check> [options]");
+  console.error("Usage: Keel <new|init|bootstrap|add|sync|status|protect|workflow|blueprints|codegen|mutation|check> [options]");
   return 2;
 }
 
