@@ -21,9 +21,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - `keel-check eslint-disables` rejects an `eslint.config` file below the root. ESLint 10 uses the configuration closest to each file, so an empty one in a feature folder would switch the preset off there. Migration: move the settings of a nested configuration to the root file, under `files`. To keep one, list its path in `lint.nestedConfigs` in `.framework/config.json`; like every gate setting, it applies after its own merge (ADR-0015).
 
 ### Changed
-- GIT-1 no longer requires a formal approval from a developer who works alone, because GitHub does not allow one on your own pull request.
 - ESLint 10 is the version Keel installs and tests with, because ESLint 9 is no longer maintained. Projects on ESLint 9.30 or later still work during 0.7. Migration: run `pnpm add -D eslint@^10.17.0`, update its approval entry, check that any other ESLint plugin supports version 10, then run the lint.
 - `keel/cognitive-complexity` (CPX-1) and `keel/no-identical-functions` (CPX-8) replace the two rules of `eslint-plugin-sonarjs`, which is no longer a dependency. The licence file shipped with that plugin excludes uses that Keel needs, such as passing lint results to an AI agent. The complexity standard now defines how the score is counted. Migration: in `eslint.config.mjs` rename exceptions from `sonarjs/…` to `keel/…`. A function close to the limit can score a point more or less than before.
+- GIT-1 no longer requires a formal approval from a developer who works alone, because GitHub does not allow one on your own pull request.
 
 ## [0.6.1] - 2026-12-30
 
