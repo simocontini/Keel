@@ -108,7 +108,7 @@ export function checkEvidence({ cwd, base, config }) {
   const commit = git(["rev-parse", "HEAD"], cwd);
   if (results.started < Number(git(["show", "-s", "--format=%ct", "HEAD"], cwd)) * 1000) result.warnings.push("The test report was written before the checked commit: run the tests again.");
   result.notes.push(...rows.flatMap(describeRow));
-  result.errors.push(...rows.filter(({ outcome }) => outcome !== "passed").map(({ spec, id, title, file, outcome }) => `${spec} ${id}: the test "${title}" in ${file} ${outcome === "did not run" ? outcome : `is ${outcome}`}.`));
+  result.errors.push(...rows.filter(({ outcome }) => outcome !== "passed").map(({ spec, id, title, file, outcome }) => `${spec} ${id}: the test "${title}" in ${file} ${["did not run", "failed"].includes(outcome) ? outcome : `was ${outcome}`}.`));
   writeSummary(rows, commit);
   return result;
 }

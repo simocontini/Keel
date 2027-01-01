@@ -232,6 +232,15 @@ The default report is `coverage/lcov.info` and the default minimum is 80%. Set `
 
 For an exceptional case, record a `TST-12` exception and put the evidence in the PR body. All other checks still run. See the [testing standard](../standards/core/05-testing.md).
 
+### Results of the tests
+`keel-check evidence` reads JSON reports of Vitest, Jest or Playwright from `coverage/test-results/` (`tests.resultsDir`). New products write one. In an existing project:
+
+1. Make each runner write its report there, one file per workspace. In Vitest: `reporters: ["default", ["json", { outputFile: "../../coverage/test-results/web.json" }]]`. In Playwright: `reporter: [["list"], ["json", { outputFile: "../../coverage/test-results/e2e.json" }]]`, and run it before the gates.
+2. Set `"requireResults": true` under `tests` in `.framework/config.json`.
+3. Remove the `pass` rows from the Evidence section of the plans you change: the report states the result.
+
+A report comes from code of the pull request, so it stops a hurried agent, not one that forges it. A passing test can also expect the wrong value: compare the three columns in the summary of the CI run.
+
 ### Exceptions
 When a rule cannot apply to some files for a while, add an entry to `.framework/exceptions.json` (create the file the first time):
 
@@ -273,6 +282,7 @@ The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature
 | `keel-check dependencies` | a dependency is added or its declaration changes without the matching approval (`--verify-registry` checks registry-backed packages on npm) |
 | `keel-check docs` | source changed without docs and without a `DOC-1` exception |
 | `keel-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule; an `eslint.config` file exists below the root and `lint.nestedConfigs` in `.framework/config.json` does not allow it |
+| `keel-check evidence` | a test named by a plan failed, was skipped or did not run, or the required test report is missing |
 | `keel-check exceptions` | an entry of `.framework/exceptions.json` is incomplete, covers the whole project or has expired |
 | `keel-check gate-changes` | a script behind a required command cannot fail, such as `"lint": "true"` or `eslint . \|\| true`; changes to scripts, workflows, tool configurations and `.framework/` appear as warnings for the reviewer |
 | `keel-check project` | `.framework/project.json` exists but does not follow the schema or points to missing files |

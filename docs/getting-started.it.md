@@ -238,6 +238,15 @@ Il report predefinito è `coverage/lcov.info` e la soglia minima è 80%. Imposta
 
 In un caso eccezionale registra un'eccezione `TST-12` e metti le prove nel corpo della PR. Gli altri controlli vengono eseguiti. Vedi lo [standard sui test](../standards/core/05-testing.md).
 
+### Risultati dei test
+`keel-check evidence` legge i report JSON di Vitest, Jest o Playwright da `coverage/test-results/` (`tests.resultsDir`). I prodotti nuovi ne scrivono uno. In un progetto esistente:
+
+1. Fai scrivere lì il report a ogni strumento di test, un file per workspace. In Vitest: `reporters: ["default", ["json", { outputFile: "../../coverage/test-results/web.json" }]]`. In Playwright: `reporter: [["list"], ["json", { outputFile: "../../coverage/test-results/e2e.json" }]]`, ed eseguilo prima dei controlli.
+2. Imposta `"requireResults": true` sotto `tests` in `.framework/config.json`.
+3. Togli le righe `pass` dalla sezione Esiti dei piani che modifichi: il risultato è nel report.
+
+Il report nasce dal codice della pull request: ferma un agente frettoloso, non uno che lo falsifica. Inoltre un test superato può aspettarsi il valore sbagliato: confronta le tre colonne nel riepilogo della CI.
+
 ### Eccezioni
 Quando una regola non può valere per alcuni file per un periodo, aggiungi una voce a `.framework/exceptions.json` (crea il file la prima volta):
 
@@ -279,6 +288,7 @@ La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo
 | `keel-check dependencies` | una dipendenza è stata aggiunta o la sua dichiarazione è cambiata senza approvazione corrispondente (`--verify-registry` verifica su npm i pacchetti distribuiti tramite registry) |
 | `keel-check docs` | è cambiato codice senza documentazione e senza un'eccezione `DOC-1` |
 | `keel-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna; esiste un file `eslint.config` sotto la radice che `lint.nestedConfigs` in `.framework/config.json` non consente |
+| `keel-check evidence` | un test citato da un piano è fallito, è stato saltato o non è partito, oppure manca il report dei test richiesto |
 | `keel-check exceptions` | una voce di `.framework/exceptions.json` è incompleta, copre tutto il progetto o è scaduta |
 | `keel-check gate-changes` | uno script usato da un comando obbligatorio non può fallire, per esempio `"lint": "true"` o `eslint . \|\| true`; le modifiche a script, workflow, configurazioni degli strumenti e `.framework/` compaiono come avvisi per chi revisiona |
 | `keel-check project` | `.framework/project.json` esiste ma non rispetta lo schema o punta a file inesistenti |

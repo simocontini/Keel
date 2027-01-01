@@ -36,3 +36,4 @@ Rollback: <safe recovery steps>
 - R1 | <reason for this agreement>
 
 ## Evidence
+<Runtime observations only, e.g. - P1 or the format in plan-work. Leave empty when the test report is enough>
