@@ -1,9 +1,11 @@
 /**
  * Check `ci-policy` (standard SEC-5): GitHub workflows follow least privilege,
  * use only reviewed actions pinned to full commit SHAs and keep the blocking gates.
+ * The protected gates workflow must be the one shipped with Keel (ADR-0016).
  */
 import fs from "node:fs";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { parseDocument } from "yaml";
 import { DEFAULT_CONFIG, readJson } from "./lib/config.mjs";
 import { globToRegex } from "./lib/glob.mjs";
@@ -13,18 +15,41 @@ import { createResult } from "./result.mjs";
 const PINNED_ACTION = /^([\w.-]+\/[\w.-]+)(?:\/[\w./-]+)?@([a-f0-9]{40})$/;
 const DEFAULT_PR_TYPES = ["opened", "synchronize", "reopened"];
 const SUPPORTED_BRANCH_PATTERN = /^[\w./*-]+$/u;
-const TEMPLATE_ENV_VALUE = "${{ github.event.repository.is_template }}";
+/** Variables that can hide changes from the gates, with the only value accepted for each. */
+const FIXED_ENV = {
+  [TEMPLATE_ENV]: "${{ github.event.repository.is_template }}",
+  FRAMEWORK_BASE_REF: "${{ github.event.pull_request.base.sha || github.event.before }}",
+};
+const PROTECTED_WORKFLOW = "keel-gates.yml";
+const FRAMEWORK_ROOT = path.resolve(import.meta.dirname, "..");
+const PROTECTED_TEMPLATE = `templates/github/workflows/${PROTECTED_WORKFLOW}`;
+/** The framework repository has no installed copy of itself, so it runs its own file. */
+const OWN_GUARD = 'node ../trusted/bin/keel-check.mjs guard --base "$BASE_SHA"';
+const INSTALLED_GUARD = '../trusted/node_modules/.bin/keel-check guard --base "$BASE_SHA"';
 
 /**
- * Rejects a template flag that does not come from GitHub's repository metadata, so a product
- * cannot switch off the project gate (DOC-12).
+ * Rejects variables that would switch a gate off: a template flag that does not come from GitHub's
+ * repository metadata (DOC-12) and a base ref that hides the changes of the pull request.
  * @param {unknown} env `env` block of a workflow, job or step
  * @param {string} where location label
  * @param {string[]} errors collector
  */
-function checkTemplateEnv(env, where, errors) {
-  if (!env || typeof env !== "object" || !Object.hasOwn(env, TEMPLATE_ENV)) return;
-  if (String(env[TEMPLATE_ENV]).trim() !== TEMPLATE_ENV_VALUE) errors.push(`${where}: ${TEMPLATE_ENV} must be exactly '${TEMPLATE_ENV_VALUE}'.`);
+function checkFixedEnv(env, where, errors) {
+  if (!env || typeof env !== "object") return;
+  for (const [name, value] of Object.entries(FIXED_ENV)) {
+    if (Object.hasOwn(env, name) && String(env[name]).trim() !== value) errors.push(`${where}: ${name} must be exactly '${value}'.`);
+  }
+}
+
+/**
+ * Rejects a custom shell, which can ignore the exit code of every command.
+ * @param {any} item workflow, job or step
+ * @param {string} where location label
+ * @param {string[]} errors collector
+ */
+function checkShell(item, where, errors) {
+  const shell = item?.shell ?? item?.defaults?.run?.shell;
+  if (shell !== undefined && shell !== "bash") errors.push(`${where}: use the default shell or 'bash', not '${shell}': a custom shell can ignore failures.`);
 }
 
 /**
@@ -81,7 +106,8 @@ function checkSteps(steps, pins, where, errors) {
     const location = `${where} step ${index + 1}`;
     if (step.uses !== undefined) checkAction(step, pins, location, errors);
     if (!isBlocking(step)) errors.push(`${location}: gates must block, remove continue-on-error.`);
-    checkTemplateEnv(step.env, location, errors);
+    checkFixedEnv(step.env, location, errors);
+    checkShell(step, location, errors);
   }
 }
 
@@ -99,7 +125,8 @@ function checkJobs(jobs, pins, file, errors) {
     if (job.secrets !== undefined) errors.push(`${where}: do not forward secrets to jobs.`);
     if (job.permissions !== undefined) checkPermissions(job.permissions, where, errors);
     if (!isBlocking(job)) errors.push(`${where}: gates must block, remove continue-on-error.`);
-    checkTemplateEnv(job.env, where, errors);
+    checkFixedEnv(job.env, where, errors);
+    checkShell(job, where, errors);
     checkSteps(job.steps ?? [], pins, where, errors);
   }
 }
@@ -128,9 +155,41 @@ export function checkWorkflow(workflow, policy, file) {
   const events = eventNames(workflow?.on);
   const forbidden = events.filter((event) => !policy.allowedEvents.includes(event));
   if (forbidden.length > 0) errors.push(`${file}: events not allowed by policy: ${forbidden.join(", ")} (e.g. pull_request_target).`);
-  checkTemplateEnv(workflow?.env, `${file} (top level)`, errors);
+  checkFixedEnv(workflow?.env, `${file} (top level)`, errors);
+  checkShell(workflow, `${file} (top level)`, errors);
   checkJobs(workflow?.jobs ?? {}, policy.pins, file, errors);
   return errors;
+}
+
+/**
+ * Reads the protected workflow for the comparison with the shipped file.
+ * @param {any} workflow parsed workflow
+ * @param {boolean} own whether the project is the framework itself, which runs its own command
+ * @returns {any} comparable copy
+ */
+function protectedShape(workflow, own) {
+  return JSON.parse(JSON.stringify(workflow), (key, value) => {
+    return own && key === "run" && value === OWN_GUARD ? INSTALLED_GUARD : value;
+  });
+}
+
+/**
+ * Validates the workflow that runs the gates from the default branch. It needs an event and a
+ * permission the policy forbids elsewhere, so nothing else in it may differ from the shipped file.
+ * A pull request that upgrades Keel brings the file of the new version: only its own CI, which runs
+ * that version, can compare it, so here it becomes a warning for the reviewer.
+ * @param {any} workflow parsed workflow
+ * @param {string} cwd repository root
+ * @param {import("./result.mjs").CheckResult} result collector
+ */
+function checkProtectedWorkflow(workflow, cwd, result) {
+  const framework = readJson(path.join(FRAMEWORK_ROOT, "package.json"), {});
+  const own = readJson(path.join(cwd, "package.json"), {}).name === framework.name;
+  const shipped = parseWorkflow(fs.readFileSync(path.join(own ? cwd : FRAMEWORK_ROOT, PROTECTED_TEMPLATE), "utf8"));
+  if (isDeepStrictEqual(protectedShape(workflow, own), protectedShape(shipped, own))) return;
+  const installed = readJson(path.join(cwd, ".framework/lock.json"), {}).framework ?? framework.version;
+  if (installed !== framework.version) result.warnings.push(`${PROTECTED_WORKFLOW}: differs from Keel ${framework.version} because the branch installs Keel ${installed}. Compare it with the file of that version.`);
+  else result.errors.push(`${PROTECTED_WORKFLOW}: must match the workflow shipped with Keel. Run 'keel sync'.`);
 }
 
 /**
@@ -319,7 +378,8 @@ export function checkCiPolicy({ cwd, config }) {
   for (const file of files) {
     try {
       const workflow = parseWorkflow(fs.readFileSync(path.join(dir, file), "utf8"));
-      result.errors.push(...checkWorkflow(workflow, policy, file));
+      if (file === PROTECTED_WORKFLOW) checkProtectedWorkflow(workflow, cwd, result);
+      else result.errors.push(...checkWorkflow(workflow, policy, file));
       workflows.push(workflow);
     } catch (error) {
       result.errors.push(`${file}: ${error.message}`);

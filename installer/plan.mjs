@@ -81,6 +81,17 @@ function skillEntries(frameworkRoot, tools) {
 }
 
 /**
+ * Workflow that runs the gates from the default branch (managed: `ci-policy` accepts no edits).
+ * @param {string} frameworkRoot framework package root
+ * @param {boolean} gates whether the project uses the CI gates
+ * @returns {{ kind: "managed", path: string, content: string }[]}
+ */
+function protectedGatesEntries(frameworkRoot, gates) {
+  const file = "github/workflows/keel-gates.yml";
+  return gates ? [{ kind: "managed", path: `.${file}`, content: fs.readFileSync(path.join(frameworkRoot, "templates", file), "utf8") }] : [];
+}
+
+/**
  * Files created once from templates (owned by the project afterwards).
  * @param {{ frameworkRoot: string, gates: boolean, values: Record<string, string> }} context
  * @returns {{ kind: "owned", path: string, content: string }[]}
@@ -175,5 +186,5 @@ export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, b
   const projectName = PACKAGE_NAME.test(name) ? name : scope;
   const values = { PROJECT_NAME: projectName, PROJECT_SCOPE: scope, PROFILE: profile, FRAMEWORK_VERSION: version };
   const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, gates, values })];
-  return [...layoutEntries(profile), ...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools, version, manifest)];
+  return [...layoutEntries(profile), ...owned, ...vendoredEntries(frameworkRoot), ...protectedGatesEntries(frameworkRoot, gates), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools, version, manifest)];
 }
