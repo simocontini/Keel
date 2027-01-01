@@ -35,7 +35,7 @@ describe("workflow policy", () => {
   it("defaults existing projects to balanced without writing a plan or creating a branch", () => {
     const { dir } = createRepo();
     assert.deepEqual(policy(dir), {
-      mode: "balanced", plan: "ask", phase: "auto", pullRequest: "auto", staging: "off", production: "human-only",
+      mode: "balanced", plan: "ask", phase: "auto", pullRequest: "auto", staging: "off", production: "human-only", review: "solo",
     });
     assert.equal(execFileSync("git", ["status", "--porcelain"], { cwd: dir, encoding: "utf8" }), "");
     assert.equal(execFileSync("git", ["branch", "--show-current"], { cwd: dir, encoding: "utf8" }).trim(), "main");
@@ -47,17 +47,17 @@ describe("workflow policy", () => {
     write({ [CONFIG]: JSON.stringify({ workflow: { mode: "assisted", staging: "pipeline" } }) });
     install(dir, readLock(dir));
     assert.deepEqual(policy(dir), {
-      mode: "assisted", plan: "ask", phase: "ask", pullRequest: "ask", staging: "ask", production: "human-only",
+      mode: "assisted", plan: "ask", phase: "ask", pullRequest: "ask", staging: "ask", production: "human-only", review: "solo",
     });
     write({ [CONFIG]: JSON.stringify({ workflow: { mode: "autonomous", staging: "pipeline" } }) });
     assert.deepEqual(policy(dir), {
-      mode: "autonomous", plan: "auto", phase: "auto", pullRequest: "auto", staging: "pipeline", production: "human-only",
+      mode: "autonomous", plan: "auto", phase: "auto", pullRequest: "auto", staging: "pipeline", production: "human-only", review: "solo",
     });
   });
 
   it("rejects misspelled modes, extra permissions and invalid staging in the CLI and project gate", () => {
     const { dir, write } = createRepo();
-    for (const workflow of [null, [], { mode: "automatic" }, { staging: true }, { production: "auto" }]) {
+    for (const workflow of [null, [], { mode: "automatic" }, { staging: true }, { production: "auto" }, { review: "nobody" }]) {
       write({ [CONFIG]: JSON.stringify({ workflow }) });
       const result = run(dir);
       assert.equal(result.status, 2);

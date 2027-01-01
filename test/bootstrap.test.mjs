@@ -33,6 +33,27 @@ function writeProjectFile(dir, content) {
   fs.writeFileSync(path.join(dir, PROJECT_FILE), content);
 }
 
+describe("review mode", () => {
+  const CONFIG = ".framework/config.json";
+  const read = (dir) => JSON.parse(fs.readFileSync(path.join(dir, CONFIG), "utf8"));
+
+  it("records whether the developer works alone or in a team and keeps the other settings", () => {
+    const dir = createProject();
+    bootstrapProject(dir, { ...ANSWERS, review: "team" }, { now: NOW });
+    const { workflow, ci } = read(dir);
+    assert.deepEqual(workflow, { mode: "balanced", staging: "off", review: "team" });
+    assert.ok(ci.requiredCommands.length > 0);
+  });
+
+  it("writes nothing without an answer and refuses an unknown one before touching the project", () => {
+    const dir = createProject();
+    assert.throws(() => bootstrapProject(dir, { ...ANSWERS, review: "nobody" }, { now: NOW }), /solo or team/);
+    assert.equal(fs.existsSync(path.join(dir, ".framework")), false);
+    bootstrapProject(dir, ANSWERS, { now: NOW });
+    assert.equal(read(dir).workflow.review, undefined);
+  });
+});
+
 describe("project settings", () => {
   it("builds valid defaults from the minimum answers", () => {
     const settings = buildProjectSettings(ANSWERS, { version: "1.2.3", now: NOW });

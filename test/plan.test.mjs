@@ -41,6 +41,17 @@ function snapshot(text, files = SOURCE) {
 }
 
 describe("verified feature plans", () => {
+  it("shows the reviewer which agreement the branch has and what changed after the work started", () => {
+    const run = (repo) => checkSpecs({ cwd: repo.dir, base: repo.base, config: DEFAULT_CONFIG });
+    const repo = snapshot(PLAN);
+    assert.match(run(repo).notes.join("\n"), /home\.md: plan at R1/);
+    assert.deepEqual(run(repo).warnings, []);
+    repo.write({ [SPEC]: PLAN.replace("- R1 | Initial checklist.\n", "- R1 | Initial checklist.\n- R2 | Count hidden tasks too.\n").replace("P1 | R1", "P1 | R2") });
+    repo.commit("docs: new revision");
+    assert.deepEqual(run(repo).errors, []);
+    assert.match(run(repo).warnings.join("\n"), /home\.md: the plan changed after the work started: R2 \| Count hidden tasks too\./);
+  });
+
   it("rejects a seventh criterion without proof", () => {
     assert.equal(inspect(snapshot(PLAN)), "");
     const extra = "3. Allow undo.\n4. Allow reset.\n5. Forget after reload.\n6. Support Tab.\n7. Show Tutto fatto!\n";
