@@ -106,7 +106,7 @@ describe("verified feature plans", () => {
     const minimal = "# Home\n## Acceptance criteria\n1. Count tasks.\n";
     assert.equal(inspect(snapshot(minimal, { ...SOURCE, [project]: "{}" })), "");
     const app = createRepo({ [SPEC]: minimal, [project]: "{}" });
-    app.write(SOURCE);
+    app.write({ [CODE]: SOURCE[CODE] });
     app.commit("feat: bypass the plan");
     assert.match(inspect(app), /plan/i);
     const changed = snapshot(PLAN, { ...SOURCE, "src/unrelated.ts": "export const flag = 1;" });

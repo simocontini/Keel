@@ -33,6 +33,22 @@ export const DEFAULT_CONFIG = {
     featureGlobs: ["{apps,packages}/*/src/features/**", "src/features/**"],
     ignoreGlobs: ["**/*.test.*", "**/*.spec.*", "**/__snapshots__/**", "**/generated/**"],
   },
+  shortPath: {
+    // Small changes need a test and a line of documentation, not a spec with a plan (ADR-0022).
+    enabled: true,
+    maxFiles: 3,
+    maxLines: 80,
+    sensitiveGlobs: [
+      "**/package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".framework/**", ".github/**", "infra/**",
+      "**/*.config.*", "**/tsconfig*.json", "**/*.{sql,prisma,yml,yaml}", "**/schema*.ts",
+      "**/{migrations,repositories,routes,middleware}/**", "packages/{api-spec,contracts,api-client,db}/**",
+    ],
+    // Beginnings of words, in names and text.
+    sensitiveWords: [
+      "auth", "permission", "role", "tenant", "password", "credential", "secret", "token", "session", "cookie",
+      "payment", "refund", "billing", "invoice", "encrypt", "decrypt", "fetch", "eval", "dangerously",
+    ],
+  },
   adapters: {
     required: true,
   },
@@ -77,7 +93,7 @@ export function readJson(file, fallback) {
  */
 export function mergeConfig(user) {
   const merged = { ...DEFAULT_CONFIG, ...user };
-  for (const key of ["docs", "dependencies", "ci", "lint", "secrets", "adapters", "project", "specs", "tests", "mutation"]) {
+  for (const key of ["docs", "dependencies", "ci", "lint", "secrets", "adapters", "project", "specs", "tests", "mutation", "shortPath"]) {
     merged[key] = { ...DEFAULT_CONFIG[key], ...(user[key] ?? {}) };
   }
   return merged;

@@ -84,6 +84,16 @@ export function changedPlans({ cwd, base, specsDir }) {
 }
 
 /**
+ * Tells whether the branch changes a feature document that has, or had, an agreed plan.
+ * @param {{ cwd: string, base: string, specsDir: string }} context repository, base and specs folder
+ * @returns {boolean}
+ */
+export function touchesPlan({ cwd, base, specsDir }) {
+  const context = { cwd, start: git(["merge-base", base, "HEAD"], cwd) };
+  return [...planFiles({ ...context, specsDir }, [], [])].some((file) => readHistory(context, file).some((entry) => entry.active));
+}
+
+/**
  * Validate recorded plans and exact changed paths, including deletions and both sides of renames.
  * Notes and warnings tell the reviewer which agreement applies and what changed after the work began.
  */

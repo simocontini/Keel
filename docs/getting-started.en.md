@@ -127,7 +127,7 @@ Fill in the project section in `AGENTS.md` and set your team in `CODEOWNERS`. Th
 claude plugin marketplace add simocontini/Keel
 claude plugin install keel@keel --scope project
 ```
-The `keel` plugin includes shared skills and enables `keel-guard`. At session start it reminds Claude to use `guided-change` for ordinary requests. Explicit commands remain optional. Use `/keel-plan` to stop at a proposal, `/keel-build` to resume an agreed plan and `/keel-help` for the full list. See [modes and verification](methodology/workflow.en.md#guided-changes).
+The `keel` plugin includes shared skills and enables `keel-guard`. At session start it reminds Claude to use `small-change` for small, low-risk changes and `guided-change` for the others. Explicit commands remain optional. Use `/keel-plan` to stop at a proposal, `/keel-build` to resume an agreed plan and `/keel-help` for the full list. See [modes and verification](methodology/workflow.en.md#guided-changes).
 
 **Verified plans.** The first approved change to a bootstrapped feature records a complete revision before code. After updating the package and running `pnpm exec keel sync`, compare your owned `AGENTS.md`, feature template and PR template with the package templates. Merge the changes manually, keeping local edits. See [verified plans](methodology/workflow.en.md#verified-plans).
 

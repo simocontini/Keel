@@ -144,7 +144,7 @@ describe("guided installation", () => {
     const { dir } = createRepo({ "package.json": '{"name":"example"}' });
     install(dir, {});
     const hint = execFileSync(process.execPath, [HOOK], { env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: "utf8" });
-    assert.match(JSON.parse(hint).hookSpecificOutput.additionalContext, /guided-change/);
+    assert.match(JSON.parse(hint).hookSpecificOutput.additionalContext, /small-change[\s\S]*guided-change/);
     for (const name of ["guided-change", "execute-plan", "technical-research", "architecture-design", "verify-change", "deliver-change"]) {
       assert.ok(fs.existsSync(path.join(dir, ".agents/skills", name, "SKILL.md")), name);
     }

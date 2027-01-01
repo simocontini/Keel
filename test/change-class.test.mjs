@@ -125,6 +125,8 @@ describe("what each class needs", () => {
     const plan = "# Cart\n## Acceptance criteria\n1. Adds up.\n\n## Plan\nScope: Add up.\nRisks: None known.\nRollback: Revert.\n- [x] T1 | 1 | - | a.ts | Add up.\n\n## Proof\n- P1 | 1 | a.test.ts | adds | pnpm test | 2.\n\n## Revisions\n- R1 | Start.\n";
     const edited = checkSpecs(change({ [CODE]: FIX, [TEST]: NEW_TEST, [SPEC]: plan.replace("Adds up.", "Adds up to ten.") }, { ...base, [SPEC]: plan }));
     assert.match(edited.errors.join("\n"), /revision/);
+    const stripped = checkSpecs(change({ [CODE]: FIX, [TEST]: NEW_TEST, [SPEC]: plan.split("## Plan")[0] }, { ...base, [SPEC]: plan }));
+    assert.match(stripped.errors.join("\n"), /Plan/);
     assert.deepEqual(checkSpecs(change({ [CODE]: FIX, [TEST]: NEW_TEST }, { ...base, [SPEC]: plan })).errors, []);
   });
 });

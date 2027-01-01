@@ -1,6 +1,6 @@
 ---
 name: guided-change
-description: Guide a plain-language change request through a proposed plan, approval, implementation, verification and human review. Use whenever a user asks to change an existing Keel project, including a feature, fix, refactor or configuration change, even without a slash command.
+description: Guide a plain-language change request through a proposed plan, approval, implementation, verification and human review. Use whenever a user asks to change an existing Keel project, including a feature, fix, refactor or configuration change, even without a slash command. Not for a small, low-risk change in one area (use small-change).
 ---
 
 # Guide a change
@@ -17,7 +17,7 @@ Read the effective policy with `pnpm exec keel workflow` from the root (npm or Y
 
 Apply S/M/L from `.framework/methodology/workflow.en.md`. Consider reach, reversibility, unknowns and affected people. Escalate where the standards require it.
 
-- S, e.g. a typo. Keep an editorial change compact while including every applicable field. Use the full feature format whenever changing feature behaviour.
+- S, e.g. a typo, a text, a contained fix or calculation. Switch to the `small-change` skill and stop here.
 - M, e.g. a new screen or bug fix. Inspect analogous code. For a bug gather evidence with `debug-systematically` sections 1–3 using existing observations or safe read-only probes. Defer reproductions that write data or files until authorized. Separate verified facts from hypotheses.
 - L, e.g. schema, auth or dependency changes. Use `architecture-design` to compare options. Include the decision and required human design review in the proposal. Use `technical-research` first when feasibility is unclear. Never auto-accept an ADR.
 - Multiple sessions or PRs. Sequence independently verifiable milestones, name prerequisites and exit criteria, and identify the current slice. Keep each feature's steps and handoff in its own spec after approval. Use an existing parent issue only as a reference. Offer independent work in parallel only where the host supports it and the user authorized delegation, with disjoint ownership and one integration check.

@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { git } from "./lib/git.mjs";
+import { classifyChange } from "./lib/change-class.mjs";
 import { applyExceptions, oldFormWarning } from "./lib/exceptions.mjs";
 import { matchesAny } from "./lib/glob.mjs";
 import { readLineCoverage } from "./lib/lcov.mjs";
@@ -79,6 +80,11 @@ export function checkTests({ cwd, base, config, prBodyFile }) {
     const changed = changedProductionFiles(files, options, tests);
     if (changed.length === 0) {
       result.notes.push("No production files in the covered layers changed.");
+      return result;
+    }
+    const { kind, summary } = classifyChange({ cwd, base, config });
+    if (kind === "comments" || kind === "text") {
+      result.notes.push(`No new test needed: ${summary}. The existing tests still run.`);
       return result;
     }
     const githubEvent = process.env.GITHUB_EVENT_NAME === "pull_request" ? process.env.GITHUB_EVENT_PATH : undefined;

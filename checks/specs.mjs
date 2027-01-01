@@ -7,9 +7,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { changedFiles, commitMessages, git, showFile } from "./lib/git.mjs";
+import { classifyChange } from "./lib/change-class.mjs";
 import { applyExceptions, oldFormWarning } from "./lib/exceptions.mjs";
 import { matchesAny } from "./lib/glob.mjs";
-import { checkPlans } from "./lib/plan-history.mjs";
+import { checkPlans, touchesPlan } from "./lib/plan-history.mjs";
 import { createResult } from "./result.mjs";
 
 const WAIVER = /^Spec-Impact:\s*none\s*[-–—:]\s*(\S.{9,})$/im;
@@ -133,13 +134,22 @@ export function checkSpecs({ cwd, base, config }) {
   const specErrors = specifications
     .filter((file) => fs.existsSync(path.join(cwd, file)) && countAcceptanceCriteria(fs.readFileSync(path.join(cwd, file), "utf8")) === 0)
     .map((file) => `${file} has no list item under an "Acceptance criteria" heading (TST-2).`);
+  const features = touchedFeatures(changed, config.specs);
+  if (features.size > 0) {
+    const { kind, summary } = classifyChange({ cwd, base, config });
+    result.notes.push(`${kind === "full" ? "Full" : "Short"} path: ${summary}.`);
+    // Touching an agreed plan means a new agreement, whatever the size.
+    if (kind !== "full" && !touchesPlan({ cwd, base, specsDir })) {
+      result.errors.push(...specErrors);
+      return result;
+    }
+  }
   const paths = git(["diff", "--no-renames", "--name-only", "-z", `${base}...HEAD`], cwd, false).split("\0").filter(Boolean).filter(applies);
   const scope = touchedFeatures(paths, config.specs);
   const plans = checkPlans({ cwd, base, specsDir, measured: config.tests.requireResults }, paths, scope);
   specErrors.push(...plans.errors);
   result.warnings.push(...plans.warnings);
   result.notes.push(...plans.notes);
-  const features = touchedFeatures(changed, config.specs);
   const commits = features.size > 0 ? commitFiles(base, cwd) : [];
   const featureErrors = [...features].map(([name, files]) => checkFeature({ cwd, base, name, files, specsDir, commits, changed })).filter((error) => error !== null);
   const waiver = featureErrors.length > 0 ? findSpecWaiver(commitMessages(base, cwd)) : null;

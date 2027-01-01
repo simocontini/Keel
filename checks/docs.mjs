@@ -3,6 +3,7 @@
  * documentation change, or have an exception in the register.
  */
 import { changedFiles, commitMessages } from "./lib/git.mjs";
+import { classifyChange } from "./lib/change-class.mjs";
 import { applyExceptions, EXCEPTIONS_FILE, oldFormWarning } from "./lib/exceptions.mjs";
 import { matchesAny } from "./lib/glob.mjs";
 import { createResult } from "./result.mjs";
@@ -47,6 +48,10 @@ export function checkDocs({ cwd, base, config }) {
   }
   if (docs.length > 0) {
     result.notes.push(`Source changes documented in: ${docs.join(", ")}`);
+    return result;
+  }
+  if (classifyChange({ cwd, base, config }).kind === "comments") {
+    result.notes.push("Only comments or formatting changed: nothing to document.");
     return result;
   }
   const waiver = findWaiver(commitMessages(base, cwd));

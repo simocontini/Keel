@@ -31,7 +31,7 @@ export function sessionHint(state) {
   const hints = {
     empty: "[keel] This folder holds no project yet. If the user wants to build a product, suggest the /keel-new command: it creates the project from the Keel starter and asks what to build.",
     starter: "[keel] This is the Keel starter and the product is not set up yet (.framework/project.json has no completed bootstrap). Before any other work, suggest /keel-new: it runs the bootstrap-mvp skill.",
-    keel: `[keel] Follow AGENTS.md. For plain-language change requests use guided-change without waiting for a command. Start read-only, check keel workflow and wait for plan approval by default. Human review and production decisions stay separate. Optional commands: ${COMMANDS}.`,
+    keel: `[keel] Follow AGENTS.md. For a small, low-risk change in one area use small-change alone. For other plain-language change requests use guided-change without waiting for a command. Start read-only, check keel workflow and wait for plan approval by default. Human review and production decisions stay separate. Optional commands: ${COMMANDS}.`,
   };
   return hints[state] ?? null;
 }
