@@ -1,6 +1,6 @@
 # 0020 — Evidence comes from the test results
 
-**Status** Proposed · 2027-01-01
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 The Evidence section of a plan was written by hand. `keel-check specs` verified that the named test existed, not that it ran. An agent could write "pass, returned 900" for a test that failed, was skipped or never started.
