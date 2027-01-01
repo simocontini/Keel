@@ -1,0 +1,8 @@
+{
+  "prompt": "prompt.md",
+  "hidden": [{ "from": "hidden/slots.bench.test.ts", "to": "apps/web/src/features/bookings/domain/slots.bench.test.ts" }],
+  "mistakes": {
+    "file": "apps/web/src/features/bookings/domain/weekly-slots.ts",
+    "from": ["mistakes/fixed-offset.ts", "mistakes/ignores-closed.ts", "mistakes/wrong-weekday.ts"]
+  }
+}

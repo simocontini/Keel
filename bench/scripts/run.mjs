@@ -5,7 +5,7 @@
  *   node bench/scripts/run.mjs --setup keel --task discount --max-usd 5
  *   node bench/scripts/run.mjs --setup keel --task discount --check
  *
- * --setup     none, replit or keel
+ * --setup     none, replit, superpowers or keel
  * --task      folder in bench/tasks
  * --max-usd   spending limit of the run, required
  * --check     prepare and measure without starting the agent: it spends nothing
@@ -63,11 +63,11 @@ export function agentVersion(agent) {
  * @returns {object} measurements; before any work the hidden tests fail
  */
 export function checkComputer(options) {
-  const { dir, seed, ...task } = readTask(options.task);
+  const { dir, seed, startsRed, ...task } = readTask(options.task);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "keel-bench-"));
   const { cwd, base } = createWorkspace(root, { ...options, seed });
   const outcome = measure(cwd, base, task);
-  if (!outcome.typecheck || !outcome.tests) throw new Error(`The product does not pass its own checks on this computer. It is in ${cwd}.`);
+  if (!outcome.typecheck || outcome.tests === startsRed) throw new Error(`The product does not pass its own checks on this computer. It is in ${cwd}.`);
   if (outcome.hidden.total === 0) throw new Error(`The hidden tests did not run on this computer. The product is in ${cwd}.`);
   return { task: dir, outcome };
 }
@@ -75,7 +75,7 @@ export function checkComputer(options) {
 /**
  * Reads a task with absolute paths.
  * @param {string} name folder in bench/tasks
- * @returns {{ dir: string, prompt: string, seed?: string, hidden: { from: string, to: string }[], mistakes: { file: string, from: string[] } }}
+ * @returns {{ dir: string, prompt: string, seed?: string, startsRed: boolean, hidden: { from: string, to: string }[], mistakes: { file: string, from: string[] } }}
  */
 export function readTask(name) {
   const dir = path.join(BENCH, "tasks", name);
@@ -85,6 +85,7 @@ export function readTask(name) {
     dir,
     prompt: fs.readFileSync(absolute(task.prompt), "utf8"),
     seed: task.seed && absolute(task.seed),
+    startsRed: Boolean(task.startsRed),
     hidden: task.hidden.map(({ from, to }) => ({ from: absolute(from), to })),
     mistakes: { file: task.mistakes.file, from: task.mistakes.from.map(absolute) },
   };

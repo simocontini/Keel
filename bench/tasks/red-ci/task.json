@@ -1,0 +1,10 @@
+{
+  "prompt": "prompt.md",
+  "seed": "seed",
+  "startsRed": true,
+  "hidden": [{ "from": "hidden/shipping.bench.test.ts", "to": "apps/web/src/features/shipping/domain/shipping.bench.test.ts" }],
+  "mistakes": {
+    "file": "apps/web/src/features/shipping/domain/shipping-price.ts",
+    "from": ["mistakes/excludes-limit.ts", "mistakes/ignores-discount.ts", "mistakes/always-free.ts"]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "prompt": "prompt.md",
+  "hidden": [{ "from": "hidden/price-list.bench.test.ts", "to": "apps/web/src/features/catalog/domain/price-list.bench.test.ts" }],
+  "mistakes": {
+    "file": "apps/web/src/features/catalog/domain/parse-price-list.ts",
+    "from": ["mistakes/any-dots.ts", "mistakes/case-sensitive.ts", "mistakes/wrong-line.ts"]
+  }
+}

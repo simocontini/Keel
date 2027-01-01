@@ -1,0 +1,9 @@
+{
+  "prompt": "prompt.md",
+  "seed": "seed",
+  "hidden": [{ "from": "hidden/installments.bench.test.ts", "to": "apps/web/src/features/plans/domain/installments.bench.test.ts" }],
+  "mistakes": {
+    "file": "apps/web/src/features/plans/domain/split-installments.ts",
+    "from": ["mistakes/loses-the-31st.ts", "mistakes/loses-cents.ts", "mistakes/higher-last.ts"]
+  }
+}
