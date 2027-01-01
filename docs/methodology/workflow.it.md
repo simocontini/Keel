@@ -77,7 +77,7 @@ Il controllo `specs` stampa la classe e il motivo. `shortPath` in `.framework/co
 
 ## Modifiche guidate
 
-Dopo la configurazione descrivi la modifica in linguaggio naturale. Per una modifica piccola la skill `small-change` la mostra in un messaggio e la esegue dopo il tuo sì. Per le altre la skill `guided-change` legge il progetto e prepara una proposta con `write-spec` e `plan-work`. Include obiettivo, rischi, file interessati, passi in ordine e una verifica per ciascun criterio. La proposta resta in chat. Puoi correggerla o annullarla prima che l'agente crei branch, modifichi file, generi contratti o registri commit.
+Dopo la configurazione descrivi la modifica in linguaggio naturale. Per una modifica piccola la skill `small-change` la mostra in un messaggio e la esegue dopo il tuo sì. Una modifica a testi o commenti la esegue subito quando la richiesta dice esattamente che cosa cambiare, tranne in modalità `assisted`. Per le altre la skill `guided-change` legge il progetto e prepara una proposta con `write-spec` e `plan-work`. Include obiettivo, rischi, file interessati, passi in ordine e una verifica per ciascun criterio. La proposta resta in chat. Puoi correggerla o annullarla prima che l'agente crei branch, modifichi file, generi contratti o registri commit.
 
 In modalità bilanciata l'approvazione della proposta corrente avvia subito `execute-plan`. L'agente salva il piano nella specifica della funzionalità e inizia dai test. Se cambiano perimetro o rischi, esamina la proposta aggiornata. Nei lavori lunghi riparti dall'ultimo passo verificato e conferma il piano se la conversazione è andata persa. La sola pianificazione si ferma sempre prima dello sviluppo.
 

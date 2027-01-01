@@ -102,7 +102,7 @@ export function checkEvidence({ cwd, base, config }) {
   if (results.reports === 0) {
     const message = `No test report in ${resultsDir}/. Make the test runner write its JSON report there, then run the tests.`;
     if (requireResults) result.errors.push(message);
-    else result.warnings.push(`${message} Without it the proofs are only declared. Reports become mandatory with Keel 0.9.`);
+    else result.warnings.push(`${message} Without it the proofs are only declared. Reports become mandatory with Keel 1.0.`);
     return result;
   }
   const commit = git(["rev-parse", "HEAD"], cwd);

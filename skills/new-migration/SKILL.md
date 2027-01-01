@@ -1,6 +1,6 @@
 ---
 name: new-migration
-description: Change the database schema with a versioned, immutable, expand/contract SQL migration and its tests. Use for any table, column, index, constraint, function or reference-data change.
+description: Change the database schema with a versioned, immutable, expand/contract SQL migration and its tests. Use for any table, column, index, constraint, function or reference-data change. Not for queries that leave the schema as it is (use new-feature).
 ---
 
 # New migration

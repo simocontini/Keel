@@ -8,7 +8,7 @@
 
 ## Change requests in an initialized project
 
-Start with the `guided-change` skill for every plain-language change request, feature, fix or refactor. Questions, research, planning and review alone stay read-only. Read the policy with `node bin/keel.mjs workflow`. Present the proposal in chat before changing any files or branches. Show the complete plan before approval. A summary alone is insufficient. Include the revision, scope, exclusions, paths, ordered tasks, risks, rollback and a named test, command and expected result for each criterion. Execute that revision. Stop for renewed consent on a material change. By default stop and wait for the user to approve that exact plan. An approval starts `execute-plan` and then `deliver-change` without another command. Respect stricter project or user limits. Only a human approves, merges and authorizes production.
+Start with the `guided-change` skill for every plain-language change request, feature, fix or refactor. Questions, research, planning and review alone stay read-only. Read the policy with `node bin/keel.mjs workflow`. Show the complete plan before approval, in chat, and change no file or branch until the user approves that exact plan. A summary alone is insufficient. Ask again on a material change. Respect stricter project or user limits. Only a human approves, merges and authorizes production.
 
 ## Required feature workflow
 

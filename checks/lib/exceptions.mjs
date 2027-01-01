@@ -114,5 +114,5 @@ export function applyExceptions(cwd, rule, files) {
  * @returns {string}
  */
 export function oldFormWarning(form, rule, reason) {
-  return `${form} used: ${reason}. This form ends with Keel 0.9: record a ${rule} exception in ${EXCEPTIONS_FILE}.`;
+  return `${form} used: ${reason}. This form ends with Keel 1.0: record a ${rule} exception in ${EXCEPTIONS_FILE}.`;
 }

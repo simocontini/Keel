@@ -1,6 +1,6 @@
 ---
 name: write-adr
-description: Write an Architecture Decision Record for a structural choice (new module, infrastructure, dependency with wide impact, schema strategy, security model, deviation from a framework MUST). Use in workflow state 2 for class L tasks.
+description: Write an Architecture Decision Record for a structural choice (new module, infrastructure, dependency with wide impact, schema strategy, security model, deviation from a framework MUST). Use in workflow state 2 for class L tasks. Not for comparing the options (use architecture-design).
 ---
 
 # Write an ADR

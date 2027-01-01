@@ -1,6 +1,6 @@
 ---
 name: debug-systematically
-description: Find the root cause before changing any code, then close the fix with a failing regression test. Use for any bug, failing test, failing lint, typecheck, Keel check or CI job, or unexpected behaviour, before proposing a fix.
+description: Find the root cause before changing any code, then close the fix with a failing regression test. Use for any bug, failing test, failing lint, typecheck, Keel check or CI job, or unexpected behaviour, before proposing a fix. Not for new behaviour (use guided-change).
 ---
 
 # Systematic debugging

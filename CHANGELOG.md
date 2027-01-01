@@ -7,6 +7,12 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ### Added
 - Short path for small changes: the new skill `small-change` shows the change, waits for a yes, writes the test first and needs no spec or plan. `keel-check` derives the class from the diff, so a large or sensitive change cannot use it. Changes to comments or visible text need no new test (ADR-0022). Migration: none. Set `shortPath.enabled` to `false` in `.framework/config.json` to keep a spec for every feature change.
+- Every skill description says when not to use it and which skill to use instead.
+
+### Changed
+- The skills of the full path state each rule once and keep rare cases in `references/`, read only when needed. A complete feature now loads about 4,800 words instead of 7,100 (ADR-0023). Migration: `keel sync` updates the skills. `AGENTS.md` belongs to the project: to shorten it too, copy the section "Change requests in an initialized project" from `node_modules/@keel/ai-framework/templates/AGENTS.md`.
+- Agents make a change to visible text or comments without asking first when the request says exactly what to change, except in `assisted` mode. They ask a missing question together with a proposal, settle small details without stopping and record them in the spec.
+- `Docs-Impact`, `Spec-Impact` and `Tests-Waiver` end with 1.0 instead of 0.9. Test reports become mandatory with 1.0 instead of 0.9.
 
 
 ## [0.8.0] - 2027-01-01

@@ -1,6 +1,6 @@
 ---
 name: refactor-complexity
-description: Bring functions over the cognitive complexity or size limits back under them without changing behaviour. Use when lint reports keel/cognitive-complexity, max-depth, max-lines-per-function or max-params, or when asked to simplify a function.
+description: Bring functions over the cognitive complexity or size limits back under them without changing behaviour. Use when lint reports keel/cognitive-complexity, max-depth, max-lines-per-function or max-params, or when asked to simplify a function. Not for changing behaviour (use guided-change) or moving modules (use architecture-design).
 ---
 
 # Refactor for complexity

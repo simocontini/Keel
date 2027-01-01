@@ -18,14 +18,20 @@ Otherwise use `guided-change`. `keel-check` derives the same class from the diff
 
 For a bug, find the cause first, and look for other code with the same cause.
 
+If the work outgrows these limits while you are doing it, stop before writing more, say so and continue with `guided-change`.
+
 ## 2. Show it and wait
-In one message give: what changes and where, the cases you will test with the expected value of each, and anything you had to assume. Show the lines themselves when they are few. Ask for a yes and **stop**. Skip the question only when `pnpm exec keel workflow` prints `"plan": "auto"`.
+In one message give: what changes and where, the cases you will test with the expected value of each, and anything you had to assume. Show the lines themselves when they are few. If something that matters is missing, ask for it and add what you would choose. Ask for a yes and **stop**.
+
+Read `pnpm exec keel workflow` first. Do it without asking, and say so, when:
+- only comments or visible text change, the request says exactly what, and `phase` is not `ask`; or
+- it prints `"plan": "auto"`.
 
 ## 3. Do it
 1. On a topic branch, write the tests, run them and see them fail for the expected reason. Take the expected values from the request, not from your code. Include limits and invalid input.
 2. Write the smallest code that passes. Keep to the layers and names of the nearby code, with JSDoc on exported functions.
 3. Add one line to `CHANGELOG.md`. If behaviour described in `docs/features/` changes, update it there.
-4. Run lint, typecheck and tests, commit, then run `pnpm exec keel-check all`. Fix the cause of every failure. If `specs` prints "Full path", stop and continue with `guided-change`.
+4. Run lint, typecheck and tests, commit, then run `pnpm exec keel-check all`. Fix the cause of every failure. If `specs` prints "Full path", continue with `guided-change`.
 
 A change to comments or visible text needs no new test.
 

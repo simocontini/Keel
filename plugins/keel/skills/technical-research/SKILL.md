@@ -1,6 +1,6 @@
 ---
 name: technical-research
-description: Resolve a concrete technical unknown from code and primary sources before selecting an approach. Use when assessing a library, platform constraint, integration or performance uncertainty.
+description: Resolve a concrete technical unknown from code and primary sources before selecting an approach. Use when assessing a library, platform constraint, integration or performance uncertainty. Not for choosing between designs that are known to work (use architecture-design).
 ---
 
 # Investigate a decision

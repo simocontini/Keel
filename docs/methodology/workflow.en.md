@@ -77,7 +77,7 @@ The `specs` check prints the class and the reason. `shortPath` in `.framework/co
 
 ## Guided changes
 
-After setup, ask for a change in plain language. For a small change the `small-change` skill shows it in one message and makes it after your yes. For the others the `guided-change` skill reads the project and prepares a proposal using `write-spec` and `plan-work`. It includes scope, risks, affected paths, ordered steps and a check for each criterion. The proposal stays in chat. You can revise or cancel it before any branch, file, generated contract or commit changes.
+After setup, ask for a change in plain language. For a small change the `small-change` skill shows it in one message and makes it after your yes. It makes a change to text or comments at once when your request says exactly what to change, except in `assisted` mode. For the others the `guided-change` skill reads the project and prepares a proposal using `write-spec` and `plan-work`. It includes scope, risks, affected paths, ordered steps and a check for each criterion. The proposal stays in chat. You can revise or cancel it before any branch, file, generated contract or commit changes.
 
 In balanced mode, approval of the current proposal starts `execute-plan` immediately. It records the plan in the feature spec, then works test first. If the agreed scope or risk changes, review the revised plan. For a long task, resume from the latest verified step and confirm approval again if the conversation was lost. Standalone planning always stops before implementation.
 

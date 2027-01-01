@@ -1,6 +1,6 @@
 ---
 name: update-dependency
-description: Update dependencies safely, one package at a time, with its changelog read, the approval entry updated and the full checks run between updates. Use when asked to upgrade, bump or patch a package, when an audit reports a vulnerable version, or when keel-check dependencies fails after a version change.
+description: Update dependencies safely, one package at a time, with its changelog read, the approval entry updated and the full checks run between updates. Use when asked to upgrade, bump or patch a package, when an audit reports a vulnerable version, or when keel-check dependencies fails after a version change. Not for adding a new package (use guided-change).
 ---
 
 # Update a dependency

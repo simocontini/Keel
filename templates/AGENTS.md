@@ -8,7 +8,12 @@
 
 ## Change requests in an initialized project
 
-For a fix, a text or a calculation in up to 3 source files of one area, without permissions, payments, data, contracts or dependencies, use the `small-change` skill alone: it needs one short approval and a test, not a spec or a plan. Start with the `guided-change` skill for every other change request, feature, fix or refactor. The rest of this section and the required feature workflow describe that full path. Questions, research, planning and review alone stay read-only. Read the policy with `pnpm exec keel workflow`. Present the proposal in chat before changing any files or branches. Show the complete plan before approval. A summary alone is insufficient. Include the revision, scope, exclusions, paths, ordered tasks, risks, rollback and a named test, command and expected result for each criterion. Execute that revision. Stop for renewed consent on a material change. By default stop and wait for the user to approve that exact plan. An approval starts `execute-plan` and then `deliver-change` without another command. Respect stricter project or user limits. Only a human approves, merges and authorizes production.
+For a fix, a text or a calculation in up to 3 source files of one area, without permissions, payments, data, contracts or dependencies, use the `small-change` skill alone: it needs one short approval and a test, not a spec or a plan. Start with the `guided-change` skill for every other change request, feature, fix or refactor: it covers the full path, with `plan-work`, `execute-plan` and `deliver-change`.
+
+- Load only the skill of the current step, and its `references/` only when it sends you there.
+- Questions, research, planning and review stay read-only. Read the policy with `pnpm exec keel workflow`.
+- Show the complete plan before approval, in chat, and change no file or branch until the user approves that exact plan. A summary alone is insufficient. Ask again on a material change.
+- Respect stricter project or user limits. Only a human approves, merges and authorizes production.
 
 ## Required feature workflow
 
