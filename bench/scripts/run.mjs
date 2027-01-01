@@ -68,6 +68,7 @@ export function checkComputer(options) {
   const { cwd, base } = createWorkspace(root, { ...options, seed });
   const outcome = measure(cwd, base, task);
   if (!outcome.typecheck || !outcome.tests) throw new Error(`The product does not pass its own checks on this computer. It is in ${cwd}.`);
+  if (outcome.hidden.total === 0) throw new Error(`The hidden tests did not run on this computer. The product is in ${cwd}.`);
   return { task: dir, outcome };
 }
 
@@ -76,7 +77,7 @@ export function checkComputer(options) {
  * @param {string} name folder in bench/tasks
  * @returns {{ dir: string, prompt: string, seed?: string, hidden: { from: string, to: string }[], mistakes: { file: string, from: string[] } }}
  */
-function readTask(name) {
+export function readTask(name) {
   const dir = path.join(BENCH, "tasks", name);
   const task = JSON.parse(fs.readFileSync(path.join(dir, "task.json"), "utf8"));
   const absolute = (file) => path.join(dir, file);

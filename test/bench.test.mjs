@@ -6,8 +6,8 @@ import { describe, it } from "node:test";
 import { claudeArguments, parseTurn, runSession } from "../bench/scripts/agent.mjs";
 import { commandLine } from "../bench/scripts/command.mjs";
 import { readOptions, totals } from "../bench/scripts/run.mjs";
-import { nextRuns, runSeries, summarize } from "../bench/scripts/series.mjs";
-import { readReport, stripKeel } from "../bench/scripts/workspace.mjs";
+import { nextRuns, repairResults, runSeries, summarize } from "../bench/scripts/series.mjs";
+import { readReport, retry, stripKeel } from "../bench/scripts/workspace.mjs";
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), "keel-bench-test-"));
 const VALID = ["--setup", "keel", "--task", "discount", "--max-usd", "2"];
@@ -94,6 +94,18 @@ describe("agent benchmark", () => {
     }
   });
 
+  it("reads the outcome from a JUnit report, whatever reporter the product configures", () => {
+    const file = path.join(temp(), "hidden.xml");
+    fs.writeFileSync(file, '<?xml version="1.0"?>\n<testsuites name="vitest tests" tests="9" failures="6" errors="1" time="1">\n<testsuite tests="9" failures="6"/></testsuites>');
+    assert.deepEqual(readReport(file), { passed: 2, total: 9 });
+  });
+
+  it("repeats a step that Windows refused for a moment, and reports a lasting error", () => {
+    let calls = 0;
+    assert.equal(retry(() => { calls += 1; if (calls < 3) throw new Error("Permission denied"); return "ok"; }, 0), "ok");
+    assert.throws(() => retry(() => { throw new Error("Permission denied"); }, 0), /Permission denied/);
+  });
+
   it("counts a missing test report as no test passed", () => {
     assert.deepEqual(readReport(path.join(temp(), "none.json")), { passed: 0, total: 0 });
   });
@@ -130,6 +142,21 @@ describe("benchmark series", () => {
     const report = runSeries(PLAN, { results: [], log: () => {}, run: () => { calls += 1; throw new Error("usage limit"); } });
     assert.equal(calls, 2);
     assert.match(report.stopped, /usage limit/);
+  });
+
+  it("measures again the saved runs without hidden results, and repeats those it cannot recover", () => {
+    const empty = (workspace) => saved("keel", "discount", { workspace, outcome: { tests: true, hidden: { passed: 0, total: 0 }, mistakes: { caught: 3, total: 3 } } });
+    const kept = [];
+    const results = repairResults([empty("/here"), empty("/gone"), saved("none", "discount")], { measure: ({ workspace }) => (workspace === "/here" ? { passed: 14, total: 14 } : null), save: (item) => kept.push(item), log: () => {} });
+    assert.deepEqual(results.map(({ outcome }) => outcome.hidden.passed), [14, 0, 9]);
+    assert.equal(kept.length, 1);
+    assert.equal(nextRuns({ ...PLAN, tasks: ["discount"] }, results).length, 2);
+  });
+
+  it("says that runs are missing when some failed", () => {
+    let calls = 0;
+    const report = runSeries({ ...PLAN, runs: 1 }, { results: [], log: () => {}, run: ({ setup, task }) => { calls += 1; if (calls === 2) throw new Error("no"); return saved(setup, task); } });
+    assert.match(report.stopped, /1 run failed/);
   });
 
   it("summarizes each setup without hiding failures", () => {

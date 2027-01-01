@@ -21,7 +21,7 @@ Prepara il prodotto e lo misura senza avviare l'agente, quindi non spende nulla.
 ```sh
 node bench/scripts/series.mjs --max-usd 30
 ```
-Esegue tre compiti con `none` e `keel`, tre volte ciascuno: 18 prove, una dopo l'altra, al massimo 5 dollari l'una. Il limite vale per tutta la serie. Puoi fermarla con Ctrl+C quando vuoi e ripetere il comando: le prove finite non si rifanno. Dopo due prove fallite di seguito, per esempio perché la quota del piano è esaurita, si ferma da sola. `--report` mostra i risultati raccolti finora.
+Esegue tre compiti con `none` e `keel`, tre volte ciascuno: 18 prove, una dopo l'altra, al massimo 5 dollari l'una. Il limite vale per tutta la serie. Puoi fermarla con Ctrl+C quando vuoi e ripetere il comando: le prove finite non si rifanno. Dopo due prove fallite di seguito, per esempio perché la quota del piano è esaurita, si ferma da sola. `--report` mostra i risultati raccolti finora. Entrambi misurano prima di nuovo, senza l'agente, le prove salvate a cui mancano i risultati nascosti.
 
 | Compito | Che cosa chiede | Che cosa può mostrare |
 |---|---|---|
