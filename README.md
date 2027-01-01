@@ -110,4 +110,4 @@ pnpm run lint
 pnpm run test
 node bin/keel-check.mjs all --base origin/main
 ```
-Rules for changing the framework: [AGENTS.md](AGENTS.md).
+Rules for changing the framework: [AGENTS.md](AGENTS.md). To publish a version: [release guide](docs/releasing.en.md).

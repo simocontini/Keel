@@ -92,7 +92,7 @@ describe("release prepare", () => {
 const ready = (...overrides) => [
   ...overrides,
   [/^git rev-parse/, SHA],
-  [/check-runs/, JSON.stringify([{ name: "verify", status: "completed", conclusion: "success" }, { name: "Fresh consumer smoke", status: "completed", conclusion: "success" }, { name: "gates", status: "completed", conclusion: "skipped" }])],
+  [/check-runs/, JSON.stringify([{ name: "verify", status: "completed", conclusion: "success" }, { name: "Fresh consumer smoke", status: "completed", conclusion: "success" }, { name: "gates", status: "completed", conclusion: "failure" }])],
   [/^gh api .*releases\/tags/, { stderr: "gh: Not Found (HTTP 404)" }],
 ];
 const TAG = new RegExp(`ls-remote .*v${CURRENT.replaceAll(".", "\\.")}`, "u");
@@ -164,6 +164,7 @@ function starter() {
     "package.json": JSON.stringify({ devDependencies: { "@keel/ai-framework": spec, eslint: "^9.0.0", typescript: "~5.9.3" } }, null, 2),
     ".framework/approved-dependencies.json": JSON.stringify({ dependencies: [{ name: "@keel/ai-framework", section: "devDependencies", spec, reason: "Use the official Keel v1.0.0 tag.", approvedBy: "@simocontini", date: "2026-01-01" }] }),
     "README.md": "[Keel v1.0.0](https://github.com/simocontini/Keel/releases/tag/v1.0.0)\nplugin 1.0.0, not 11.0.0\n",
+    "AGENTS.md": "Framework v1.0.0. Use the skills.\n",
     "CHANGELOG.md": "# Changelog\n\n## [Unreleased]\n\n### Changed\n- Framework on v1.0.0.\n",
   };
   for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, file), text);
@@ -179,6 +180,7 @@ describe("release starter", () => {
     assert.deepEqual(approvals.map(({ name, spec, date }) => [name, spec, date]), [["@keel/ai-framework", manifest["@keel/ai-framework"], "2030-01-02"], ["eslint", "^10.0.0", "2030-01-02"]]);
     assert.match(approvals[0].reason, /v2\.0\.0/);
     assert.equal(changes["README.md"], "[Keel v2.0.0](https://github.com/simocontini/Keel/releases/tag/v2.0.0)\nplugin 2.0.0, not 11.0.0\n");
+    assert.match(changes["AGENTS.md"], /^Framework v2\.0\.0\. Use/);
     assert.match(changes["CHANGELOG.md"], /### Changed\n- Framework on \[Keel v2\.0\.0\].*\n- Framework on v1\.0\.0\./);
   });
 
