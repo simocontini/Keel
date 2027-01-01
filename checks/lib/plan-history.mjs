@@ -56,7 +56,7 @@ function readPlan(context, file, required) {
   if (!required && !history.some((entry) => entry.active)) return null;
   const text = showFile("HEAD", file, cwd);
   if (!text || !readAgreement(text).active) return { files: [], warnings: [], errors: ["Missing the complete Plan. Restore it or migrate the legacy spec."] };
-  const plan = inspectPlan(text, cwd);
+  const plan = inspectPlan(text, cwd, context.measured);
   checkHistory(history, plan.errors);
   return { ...plan, warnings: [] };
 }
@@ -74,12 +74,22 @@ function checkPaths(cwd, paths, allowed, errors) {
 }
 
 /**
+ * Lists the feature documents with a plan that the branch touches.
+ * @param {{ cwd: string, base: string, specsDir: string }} context repository, base and specs folder
+ * @returns {string[]}
+ */
+export function changedPlans({ cwd, base, specsDir }) {
+  const start = git(["merge-base", base, "HEAD"], cwd);
+  return [...planFiles({ cwd, start, specsDir }, [], [])].filter((file) => readAgreement(showFile("HEAD", file, cwd) ?? "").active);
+}
+
+/**
  * Validate recorded plans and exact changed paths, including deletions and both sides of renames.
  * Notes and warnings tell the reviewer which agreement applies and what changed after the work began.
  */
-export function checkPlans({ cwd, base, specsDir }, paths, scope) {
+export function checkPlans({ cwd, base, specsDir, measured }, paths, scope) {
   const start = git(["merge-base", base, "HEAD"], cwd);
-  const context = { cwd, start, specsDir };
+  const context = { cwd, start, specsDir, measured };
   const initialized = showFile(start, ".framework/project.json", cwd) !== null;
   const features = new Map([...scope].map(([name, paths]) => [`${specsDir}/${name}.md`, paths]));
   const allowed = new Set();

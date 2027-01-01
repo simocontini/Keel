@@ -135,7 +135,7 @@ export function checkSpecs({ cwd, base, config }) {
     .map((file) => `${file} has no list item under an "Acceptance criteria" heading (TST-2).`);
   const paths = git(["diff", "--no-renames", "--name-only", "-z", `${base}...HEAD`], cwd, false).split("\0").filter(Boolean).filter(applies);
   const scope = touchedFeatures(paths, config.specs);
-  const plans = checkPlans({ cwd, base, specsDir }, paths, scope);
+  const plans = checkPlans({ cwd, base, specsDir, measured: config.tests.requireResults }, paths, scope);
   specErrors.push(...plans.errors);
   result.warnings.push(...plans.warnings);
   result.notes.push(...plans.notes);
