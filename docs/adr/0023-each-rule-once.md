@@ -1,6 +1,6 @@
 # 0023 — Each rule once, rare cases on demand
 
-**Status** Proposed · 2027-01-01
+**Status** Accepted · 2027-01-01 · **Deciders:** @simocontini
 
 ## Context
 A complete feature made an agent read eleven skills, about 7,100 words. The same rules came back in several of them: how to find the base branch in three, what a complete plan contains in three, the order of review, docs and checks in four. Repetition costs context that a large project needs for its own code, and two copies can disagree. Tests protected single sentences, so a rewrite either kept the text or lost rules unnoticed.

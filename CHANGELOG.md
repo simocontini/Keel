@@ -5,6 +5,8 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
 ### Added
 - Short path for small changes: the new skill `small-change` shows the change, waits for a yes, writes the test first and needs no spec or plan. `keel-check` derives the class from the diff, so a large or sensitive change cannot use it. Changes to comments or visible text need no new test (ADR-0022). Migration: none. Set `shortPath.enabled` to `false` in `.framework/config.json` to keep a spec for every feature change.
 - Every skill description says when not to use it and which skill to use instead.
