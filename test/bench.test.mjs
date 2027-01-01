@@ -76,7 +76,7 @@ describe("agent benchmark", () => {
 
   it("quotes arguments for the Windows shell, where pnpm and claude are batch files", () => {
     assert.deepEqual(commandLine("pnpm", ["run", "test"], "linux"), { command: "pnpm", args: ["run", "test"], shell: false });
-    assert.deepEqual(commandLine("pnpm", ["--name", "Demo shop", "C:\\a b\\c"], "win32"), { command: '"pnpm" "--name" "Demo shop" "C:\\a b\\c"', args: [], shell: true });
+    assert.deepEqual(commandLine("pnpm", ["--name", "Demo shop", "C:\\a b\\c"], "win32"), { command: 'pnpm --name "Demo shop" "C:\\a b\\c"', args: [], shell: true });
     for (const unsafe of ['a"b', "50%", "a\nb"]) assert.throws(() => commandLine("pnpm", [unsafe], "win32"), /Windows/);
   });
 

@@ -16,7 +16,9 @@ export function commandLine(command, args, platform = process.platform) {
   if (platform !== "win32") return { command, args, shell: false };
   const unsafe = [command, ...args].find((part) => /["%\r\n]/u.test(part));
   if (unsafe !== undefined) throw new Error(`This argument cannot be passed safely on Windows: ${unsafe}`);
-  return { command: [command, ...args].map((part) => `"${part}"`).join(" "), args: [], shell: true };
+  // A batch file found through PATH with a quoted name looks for its own files in the working folder.
+  const quote = (part) => (/^[\w@+=:,./\\-]+$/u.test(part) ? part : `"${part}"`);
+  return { command: [command, ...args].map(quote).join(" "), args: [], shell: true };
 }
 
 /**
