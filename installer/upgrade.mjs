@@ -91,7 +91,7 @@ export function listNotCreated(plan, { projectRoot, history, lock }) {
  * @param {string} projectRoot project root
  * @returns {string[]}
  */
-function approvalSteps(projectRoot) {
+export function approvalSteps(projectRoot) {
   const approvals = readText(path.join(projectRoot, APPROVALS_FILE));
   const manifest = JSON.parse(readText(path.join(projectRoot, "package.json")) ?? "{}");
   const spec = manifest.devDependencies?.[PACKAGE] ?? manifest.dependencies?.[PACKAGE];
