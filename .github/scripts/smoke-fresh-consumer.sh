@@ -186,6 +186,11 @@ pnpm install --lockfile-only --no-frozen-lockfile
 pnpm install --frozen-lockfile
 git add -- .
 git commit --quiet -m "chore: bootstrap Smoke console"
+pnpm exec keel status 2>&1 | tee "$scratch/status.txt"
+if grep -F 'is no longer maintained' "$scratch/status.txt"; then
+  printf '%s\n' "Keel installs a dependency that its authors no longer maintain." >&2
+  exit 1
+fi
 pnpm run typecheck
 pnpm run lint
 pnpm run test

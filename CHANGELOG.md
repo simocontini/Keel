@@ -8,6 +8,12 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 ### Added
 - After an upgrade `keel sync` lists what is left to do by hand: the approval of the new version, the migration steps of every release in between, your files that have a newer template and the plugin commands. `keel sync --dry-run --from <version>` shows the list again (ADR-0024).
 - [What stays stable](docs/stability.en.md) lists the commands, checks, settings and files you can rely on, and what a release may change.
+- `keel status` looks for problems around the project and prints what to do under each one: old Node.js, a pnpm other than the one the project pins, direct dependencies that their authors no longer maintain, a Keel version nobody approved, and texts left from the starter. These warnings do not change the exit code. Migration (optional): run `keel status` and follow it.
+- `keel bootstrap` writes a README for the product in place of the starter's.
+
+### Changed
+- Every message of `keel status` and `keel-check adapters` names the command or the file that solves it.
+- `web-vite-shadcn` installs `tw-animate-css` 1.5.0, because earlier versions are no longer maintained. Migration: in an existing web app run `pnpm --filter <web app> add tw-animate-css@1.5.0` and update its approval entry.
 
 ### Fixed
 - `keel status` and `keel-check adapters` no longer fail for a project-owned file added to Keel after the project was created. `keel sync` names it instead.

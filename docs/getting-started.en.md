@@ -63,6 +63,8 @@ pnpm exec keel bootstrap --name "Acme console" --summary "Back office for Acme o
 | `--owner` | GitHub user or team written in `.github/CODEOWNERS`, such as `@your-name` or `@your-org/tech-leads` | placeholder, reported by `keel status` |
 | `--tools`, `--dry-run`, `--force` | as for `keel init`; `--force` replaces an existing project file and keeps a `brand.css` edited since the last bootstrap | |
 
+`keel status` tells you what is wrong and, under each problem, what to do: version of Node.js and pnpm, dependencies that are no longer maintained, approvals, code owners, texts left from the starter. Run it when you join a project or when something does not start. With `--remote` it also reads the rules on GitHub.
+
 `keel status` warns while the project file is missing, and `keel-check project`
 fails when the file does not follow the schema or points to missing files. In the starter, `project.required` is
 true in `.framework/config.json`, so the check also fails while the file is missing.

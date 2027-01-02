@@ -95,6 +95,6 @@ export function verify(projectRoot) {
   const settings = normalizeOptions(lock);
   const plan = buildPlan({ frameworkRoot: FRAMEWORK_ROOT, projectRoot, ...settings, version: FRAMEWORK_VERSION });
   const errors = verifyPlan(plan, { projectRoot, lockedPaths: Object.keys(lock.managed ?? {}), notCreated: lock.notCreated });
-  if (lock.framework !== FRAMEWORK_VERSION) errors.unshift(`Installed with framework ${lock.framework}, running ${FRAMEWORK_VERSION}.`);
-  return errors.length > 0 ? [...errors, "Run 'keel sync' for managed files. Restore missing project-owned files explicitly."] : [];
+  if (lock.framework !== FRAMEWORK_VERSION) errors.unshift(`Installed with framework ${lock.framework}, running ${FRAMEWORK_VERSION}. Run 'keel sync'.`);
+  return errors;
 }

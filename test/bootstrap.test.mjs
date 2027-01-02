@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { checkProject } from "../checks/index.mjs";
-import { blueprintsForDesign, bootstrapProject, isBootstrapped, STARTER_NAME, STARTER_TEST_SCRIPT, toPackageName } from "../installer/bootstrap.mjs";
+import { blueprintsForDesign, bootstrapProject, isBootstrapped, STARTER_TEST_SCRIPT, toPackageName } from "../installer/bootstrap.mjs";
+import { STARTER_NAME } from "../installer/diagnosis.mjs";
 import { FRAMEWORK_VERSION, readLock, verify } from "../installer/index.mjs";
 import { buildProjectSettings, DEFAULT_ACCENT, PROJECT_FILE, readProjectSettings, validateProjectSettings } from "../installer/project.mjs";
 

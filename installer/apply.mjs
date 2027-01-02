@@ -165,9 +165,12 @@ export function applyPlan(plan, { projectRoot, force = false, dryRun = false, lo
  * @returns {string | null} error, or null when the file is as expected
  */
 function entryError(entry, current) {
-  if (current === null) return entry.removable || entry.layout ? null : `Missing ${entry.path}`;
-  if (entry.kind === "managed" && current !== entry.content) return `${entry.path} differs from the framework version (edited locally or framework upgraded)`;
-  if (entry.kind === "json" && !containsJson(JSON.parse(current), entry.fragment)) return `${entry.path} lacks the framework settings`;
+  if (current === null) {
+    if (entry.removable || entry.layout) return null;
+    return `Missing ${entry.path}. ${entry.source ? `Restore it from Git or copy node_modules/@keel/ai-framework/${entry.source}.` : "Run 'keel sync'."}`;
+  }
+  if (entry.kind === "managed" && current !== entry.content) return `${entry.path} differs from the framework version (edited locally or framework upgraded). Run 'keel sync'.`;
+  if (entry.kind === "json" && !containsJson(JSON.parse(current), entry.fragment)) return `${entry.path} lacks the framework settings. Run 'keel sync'.`;
   if (entry.kind === "adapter" && normalizePointer(current) !== normalizePointer(entry.content)) return `${entry.path} must only point to AGENTS.md. Move local instructions there. Expected content: ${entry.content.trim()}`;
   return null;
 }
@@ -185,6 +188,6 @@ export function verifyPlan(plan, { projectRoot, lockedPaths, notCreated = [] }) 
     return isDeclined(entry, current) ? null : entryError(entry, current);
   }).filter((error) => error !== null);
   const expected = new Set(plan.filter((entry) => ["managed", "adapter"].includes(entry.kind)).map((entry) => entry.path));
-  const stale = lockedPaths.filter((file) => !expected.has(file)).map((file) => `${file} is no longer part of the framework: remove it`);
+  const stale = lockedPaths.filter((file) => !expected.has(file)).map((file) => `${file} is no longer part of the framework. Run 'keel sync' to remove it.`);
   return [...errors, ...stale];
 }

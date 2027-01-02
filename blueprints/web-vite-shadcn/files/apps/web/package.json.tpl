@@ -30,7 +30,7 @@
     "jsdom": "31.0.1",
     "shadcn": "4.24.1",
     "tailwindcss": "4.3.5",
-    "tw-animate-css": "1.4.0",
+    "tw-animate-css": "1.5.0",
     "vite": "8.4.2",
     "vitest": "5.1.2"
   }

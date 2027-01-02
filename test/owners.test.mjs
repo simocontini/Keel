@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { bootstrapProject, STARTER_NAME } from "../installer/bootstrap.mjs";
+import { bootstrapProject } from "../installer/bootstrap.mjs";
+import { STARTER_NAME } from "../installer/diagnosis.mjs";
 import { readProjectSettings } from "../installer/project.mjs";
 
 const BIN = path.resolve(import.meta.dirname, "../bin/keel.mjs");

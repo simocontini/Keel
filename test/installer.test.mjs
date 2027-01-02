@@ -218,7 +218,7 @@ describe("keel init", () => {
     install(dir, { tools: ["claude", "codex"] });
     const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
     assert.equal(status.status, 0, status.stderr);
-    const skillWarnings = status.stderr.split("\n").filter((line) => line && !line.includes(".framework/project.json"));
+    const skillWarnings = status.stderr.split("\n").filter((line) => line.startsWith("  i "));
     assert.deepEqual(skillWarnings, []);
   });
 

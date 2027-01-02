@@ -12,10 +12,8 @@ import { applyBrand, applyLanguage, applyProductName } from "./brand.mjs";
 import { readText } from "./files.mjs";
 import { BLUEPRINTS, FRAMEWORK_ROOT, FRAMEWORK_VERSION, install, readLock } from "./index.mjs";
 import { applyOwner } from "./owners.mjs";
+import { STARTER_NAME, STARTER_README } from "./diagnosis.mjs";
 import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjectSettings, writeProjectSettings } from "./project.mjs";
-
-/** Package name of the starter template repository; the bootstrap renames it after the product. */
-export const STARTER_NAME = "keel-starter";
 
 /**
  * Placeholder `test` script of the starter template, which has no code to test before the
@@ -88,14 +86,24 @@ export function productChangelog(productName) {
 }
 
 /**
+ * Writes the first README of a product in place of the starter's.
+ * @param {{ name: string, summary: string }} product product section of the settings
+ * @returns {string} README.md text
+ */
+export function productReadme({ name, summary }) {
+  const commands = ["pnpm install", "pnpm run test", "pnpm run build", "pnpm exec keel status"];
+  return [`# ${name}`, "", summary, "", "## Start", "```sh", ...commands, "```", "", "Rules for people and agents: [AGENTS.md](AGENTS.md).", ""].join("\n");
+}
+
+/**
  * Renames a project still named after the starter: package name, AGENTS.md title and, on the
- * first bootstrap only, a fresh CHANGELOG.md. Also drops the starter's placeholder test script.
+ * first bootstrap only, a fresh CHANGELOG.md and README.md. Also drops the starter's placeholder test script.
  * @param {string} projectRoot project root
- * @param {string} productName product name from the answers
+ * @param {{ name: string, summary: string }} product product section of the settings
  * @param {{ dryRun: boolean, firstRun: boolean }} options report without writing; no earlier bootstrap
  * @returns {{ path: string, action: string }[]}
  */
-function renameStarter(projectRoot, productName, { dryRun, firstRun }) {
+function renameStarter(projectRoot, product, { dryRun, firstRun }) {
   const manifestFile = path.join(projectRoot, "package.json");
   const manifest = JSON.parse(readText(manifestFile) ?? "{}");
   if (manifest.name !== STARTER_NAME) return [];
@@ -103,12 +111,15 @@ function renameStarter(projectRoot, productName, { dryRun, firstRun }) {
   if (firstRun) log.push({ path: "CHANGELOG.md", action: "updated" });
   const agentsFile = path.join(projectRoot, "AGENTS.md");
   const agents = readText(agentsFile);
+  const hasStarterReadme = firstRun && readText(path.join(projectRoot, "README.md"))?.replaceAll("\r\n", "\n").startsWith(STARTER_README);
+  if (hasStarterReadme) log.push({ path: "README.md", action: "updated" });
   const title = `# AGENTS.md — ${STARTER_NAME}\n`;
   if (agents?.startsWith(title)) log.push({ path: "AGENTS.md", action: "updated" });
   if (dryRun) return log;
-  fs.writeFileSync(manifestFile, `${JSON.stringify({ ...withoutPlaceholderTest(manifest), name: toPackageName(productName) }, null, 2)}\n`);
-  if (agents?.startsWith(title)) fs.writeFileSync(agentsFile, `# AGENTS.md — ${productName}\n${agents.slice(title.length)}`);
-  if (firstRun) fs.writeFileSync(path.join(projectRoot, "CHANGELOG.md"), productChangelog(productName));
+  fs.writeFileSync(manifestFile, `${JSON.stringify({ ...withoutPlaceholderTest(manifest), name: toPackageName(product.name) }, null, 2)}\n`);
+  if (agents?.startsWith(title)) fs.writeFileSync(agentsFile, `# AGENTS.md — ${product.name}\n${agents.slice(title.length)}`);
+  if (firstRun) fs.writeFileSync(path.join(projectRoot, "CHANGELOG.md"), productChangelog(product.name));
+  if (hasStarterReadme) fs.writeFileSync(path.join(projectRoot, "README.md"), productReadme(product));
   return log;
 }
 
@@ -172,7 +183,7 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   const settings = buildProjectSettings({ ...answers, owner: answers.owner ?? previous?.owner }, { version: FRAMEWORK_VERSION, now });
   const errors = validateProjectSettings(settings);
   if (errors.length > 0) throw new Error(`Invalid bootstrap answers:\n- ${errors.join("\n- ")}`);
-  const renamed = renameStarter(projectRoot, settings.product.name, { dryRun, firstRun });
+  const renamed = renameStarter(projectRoot, settings.product, { dryRun, firstRun });
   const blueprints = blueprintsForDesign(settings.design.system);
   const log = installForBootstrap(projectRoot, blueprints, { tools, dryRun });
   const owners = applyOwner(projectRoot, { owner: settings.owner, previousOwner: previous?.owner, dryRun });

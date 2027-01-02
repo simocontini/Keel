@@ -12,7 +12,7 @@
  *   keel sync [--dry-run] [--from <version>]   rewrite managed files from the installed framework version and, after an
  *                              upgrade, list what to do by hand; --from lists it again from that version
  *   keel workflow [ready [--base <ref>]]   print the policy or run local verification on a clean commit
- *   keel status [--remote]      show installed version, tools and drift; --remote also reads the rules on GitHub
+ *   keel status [--remote]      show version, drift and problems with their fix; --remote also reads the rules on GitHub
  *   keel protect [--yes]        show the GitHub rules main needs for workflow.review; --yes applies them
  *   keel codegen [--check]      generate or verify OpenAPI artifacts
  *   keel mutation [--base <ref>]   alter the changed calculations and report what no test notices; never fails for it
@@ -24,13 +24,10 @@
  */
 import { spawnSync } from "node:child_process";
 import process from "node:process";
-import { recommendedSkillWarnings } from "../installer/recommended-skills.mjs";
-import { bootstrapProject, isBootstrapped } from "../installer/bootstrap.mjs";
+import { bootstrapProject } from "../installer/bootstrap.mjs";
 import { createFromStarter, NEXT_STEPS, STARTER_REPO } from "../installer/create.mjs";
-import { inspectLayout } from "../installer/layout.mjs";
-import { ownerNotice } from "../installer/owners.mjs";
-import { pendingDesignNotice, PROJECT_FILE, readProjectSettings } from "../installer/project.mjs";
-import { FRAMEWORK_VERSION, install, listBlueprints, listUpgradeSteps, readLock, verify } from "../installer/index.mjs";
+import { FRAMEWORK_VERSION, install, listBlueprints, listUpgradeSteps, readLock } from "../installer/index.mjs";
+import { runRemoteStatus, runStatus } from "./status.mjs";
 
 /**
  * Parses CLI flags of the form --name value and --flag.
@@ -200,43 +197,6 @@ function runAdd(cwd, names, flags) {
 function runListBlueprints() {
   for (const { name, description } of listBlueprints()) console.log(`${name.padEnd(24)} ${description}`);
   return 0;
-}
-
-/**
- * Runs `status`.
- * @param {string} cwd project root
- * @returns {number}
- */
-function runStatus(cwd) {
-  const lock = readLock(cwd);
-  if (lock === null) {
-    console.log("Framework not installed.");
-    return 1;
-  }
-  console.log(`Installed ${lock.framework} (running ${FRAMEWORK_VERSION}), profile ${lock.profile}, tools ${lock.tools.join(", ")}, gates ${lock.gates ? "on" : "off"}.`);
-  for (const notice of recommendedSkillWarnings(cwd, lock.tools)) console.warn(`  i ${notice}`);
-  const settings = readProjectSettings(cwd);
-  if (!isBootstrapped(settings)) console.warn(`  ! ${PROJECT_FILE} is missing: run the bootstrap-mvp skill before product work.`);
-  const notices = [pendingDesignNotice(settings), isBootstrapped(settings) ? ownerNotice(cwd, settings) : null];
-  for (const notice of notices.filter(Boolean)) console.warn(`  ! ${notice}`);
-  const layout = inspectLayout(cwd, lock.profile);
-  for (const directory of layout.unexpected) console.log(`  ! Unexpected layer ${directory}`);
-  const errors = [...verify(cwd), ...layout.missing.map((directory) => `Missing directory ${directory}. Run 'keel init' to create the layout.`)];
-  for (const error of errors) console.log(`  ✗ ${error}`);
-  if (errors.length === 0) console.log("In sync.");
-  return errors.length === 0 ? 0 : 1;
-}
-
-/**
- * Runs `status --remote`: the local status, then the rules of the default branch on GitHub.
- * @param {string} cwd project root
- * @returns {Promise<number>} exit status
- */
-async function runRemoteStatus(cwd) {
-  const local = runStatus(cwd);
-  const { gaps } = (await import("./protect.mjs")).reportProtection(cwd);
-  if (gaps.length > 0) console.log("Run 'keel protect' to see the rules to apply.");
-  return Math.max(local, gaps.length === 0 ? 0 : 1);
 }
 
 /**
