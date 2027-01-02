@@ -149,18 +149,22 @@ Lint errors on legacy code: do **not** disable rules. Fix them (skill `refactor-
 path-scoped exception in `eslint.config.mjs` backed by an ADR with an expiry date.
 
 ## 5. Upgrade
+On a branch:
 ```
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y.Z"
-pnpm exec keel sync        # rewrites managed files; owned files untouched
-pnpm exec keel status
+pnpm add -Dw "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y.Z"
+pnpm exec keel sync
 ```
-Then, in a terminal (not at the Claude Code prompt), refresh the plugins to the pinned tag:
-`claude plugin marketplace update keel`, then `claude plugin update keel@keel` and
-`claude plugin update keel-guard@keel` (before Claude Code 2.1.281, add `--scope` with the scope you installed it in: `user`, `project` or `local`). Restart Claude Code, or run `/reload-plugins` in it.
-Read the framework `CHANGELOG.md` before updating. The installed package supplies
-the new ESLint preset and checks. `keel sync` refreshes the managed rules, skills
-and tool adapters. Update the framework spec in `.framework/approved-dependencies.json`
-to the value now in `package.json` (pnpm may shorten it to `github:simocontini/Keel#vX.Y.Z`), or the `dependencies` check fails (DEP-1). Review and commit the diff.
+Leave out `w` when the project has no `pnpm-workspace.yaml`.
+
+`keel sync` rewrites the managed files (rules, skills, tool adapters) and leaves yours alone. Then it lists, for every release you skip, what is left to do by hand:
+- the approval of the new version in `.framework/approved-dependencies.json` (DEP-1);
+- the migration steps, with the optional ones at the end;
+- your files that have a newer template, such as `AGENTS.md`;
+- the commands for the Claude Code plugins (before Claude Code 2.1.281, add `--scope` with the scope you installed them in: `user`, `project` or `local`).
+
+Follow the list from the top, or give it to your agent. To read it again run `pnpm exec keel sync --dry-run --from <previous version>`. Finish with `pnpm exec keel status` and the checks, then open the pull request.
+
+The names you can rely on across releases are in [What stays stable](stability.en.md).
 
 For a security fix in an already copied blueprint, install the new version into
 a temporary project with the same blueprint. Compare the affected files, port

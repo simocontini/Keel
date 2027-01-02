@@ -17,7 +17,7 @@ const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), "keel-release-"));
 /** Copies the files a release touches, so the real texts are tested without changing them. */
 function checkout() {
   const dir = temporary();
-  const files = ["package.json", ".claude-plugin", "plugins/keel/.claude-plugin", "plugins/keel-guard/.claude-plugin", "README.md", "README.it.md", "CHANGELOG.md", "docs/getting-started.en.md", "docs/getting-started.it.md", "docs/releases", "templates/package.json.tpl"];
+  const files = ["package.json", ".claude-plugin", "plugins/keel/.claude-plugin", "plugins/keel-guard/.claude-plugin", "README.md", "README.it.md", "CHANGELOG.md", "docs/getting-started.en.md", "docs/getting-started.it.md", "docs/releases", "templates/package.json.tpl", "installer/template-history.json"];
   for (const file of files) fs.cpSync(path.join(ROOT, file), path.join(dir, file), { recursive: true });
   const changelog = path.join(dir, "CHANGELOG.md");
   fs.writeFileSync(changelog, fs.readFileSync(changelog, "utf8").replace(/^## \[Unreleased\]\n/mu, "## [Unreleased]\n\n### Fixed\n- Something.\n"));

@@ -10,7 +10,7 @@ For the maintainer. A release is one script, run in four steps with your own `gi
    node .github/scripts/release.mjs prepare 0.7.0 --yes
    ```
 
-   It writes the version in the manifests, the plugins, the install commands and the changelog, and creates the outline of the release notes. Replace every `TODO`, add the release to the roadmap of both READMEs, then open the pull request.
+   It writes the version in the manifests, the plugins, the install commands and the changelog, and creates the outline of the release notes. It also records which templates changed since the last release. Every changelog entry that asks the user for something ends with `Migration: …`, or `Migration (optional): …`: `keel sync` prints that text. Replace every `TODO`, add the release to the roadmap of both READMEs, then open the pull request.
 
 2. **Publish.** Merge the pull request, wait for the CI of `main`, then:
 

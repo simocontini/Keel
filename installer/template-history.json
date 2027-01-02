@@ -1,0 +1,1032 @@
+{
+ "templates/AGENTS.md": {
+  "sha": "ca530b9f2cfa",
+  "added": "0.4.0",
+  "changed": "0.9.0"
+ },
+ "templates/CHANGELOG.md": {
+  "sha": "9c6f79e5cb7e",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "templates/adr/0000-template.md": {
+  "sha": "a526652ccf57",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "templates/docs/features/_template.md": {
+  "sha": "60c1887a4c88",
+  "added": "0.4.0",
+  "changed": "0.8.0"
+ },
+ "templates/docs/glossary.md": {
+  "sha": "251e278a47d4",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "templates/eslint.config.mjs.tpl": {
+  "sha": "4afd8c2f636b",
+  "added": "0.7.0",
+  "changed": "0.7.0"
+ },
+ "templates/framework/action-pins.json": {
+  "sha": "7ea8ca1cfe81",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "templates/framework/approved-dependencies.json": {
+  "sha": "9736ab41765f",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "templates/framework/config.json": {
+  "sha": "4d376b375da2",
+  "added": "0.4.0",
+  "changed": "0.8.0"
+ },
+ "templates/framework/tooling/install-oasdiff.sh": {
+  "sha": "fe530ac57faf",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "templates/github/CODEOWNERS": {
+  "sha": "f2b4e0d5176b",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "templates/github/pull_request_template.md": {
+  "sha": "702bc79bba00",
+  "added": "0.4.0",
+  "changed": "0.8.0"
+ },
+ "templates/github/workflows/ci.yml": {
+  "sha": "a89da760449a",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "templates/github/workflows/keel-gates.yml": {
+  "sha": "4ed10ebafe9d",
+  "added": "0.7.0",
+  "changed": "0.7.0"
+ },
+ "templates/package.json.tpl": {
+  "sha": "81f086c74848",
+  "added": "0.4.0",
+  "changed": "0.7.0"
+ },
+ "templates/tsconfig.json": {
+  "sha": "82035b271519",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/ci-contract-db/files/.github/workflows/contract-and-db.yml": {
+  "sha": "dc63f72694e8",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/devcontainer/files/.devcontainer/Dockerfile": {
+  "sha": "902f65ceed74",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/devcontainer/files/.devcontainer/devcontainer.json": {
+  "sha": "e5238ce24e96",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/devcontainer/files/.devcontainer/docker-compose.yml": {
+  "sha": "01a045c385f1",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/devcontainer/files/.env.example": {
+  "sha": "4a0b625f1303",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/iac-adr/files/docs/adr/0001-production-platform.md": {
+  "sha": "e7e132eebe78",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/iac-adr/files/infra/README.md": {
+  "sha": "f8f22f63ec17",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/AppShell.tsx": {
+  "sha": "11c948147e6f",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/AssistantInsight.tsx": {
+  "sha": "aca1b5304fee",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Avatar.tsx": {
+  "sha": "baf31ebe9f29",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Banner.tsx": {
+  "sha": "c2bd83501bdc",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/BulkActionBar.tsx": {
+  "sha": "d7238ef88ae5",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Button.tsx": {
+  "sha": "0941a41ce682",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Checkbox.tsx": {
+  "sha": "d71c32c73fcf",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/ContextSwitcher.tsx": {
+  "sha": "31dfd25ad5b8",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/DataTable.tsx": {
+  "sha": "7d1abc9925f2",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/DescriptionList.tsx": {
+  "sha": "5758a657ab10",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Dialog.tsx": {
+  "sha": "0e3add96db00",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Drawer.tsx": {
+  "sha": "d26e90852490",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/EmptyState.tsx": {
+  "sha": "282c844e3144",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/FormField.tsx": {
+  "sha": "389ba0796263",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Icon.tsx": {
+  "sha": "8662e3d3af67",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/IconButton.tsx": {
+  "sha": "d63f7a6c2fc6",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Kbd.tsx": {
+  "sha": "4d8289383fd5",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/KpiStrip.tsx": {
+  "sha": "c2be932458a5",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Menu.tsx": {
+  "sha": "6ea20c4aaf1a",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/PageHeader.tsx": {
+  "sha": "826c3881a483",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Pagination.tsx": {
+  "sha": "a17443d9be91",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/ProfileMenu.tsx": {
+  "sha": "79c38f421394",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/RadioGroup.tsx": {
+  "sha": "ebe8a607780b",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/SearchField.tsx": {
+  "sha": "91b85baf253e",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/SegmentedControl.tsx": {
+  "sha": "9a6a1cb0627d",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Sidebar.tsx": {
+  "sha": "18d380ade3ba",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Skeleton.tsx": {
+  "sha": "3d93a6c26a48",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/SortMenu.tsx": {
+  "sha": "a0f1307e3340",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Spinner.tsx": {
+  "sha": "0c2fc6c84c33",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/StatusBadge.tsx": {
+  "sha": "c7014705d9ad",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Switch.tsx": {
+  "sha": "ad9fc1e1b070",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Tabs.tsx": {
+  "sha": "b7acad896ade",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Toast.tsx": {
+  "sha": "3d8a1d50a6bd",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Tooltip.tsx": {
+  "sha": "512b55c3660a",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/Topbar.tsx": {
+  "sha": "4062a01d27f2",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/admin-ui.css": {
+  "sha": "88a601187b3f",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/catalog.test.tsx": {
+  "sha": "9a322e39ccfc",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/components.test.tsx": {
+  "sha": "49f81172dd64",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/context-filter.ts": {
+  "sha": "b9e3bfa63d83",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/data-table-selection.ts": {
+  "sha": "89469213e2d5",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/interactions.test.tsx": {
+  "sha": "a40ecd268d33",
+  "added": "0.6.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/messages.ts": {
+  "sha": "baa79cb73024",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/return-focus.ts": {
+  "sha": "42a13d705df5",
+  "added": "0.6.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/rules.test.ts": {
+  "sha": "5d2db9af1ecf",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/toast-queue.ts": {
+  "sha": "c2e6927227c2",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/apps/web/src/shared/ui/types.ts": {
+  "sha": "ec1f4a057c5b",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/README.md": {
+  "sha": "53d5ca66b543",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/AppShell.md": {
+  "sha": "011e7edf1ee0",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/AssistantInsight.md": {
+  "sha": "ff78ec28e706",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Banner.md": {
+  "sha": "21c177d2c224",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/BulkActionBar.md": {
+  "sha": "4d97057d0c29",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Button.md": {
+  "sha": "09698a02a3c6",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Checkbox.md": {
+  "sha": "ff91836f9618",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/ContextSwitcher.md": {
+  "sha": "652e0072652e",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/DataTable.md": {
+  "sha": "10eb635067d5",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/DescriptionList.md": {
+  "sha": "8cbafa90f263",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Dialog.md": {
+  "sha": "34576db6d685",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Drawer.md": {
+  "sha": "cae48e0745df",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/EmptyState.md": {
+  "sha": "ef24a0c5546c",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/FormField.md": {
+  "sha": "ba639d740961",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/IconButton.md": {
+  "sha": "dce367601365",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/KpiStrip.md": {
+  "sha": "c12eeff4e137",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Menu.md": {
+  "sha": "99a59c5265b4",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/PageHeader.md": {
+  "sha": "ae66d38bdfe5",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Pagination.md": {
+  "sha": "eb49169bb5b8",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/ProfileMenu.md": {
+  "sha": "918b8c680bbd",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/SearchField.md": {
+  "sha": "0c10db2ffbc7",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/SegmentedControl.md": {
+  "sha": "5271abcf353b",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Sidebar.md": {
+  "sha": "517cad8c71be",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Skeleton.md": {
+  "sha": "2e99005611de",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/SortMenu.md": {
+  "sha": "4321cb0c3cbb",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/StatusBadge.md": {
+  "sha": "c871a0adc9ea",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Switch.md": {
+  "sha": "fdb9a1ef2b73",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Tabs.md": {
+  "sha": "a37e523de25a",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Toast.md": {
+  "sha": "2b0e566f05c6",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Tooltip.md": {
+  "sha": "7979f28e9cd2",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/components/Topbar.md": {
+  "sha": "d2c0dbc44dd4",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/api/tokens.md": {
+  "sha": "c91a171b159b",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/AppShell/README.md": {
+  "sha": "bd93d7151732",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/AppShell/preview.html": {
+  "sha": "5bc02ce5f51c",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/AssistantInsight/README.md": {
+  "sha": "ca12b8367bb8",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/AssistantInsight/preview.html": {
+  "sha": "d1b197b3e36d",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Banner/README.md": {
+  "sha": "36995b28c0e9",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Banner/preview.html": {
+  "sha": "4275c426412e",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/BulkActionBar/README.md": {
+  "sha": "89d2fca62ca8",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/BulkActionBar/preview.html": {
+  "sha": "93b1b21f4ff0",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Button/README.md": {
+  "sha": "4482a1617390",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Button/preview.html": {
+  "sha": "9038bdd654ca",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Checkbox/README.md": {
+  "sha": "15ad28a1a0da",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Checkbox/preview.html": {
+  "sha": "8a54016a4e36",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/ContextSwitcher/README.md": {
+  "sha": "953b254faeb5",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/ContextSwitcher/preview.html": {
+  "sha": "184185002de0",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Cover/preview.html": {
+  "sha": "469fb4a0169c",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/DataTable/README.md": {
+  "sha": "d557aba4e814",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/DataTable/preview.html": {
+  "sha": "585fcfa95f3a",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/DescriptionList/README.md": {
+  "sha": "41a596895e3d",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/DescriptionList/preview.html": {
+  "sha": "16ce53f21818",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Dialog/README.md": {
+  "sha": "ade0f31e1456",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Dialog/preview.html": {
+  "sha": "d465d65f7afb",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Drawer/README.md": {
+  "sha": "304d1f63e668",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Drawer/preview.html": {
+  "sha": "7a268da2e193",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/EmptyState/README.md": {
+  "sha": "385f30ca5174",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/EmptyState/preview.html": {
+  "sha": "5d88d3b6d3eb",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/FormField/README.md": {
+  "sha": "44fe71975c83",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/FormField/preview.html": {
+  "sha": "9d815af014c2",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/IconButton/README.md": {
+  "sha": "e95cf5ad07ec",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/IconButton/preview.html": {
+  "sha": "16ebaa705b2c",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/KpiStrip/README.md": {
+  "sha": "7f9484814d9d",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/KpiStrip/preview.html": {
+  "sha": "414152f804b6",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Menu/README.md": {
+  "sha": "5e08f2cbede7",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Menu/preview.html": {
+  "sha": "c65d6a491718",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/PageHeader/README.md": {
+  "sha": "53eab7d1eba5",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/PageHeader/preview.html": {
+  "sha": "a98dadbfbb24",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Pagination/README.md": {
+  "sha": "c9d8726d1577",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Pagination/preview.html": {
+  "sha": "bcb313c1f822",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/ProfileMenu/README.md": {
+  "sha": "801eaf30dca2",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/ProfileMenu/preview.html": {
+  "sha": "3b1a43587c7e",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/SearchField/README.md": {
+  "sha": "84d6e7aca0f1",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/SearchField/preview.html": {
+  "sha": "23ed584b665b",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/SegmentedControl/README.md": {
+  "sha": "4c33040ccfd4",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/SegmentedControl/preview.html": {
+  "sha": "a43fe92c97a9",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Sidebar/README.md": {
+  "sha": "781cfadcb6ce",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Sidebar/preview.html": {
+  "sha": "defe7478359a",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Skeleton/README.md": {
+  "sha": "53fc2d7b7ccc",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Skeleton/preview.html": {
+  "sha": "a0426590a196",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/SortMenu/README.md": {
+  "sha": "4e1deac59939",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/SortMenu/preview.html": {
+  "sha": "31be43b757a7",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/StatusBadge/README.md": {
+  "sha": "906eab75f939",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/StatusBadge/preview.html": {
+  "sha": "f5e5242eaafe",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Switch/README.md": {
+  "sha": "c204a66c961c",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Switch/preview.html": {
+  "sha": "9e02dfcd6333",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Tabs/README.md": {
+  "sha": "8cabd2722735",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Tabs/preview.html": {
+  "sha": "f4a4eb58643c",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Toast/README.md": {
+  "sha": "193db8dfcab8",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Toast/preview.html": {
+  "sha": "6aa4e6700d76",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Tooltip/README.md": {
+  "sha": "1215eb1464a1",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Tooltip/preview.html": {
+  "sha": "f800d8da1048",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Topbar/README.md": {
+  "sha": "dd1ae47e17dd",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/Topbar/preview.html": {
+  "sha": "e69707538564",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/bundle.css": {
+  "sha": "037257faff3f",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/components/index.d.ts": {
+  "sha": "038cb5d5869b",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/manifest.json": {
+  "sha": "1368b80cbe5c",
+  "added": "0.5.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/tokens.css": {
+  "sha": "8b15e23e2e76",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/keel-admin-ui/files/docs/design-system/tokens.json": {
+  "sha": "82345c73d78e",
+  "added": "0.5.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/mutation-testing/files/.github/workflows/mutation.yml": {
+  "sha": "3eea61bd6ed5",
+  "added": "0.8.0",
+  "changed": "0.8.0"
+ },
+ "blueprints/mutation-testing/files/package.json.tpl": {
+  "sha": "f1f5f8acef43",
+  "added": "0.8.0",
+  "changed": "0.8.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/components.json": {
+  "sha": "4c7414849047",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/index.html": {
+  "sha": "bcd27087e220",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/package.json.tpl": {
+  "sha": "5a71f19f11f6",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/app/App.tsx": {
+  "sha": "e6f201709955",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/app/main.tsx": {
+  "sha": "5c4e7f2f4728",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/app/styles.css": {
+  "sha": "319cc761a2cb",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/features/home/HomePage.test.tsx": {
+  "sha": "0df11a58fe8c",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/features/home/HomePage.tsx": {
+  "sha": "f6bfe9444bf1",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/lib/utils.ts": {
+  "sha": "d9024a9496a1",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/brand.css": {
+  "sha": "257498fbff22",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/NOTICE.md": {
+  "sha": "554055a5ce43",
+  "added": "0.6.1",
+  "changed": "0.6.1"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/avatar.tsx": {
+  "sha": "0edaa08191dd",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/badge.tsx": {
+  "sha": "19fda2e8a2f4",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/button.tsx": {
+  "sha": "4e6360b5a5c0",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/checkbox.tsx": {
+  "sha": "95112af9921d",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/dialog.tsx": {
+  "sha": "56abec20621c",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/dropdown-menu.tsx": {
+  "sha": "3066317323d9",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/input.tsx": {
+  "sha": "6709a5c953e4",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/label.tsx": {
+  "sha": "070636aad749",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/popover.tsx": {
+  "sha": "61c3993065f4",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/radio-group.tsx": {
+  "sha": "9f6f114bdb8a",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/select.tsx": {
+  "sha": "b6618bf7683f",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/separator.tsx": {
+  "sha": "0a1f0c6a637d",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/sheet.tsx": {
+  "sha": "8cebdbfce1a4",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/skeleton.tsx": {
+  "sha": "dc512488664f",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/switch.tsx": {
+  "sha": "865b43b351f5",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/table.tsx": {
+  "sha": "8b0746242c26",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/tabs.tsx": {
+  "sha": "5998304802a9",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/textarea.tsx": {
+  "sha": "80879b41a285",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/primitives/tooltip.tsx": {
+  "sha": "7308dae4445a",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/theme.css": {
+  "sha": "c5da0d57096a",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/src/shared/ui/tokens.css": {
+  "sha": "8b15e23e2e76",
+  "added": "0.4.0",
+  "changed": "0.6.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/tsconfig.json": {
+  "sha": "2c575cc8070f",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/apps/web/vite.config.ts": {
+  "sha": "862f75017293",
+  "added": "0.4.0",
+  "changed": "0.8.0"
+ },
+ "blueprints/web-vite-shadcn/files/docs/features/home.md": {
+  "sha": "04aaf5d4c68a",
+  "added": "0.4.0",
+  "changed": "0.5.0"
+ },
+ "blueprints/web-vite-shadcn/files/package.json.tpl": {
+  "sha": "867aaa9e889d",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ },
+ "blueprints/web-vite-shadcn/files/pnpm-workspace.yaml": {
+  "sha": "253208fa7c1b",
+  "added": "0.4.0",
+  "changed": "0.4.0"
+ }
+}

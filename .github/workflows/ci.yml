@@ -58,6 +58,29 @@ jobs:
       - name: Prepare and measure a task without an agent
         run: node bench/scripts/run.mjs --setup keel --task cart-bug --check --agent node
 
+  upgrade:
+    name: Upgrade from ${{ matrix.from }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        from: ["0.6.0", "latest"]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install pinned OpenAPI comparison tool
+        run: bash templates/framework/tooling/install-oasdiff.sh
+      - name: Upgrade a product by following only the printed steps
+        run: bash .github/scripts/smoke-upgrade.sh ${{ matrix.from }}
+
   consumer-smoke:
     name: Fresh consumer smoke
     runs-on: ubuntu-latest

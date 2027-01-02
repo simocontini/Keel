@@ -9,7 +9,8 @@
  *                 [--assistant yes|no] [--locale it-tu|it-lei|en] [--source <path>] [--owner <@user|@org/team>] [--review solo|team] [--tools a,b] [--force] [--dry-run]
  *                              start a product: install the framework and record choices in .framework/project.json
  *   keel add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
- *   keel sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
+ *   keel sync [--dry-run] [--from <version>]   rewrite managed files from the installed framework version and, after an
+ *                              upgrade, list what to do by hand; --from lists it again from that version
  *   keel workflow [ready [--base <ref>]]   print the policy or run local verification on a clean commit
  *   keel status [--remote]      show installed version, tools and drift; --remote also reads the rules on GitHub
  *   keel protect [--yes]        show the GitHub rules main needs for workflow.review; --yes applies them
@@ -29,7 +30,7 @@ import { createFromStarter, NEXT_STEPS, STARTER_REPO } from "../installer/create
 import { inspectLayout } from "../installer/layout.mjs";
 import { ownerNotice } from "../installer/owners.mjs";
 import { pendingDesignNotice, PROJECT_FILE, readProjectSettings } from "../installer/project.mjs";
-import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
+import { FRAMEWORK_VERSION, install, listBlueprints, listUpgradeSteps, readLock, verify } from "../installer/index.mjs";
 
 /**
  * Parses CLI flags of the form --name value and --flag.
@@ -156,7 +157,7 @@ function runBootstrap(cwd, flags) {
 }
 
 /**
- * Runs `sync` with the settings recorded in the lock file.
+ * Runs `sync` with the settings recorded in the lock file and lists the steps of an upgrade.
  * @param {string} cwd project root
  * @param {Record<string, string | boolean>} flags parsed flags
  * @returns {number}
@@ -167,7 +168,9 @@ function runSync(cwd, flags) {
     console.error("Framework not installed here: run 'keel init' first.");
     return 2;
   }
+  const steps = listUpgradeSteps(cwd, lock, stringFlag(flags, "from"));
   printLog(install(cwd, { ...lock, applyBlueprints: [], dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  for (const line of steps) console.log(line);
   return 0;
 }
 
