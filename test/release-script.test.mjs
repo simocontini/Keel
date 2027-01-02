@@ -207,10 +207,12 @@ describe("release starter", () => {
     updateStarter({ ...options, run: dry.run, yes: false });
     for (const expected of ["keel sync", "run typecheck", "run lint", "run test", "keel-check all"]) assert.ok(dry.calls.some((call) => call.includes(expected)), expected);
     assert.deepEqual(outward(dry.calls), []);
-    const real = cloning();
+    const real = cloning([/^pnpm exec keel sync$/, "updated a.md\n\nFrom 1.0.0 to 2.0.0. To do by hand, in this order:\n\nA step.\n"]);
     assert.equal(updateStarter({ ...options, run: real.run, yes: true }).url, "https://github.com/x/pull/1");
     assert.equal(outward(real.calls).length, 2);
     assert.match(outward(real.calls)[1], /draft=true/);
+    assert.match(outward(real.calls)[1], /From 1\.0\.0 to 2\.0\.0[\s\S]*A step\./);
+    assert.doesNotMatch(outward(real.calls)[1], /updated a\.md/);
   });
 
   it("does not push a starter that fails its checks", () => {
