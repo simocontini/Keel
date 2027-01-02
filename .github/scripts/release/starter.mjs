@@ -65,16 +65,21 @@ export function starterChanges(root, { version, date, tools }) {
 /**
  * Writes the description of the pull request.
  * @param {string} version release version
+ * @param {string} steps what `keel sync` leaves to do by hand
  * @returns {string}
  */
-function pullRequestBody(version) {
+function pullRequestBody(version, steps) {
   return `## What and why
 Moves the starter to [Keel v${version}](https://github.com/${KEEL_REPO}/releases/tag/v${version}), so new products install that release.
 
 ## Please check
 - The approval entries in \`${APPROVALS}\`: merging this pull request confirms them.
-- The files the starter owns (CI workflow, ESLint and TypeScript configuration), which \`keel sync\` does not update. Compare them with the upgrade steps in the release notes.
-
+- The steps printed by \`keel sync\`, which the script does not follow: migrations and files with a newer template.
+${steps ? `
+\`\`\`
+${steps}
+\`\`\`
+` : ""}
 ## Evidence
 Prepared with \`.github/scripts/release.mjs starter\`. Install, typecheck, lint, test and \`keel-check all\` passed in a clean clone.
 
@@ -87,15 +92,17 @@ After the merge run \`node .github/scripts/release.mjs verify\` in the Keel repo
  * @param {import("./run.mjs").Runner} run command runner
  * @param {string} cwd clone
  * @param {Target} target release, date and tool ranges
+ * @returns {string} what `keel sync` leaves to do by hand
  */
 function prepareClone(run, cwd, target) {
   applyChanges(cwd, starterChanges(cwd, target));
   must(run, "pnpm", ["install", "--no-frozen-lockfile"], { cwd });
-  must(run, "pnpm", ["exec", "keel", "sync"], { cwd });
+  const steps = must(run, "pnpm", ["exec", "keel", "sync"], { cwd }).split(/^(?=From \d)/mu)[1] ?? "";
   must(run, "git", ["add", "--all"], { cwd });
   must(run, "git", ["commit", "--quiet", "-m", `chore(deps): pin Keel and the Claude marketplace to v${target.version}`], { cwd });
   // The gate that requires a bootstrapped product does not apply to the template itself (DOC-12).
   for (const args of CHECKS) must(run, "pnpm", args, { cwd, env: { FRAMEWORK_TEMPLATE_REPOSITORY: "true" } });
+  return steps;
 }
 
 /**
@@ -103,13 +110,14 @@ function prepareClone(run, cwd, target) {
  * @param {import("./run.mjs").Runner} run command runner
  * @param {string} branch pushed branch
  * @param {string} version release version
+ * @param {string} [steps] what `keel sync` leaves to do by hand
  * @returns {string} pull request URL
  */
-function ensurePullRequest(run, branch, version) {
+function ensurePullRequest(run, branch, version, steps = "") {
   const owner = STARTER_REPO.split("/")[0];
   const existing = must(run, "gh", ["api", `repos/${STARTER_REPO}/pulls?state=open&head=${owner}:${branch}`, "--jq", ".[0].html_url // empty"]);
   if (existing) return existing;
-  const fields = [["-f", `title=chore(deps): pin Keel and the Claude marketplace to v${version}`], ["-f", `head=${branch}`], ["-f", "base=main"], ["-F", "draft=true"], ["-f", `body=${pullRequestBody(version)}`]];
+  const fields = [["-f", `title=chore(deps): pin Keel and the Claude marketplace to v${version}`], ["-f", `head=${branch}`], ["-f", "base=main"], ["-F", "draft=true"], ["-f", `body=${pullRequestBody(version, steps)}`]];
   return must(run, "gh", ["api", `repos/${STARTER_REPO}/pulls`, "-X", "POST", "--jq", ".html_url", ...fields.flat()]);
 }
 
@@ -129,11 +137,11 @@ export function updateStarter({ run, yes, repository = `https://github.com/${STA
   try {
     must(run, "git", ["clone", "--quiet", repository, dir]);
     must(run, "git", ["switch", "--quiet", "--create", branch], { cwd: dir });
-    prepareClone(run, dir, target);
+    const steps = prepareClone(run, dir, target);
     const summary = must(run, "git", ["diff", "--stat", "origin/main", "HEAD"], { cwd: dir });
-    if (!yes) return { message: `${summary}\nThe starter passes its checks on v${version}. Repeat with --yes to push ${branch} and open a draft pull request.` };
+    if (!yes) return { message: `${summary}\n\n${steps}\nThe starter passes its checks on v${version}. Repeat with --yes to push ${branch} and open a draft pull request.` };
     must(run, "git", ["push", "--quiet", "origin", branch], { cwd: dir });
-    return describePullRequest(ensurePullRequest(run, branch, version));
+    return describePullRequest(ensurePullRequest(run, branch, version, steps));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

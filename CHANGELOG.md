@@ -5,6 +5,14 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- After an upgrade `keel sync` lists what is left to do by hand: the approval of the new version, the migration steps of every release in between, your files that have a newer template and the plugin commands. `keel sync --dry-run --from <version>` shows the list again (ADR-0024).
+- [What stays stable](docs/stability.en.md) lists the commands, checks, settings and files you can rely on, and what a release may change.
+
+### Fixed
+- `keel status` and `keel-check adapters` no longer fail for a project-owned file added to Keel after the project was created. `keel sync` names it instead.
+- The upgrade guide gives a command that works in a workspace (`pnpm add -Dw`).
+
 ## [0.9.0] - 2027-01-01
 
 ### Added
@@ -12,7 +20,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - Every skill description says when not to use it and which skill to use instead.
 
 ### Changed
-- The skills of the full path state each rule once and keep rare cases in `references/`, read only when needed. A complete feature now loads about 4,800 words instead of 7,100 (ADR-0023). Migration: `keel sync` updates the skills. `AGENTS.md` belongs to the project: to shorten it too, copy the section "Change requests in an initialized project" from `node_modules/@keel/ai-framework/templates/AGENTS.md`.
+- The skills of the full path state each rule once and keep rare cases in `references/`, read only when needed. A complete feature now loads about 4,800 words instead of 7,100 (ADR-0023). Migration (optional): `AGENTS.md` belongs to the project: to shorten it and send small changes to the short path, copy the section "Change requests in an initialized project" from `node_modules/@keel/ai-framework/templates/AGENTS.md`.
 - Agents make a change to visible text or comments without asking first when the request says exactly what to change, except in `assisted` mode. They ask a missing question together with a proposal, settle small details without stopping and record them in the spec.
 - `Docs-Impact`, `Spec-Impact` and `Tests-Waiver` end with 1.0 instead of 0.9. Test reports become mandatory with 1.0 instead of 0.9.
 
@@ -20,9 +28,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 ## [0.8.0] - 2027-01-01
 
 ### Added
-- `keel mutation` alters the calculations a branch changed and reports each alteration that no test notices. It is optional and never blocks. Migration: run `keel add mutation-testing` to get the workflow and the dependencies (ADR-0021).
-- `keel-check evidence` proves each plan with the JSON report of its tests (Vitest, Jest or Playwright). It blocks a named test that failed, was skipped or did not run, and shows criterion, expected value and assertions side by side in the summary of the CI run. With `tests.requireResults` the hand-written `pass` rows are no longer needed (ADR-0020). Migration: nothing changes until a project writes reports, apart from a warning. To adopt them follow "Results of the tests" in the getting started guide. Keel 0.9 will require them.
-- Register of exceptions, `.framework/exceptions.json`, for DOC-1, DOC-3 and TST-12. Each entry names files, reason, approver and an expiry within 90 days. `keel-check exceptions` rejects incomplete or expired entries, and the other checks warn about each one a pull request uses (ADR-0019). Migration: upgrade first, then record exceptions in a later pull request, because the protected gates of the previous version do not know the register.
+- `keel mutation` alters the calculations a branch changed and reports each alteration that no test notices. It is optional and never blocks. Migration (optional): run `keel add mutation-testing` to get the workflow and the dependencies (ADR-0021).
+- `keel-check evidence` proves each plan with the JSON report of its tests (Vitest, Jest or Playwright). It blocks a named test that failed, was skipped or did not run, and shows criterion, expected value and assertions side by side in the summary of the CI run. With `tests.requireResults` the hand-written `pass` rows are no longer needed (ADR-0020). Migration (optional): nothing changes until a project writes reports, apart from a warning. To adopt them follow "Results of the tests" in the getting started guide. Keel 1.0 will require them.
+- Register of exceptions, `.framework/exceptions.json`, for DOC-1, DOC-3 and TST-12. Each entry names files, reason, approver and an expiry within 90 days. `keel-check exceptions` rejects incomplete or expired entries, and the other checks warn about each one a pull request uses (ADR-0019). Migration (optional): upgrade first, then record exceptions in a later pull request, because the protected gates of the previous version do not know the register.
 
 ### Security
 - `keel-check secrets` shows the reviewer each new line marked with `keel-allow-secret`.
@@ -31,12 +39,12 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - `keel new` installs the dependencies on Windows too, where pnpm is a batch file.
 
 ### Deprecated
-- `Docs-Impact`, `Spec-Impact` and `Tests-Waiver` work during 0.8 with a warning and end with 0.9. Anyone could write them, they covered the whole pull request and left no expiry.
+- `Docs-Impact`, `Spec-Impact` and `Tests-Waiver` work during 0.8 with a warning and end with 1.0 (first announced for 0.9). Anyone could write them, they covered the whole pull request and left no expiry.
 
 ## [0.7.0] - 2027-01-01
 
 ### Added
-- Review mode `workflow.review`: with `solo` (default) the developer reads and merges the pull request, with `team` another person approves it. `keel bootstrap --review` records the answer. `keel protect` shows the GitHub rules `main` needs and applies them with `--yes`; `keel status --remote` verifies them (ADR-0017). Migration: add `"review": "team"` to `workflow` if you work in a team, merge the upgrade, then run `keel protect`.
+- Review mode `workflow.review`: with `solo` (default) the developer reads and merges the pull request, with `team` another person approves it. `keel bootstrap --review` records the answer. `keel protect` shows the GitHub rules `main` needs and applies them with `--yes`; `keel status --remote` verifies them (ADR-0017). Migration (optional): add `"review": "team"` to `workflow` if you work in a team, merge the upgrade, then run `keel protect`.
 - The `specs` check shows the plan revision and warns about revisions added after the first code commit. The pull request template starts with four points to check before merging.
 - Agent benchmark in `bench/`: one command runs a real agent on the same task without a framework, with the Replit Agent Skills or with Keel, within a spending limit, and measures the result with hidden tests. It is not part of the installed package.
 - ESLint rule `keel/test-assertions` (TST-15): a test fails the lint when it has no assertion, when an `expect` has no matcher, or when an assertion compares only constants, such as `expect(true).toBe(true)`. It covers Vitest, Jest, Playwright and `node:test`, table tests included. Migration: after the upgrade run the lint. Add an assertion to each test it reports, or rename an imported helper such as `checkRow` to `expectRow`.
@@ -51,8 +59,8 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - `keel-check eslint-disables` rejects an `eslint.config` file below the root. ESLint 10 uses the configuration closest to each file, so an empty one in a feature folder would switch the preset off there. Migration: move the settings of a nested configuration to the root file, under `files`. To keep one, list its path in `lint.nestedConfigs` in `.framework/config.json`; like every gate setting, it applies after its own merge (ADR-0015).
 
 ### Changed
-- `keel-guard` also covers the shell: it denies `gh pr ready` and writes to `.env` or key files, and asks before changes to gate files and recursive deletes outside generated or temporary folders. Edits to `tsconfig`, Vite, Vitest and Playwright configurations, `.npmrc` and pnpm settings now ask too. It is an aid, not a barrier. Migration: update the plugin.
-- ESLint 10 is the version Keel installs and tests with, because ESLint 9 is no longer maintained. Projects on ESLint 9.30 or later still work during 0.7. Migration: run `pnpm add -D eslint@^10.17.0`, update its approval entry, check that any other ESLint plugin supports version 10, then run the lint.
+- `keel-guard` also covers the shell: it denies `gh pr ready` and writes to `.env` or key files, and asks before changes to gate files and recursive deletes outside generated or temporary folders. Edits to `tsconfig`, Vite, Vitest and Playwright configurations, `.npmrc` and pnpm settings now ask too. It is an aid, not a barrier. Migration: none beyond the update of the plugin.
+- ESLint 10 is the version Keel installs and tests with, because ESLint 9 is no longer maintained. Projects on ESLint 9.30 or later still work during 0.7. Migration: run `pnpm add -Dw eslint@^10.17.0` (without `w` when the project has no `pnpm-workspace.yaml`), update its approval entry, check that any other ESLint plugin supports version 10, then run the lint.
 - `keel/cognitive-complexity` (CPX-1) and `keel/no-identical-functions` (CPX-8) replace the two rules of `eslint-plugin-sonarjs`, which is no longer a dependency. The licence file shipped with that plugin excludes uses that Keel needs, such as passing lint results to an AI agent. The complexity standard now defines how the score is counted. Migration: in `eslint.config.mjs` rename exceptions from `sonarjs/…` to `keel/…`. A function close to the limit can score a point more or less than before.
 - GIT-1 no longer requires a formal approval from a developer who works alone, because GitHub does not allow one on your own pull request.
 

@@ -151,20 +151,22 @@ Errori di lint sul codice esistente: **non** disattivare le regole. Correggerli 
 aggiungere un'eccezione per percorso in `eslint.config.mjs`, motivata da un ADR con data di scadenza.
 
 ## 5. Aggiornare
+Su un branch:
 ```
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y.Z"
-pnpm exec keel sync        # riscrive i file gestiti; quelli del progetto restano intatti
-pnpm exec keel status
+pnpm add -Dw "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y.Z"
+pnpm exec keel sync
 ```
-Poi, in un terminale (non nel prompt di Claude Code), aggiorna i plugin al tag fissato:
-`claude plugin marketplace update keel`, poi `claude plugin update keel@keel` e
-`claude plugin update keel-guard@keel` (prima di Claude Code 2.1.281 aggiungi `--scope` con l'ambito in cui l'hai installato: `user`, `project` o `local`). Riavvia Claude Code, oppure esegui `/reload-plugins`.
-Leggi il `CHANGELOG.md` del framework prima di aggiornare. Il pacchetto installato
-fornisce le nuove versioni del preset ESLint e dei controlli. `keel sync` aggiorna
-regole, skill e adattatori gestiti. Riporta la specifica del framework ora presente in `package.json`
-(pnpm può abbreviarla in `github:simocontini/Keel#vX.Y.Z`) in
-`.framework/approved-dependencies.json`, altrimenti il controllo `dependencies` fallisce (DEP-1).
-Rivedi il diff e salvalo in un commit.
+Togli la `w` se il progetto non ha `pnpm-workspace.yaml`.
+
+`keel sync` riscrive i file gestiti (regole, skill, adattatori) e non tocca i tuoi. Poi elenca, per ogni rilascio che salti, che cosa resta da fare a mano:
+- l'approvazione della nuova versione in `.framework/approved-dependencies.json` (DEP-1);
+- i passi di migrazione, con quelli facoltativi in fondo;
+- i tuoi file che hanno un modello più recente, come `AGENTS.md`;
+- i comandi per i plugin di Claude Code (prima di Claude Code 2.1.281 aggiungi `--scope` con l'ambito in cui li hai installati: `user`, `project` o `local`).
+
+Segui l'elenco dall'alto oppure dallo al tuo agente. I passi di migrazione sono in inglese, come il changelog. Per rileggerlo esegui `pnpm exec keel sync --dry-run --from <versione precedente>`. Chiudi con `pnpm exec keel status` e i controlli, poi apri la pull request.
+
+I nomi su cui puoi contare da un rilascio all'altro sono in [Che cosa resta stabile](stability.it.md).
 
 Per una correzione di sicurezza in un blueprint già copiato, installa la nuova
 versione in un progetto temporaneo con lo stesso blueprint. Confronta i file

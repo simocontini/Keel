@@ -17,7 +17,7 @@ const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), "keel-release-"));
 /** Copies the files a release touches, so the real texts are tested without changing them. */
 function checkout() {
   const dir = temporary();
-  const files = ["package.json", ".claude-plugin", "plugins/keel/.claude-plugin", "plugins/keel-guard/.claude-plugin", "README.md", "README.it.md", "CHANGELOG.md", "docs/getting-started.en.md", "docs/getting-started.it.md", "docs/releases", "templates/package.json.tpl"];
+  const files = ["package.json", ".claude-plugin", "plugins/keel/.claude-plugin", "plugins/keel-guard/.claude-plugin", "README.md", "README.it.md", "CHANGELOG.md", "docs/getting-started.en.md", "docs/getting-started.it.md", "docs/releases", "templates/package.json.tpl", "installer/template-history.json"];
   for (const file of files) fs.cpSync(path.join(ROOT, file), path.join(dir, file), { recursive: true });
   const changelog = path.join(dir, "CHANGELOG.md");
   fs.writeFileSync(changelog, fs.readFileSync(changelog, "utf8").replace(/^## \[Unreleased\]\n/mu, "## [Unreleased]\n\n### Fixed\n- Something.\n"));
@@ -207,10 +207,12 @@ describe("release starter", () => {
     updateStarter({ ...options, run: dry.run, yes: false });
     for (const expected of ["keel sync", "run typecheck", "run lint", "run test", "keel-check all"]) assert.ok(dry.calls.some((call) => call.includes(expected)), expected);
     assert.deepEqual(outward(dry.calls), []);
-    const real = cloning();
+    const real = cloning([/^pnpm exec keel sync$/, "updated a.md\n\nFrom 1.0.0 to 2.0.0. To do by hand, in this order:\n\nA step.\n"]);
     assert.equal(updateStarter({ ...options, run: real.run, yes: true }).url, "https://github.com/x/pull/1");
     assert.equal(outward(real.calls).length, 2);
     assert.match(outward(real.calls)[1], /draft=true/);
+    assert.match(outward(real.calls)[1], /From 1\.0\.0 to 2\.0\.0[\s\S]*A step\./);
+    assert.doesNotMatch(outward(real.calls)[1], /updated a\.md/);
   });
 
   it("does not push a starter that fails its checks", () => {

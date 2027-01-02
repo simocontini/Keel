@@ -175,11 +175,15 @@ function entryError(entry, current) {
 /**
  * Verifies that the project matches the plan (no drift, nothing missing).
  * @param {object[]} plan entries from buildPlan
- * @param {{ projectRoot: string, lockedPaths: string[] }} options
+ * @param {{ projectRoot: string, lockedPaths: string[], notCreated?: string[] }} options `notCreated` lists templates newer than the project
  * @returns {string[]} errors
  */
-export function verifyPlan(plan, { projectRoot, lockedPaths }) {
-  const errors = plan.map((entry) => entryError(entry, readText(path.join(projectRoot, entry.path)))).filter((error) => error !== null);
+export function verifyPlan(plan, { projectRoot, lockedPaths, notCreated = [] }) {
+  const isDeclined = (entry, current) => current === null && entry.kind === "owned" && notCreated.includes(entry.path);
+  const errors = plan.map((entry) => {
+    const current = readText(path.join(projectRoot, entry.path));
+    return isDeclined(entry, current) ? null : entryError(entry, current);
+  }).filter((error) => error !== null);
   const expected = new Set(plan.filter((entry) => ["managed", "adapter"].includes(entry.kind)).map((entry) => entry.path));
   const stale = lockedPaths.filter((file) => !expected.has(file)).map((file) => `${file} is no longer part of the framework: remove it`);
   return [...errors, ...stale];

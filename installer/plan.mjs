@@ -3,7 +3,8 @@
  *
  * Kinds:
  *   managed  — owned by the framework, rewritten by `keel sync`, hash-checked by `keel-check adapters`
- *   owned    — created once from a template, then owned by the project (never overwritten without --force)
+ *   owned    — created once from a template, then owned by the project (never overwritten without --force);
+ *              `source` names the template, so that an upgrade can say when it changed
  *   json     — JSON keys merged into an existing file (e.g. .claude/settings.json)
  *   adapter  — instruction pointer, replaced only when the previous installed content is intact
  */
@@ -94,7 +95,7 @@ function protectedGatesEntries(frameworkRoot, gates) {
 /**
  * Files created once from templates (owned by the project afterwards).
  * @param {{ frameworkRoot: string, gates: boolean, values: Record<string, string> }} context
- * @returns {{ kind: "owned", path: string, content: string }[]}
+ * @returns {{ kind: "owned", path: string, source: string, content: string }[]}
  */
 function ownedEntries({ frameworkRoot, gates, values }) {
   const template = (file) => render(fs.readFileSync(path.join(frameworkRoot, "templates", file), "utf8"), values);
@@ -117,7 +118,7 @@ function ownedEntries({ frameworkRoot, gates, values }) {
       [".github/CODEOWNERS", "github/CODEOWNERS"],
     );
   }
-  return entries.map(([target, source]) => ({ kind: "owned", path: target, content: template(source), mergeManifest: target === "package.json" }));
+  return entries.map(([target, source]) => ({ kind: "owned", path: target, source: `templates/${source}`, content: template(source), mergeManifest: target === "package.json" }));
 }
 
 /**
@@ -140,6 +141,7 @@ function blueprintEntries(frameworkRoot, blueprints, values) {
       return {
         kind: "owned",
         path: target,
+        source: `blueprints/${name}/files/${file}`,
         content: render(fs.readFileSync(path.join(root, file), "utf8"), values),
         blueprint: name,
         mergeManifest: path.posix.basename(target) === "package.json",

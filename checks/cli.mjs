@@ -41,6 +41,9 @@ const CHECKS = {
   tests: checkTests,
 };
 
+/** Names a person can pass to `keel-check`. They are a stable interface (docs/stability.en.md). */
+export const CHECK_NAMES = [...Object.keys(CHECKS), "all", "guard"];
+
 /** Checks that neither run project code nor need its test results, safe on an untrusted branch. */
 const GUARD = ["ci-policy", "dependencies", "docs", "eslint-disables", "exceptions", "gate-changes", "project", "rule-ids", "secrets", "specs"];
 

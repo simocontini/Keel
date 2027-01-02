@@ -10,7 +10,7 @@ Per chi mantiene Keel. Una release è uno script in quattro passi, eseguito con 
    node .github/scripts/release.mjs prepare 0.7.0 --yes
    ```
 
-   Scrive la versione nei manifest, nei plugin, nei comandi di installazione e nel changelog, e crea la traccia delle note di rilascio. Sostituisci ogni `TODO`, aggiungi la versione alla roadmap dei due README, poi apri la pull request.
+   Scrive la versione nei manifest, nei plugin, nei comandi di installazione e nel changelog, e crea la traccia delle note di rilascio. Registra anche quali modelli sono cambiati dall'ultimo rilascio. Ogni voce del changelog che chiede qualcosa a chi usa Keel finisce con `Migration: …` oppure `Migration (optional): …`: `keel sync` mostra quel testo. Sostituisci ogni `TODO`, aggiungi la versione alla roadmap dei due README, poi apri la pull request.
 
 2. **Pubblica.** Unisci la pull request, aspetta la CI di `main`, poi:
 

@@ -4,6 +4,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { listFiles, sha256 } from "../../../installer/files.mjs";
+import { TEMPLATE_HISTORY } from "../../../installer/upgrade.mjs";
 
 const MANIFESTS = ["package.json", ".claude-plugin/marketplace.json", "plugins/keel/.claude-plugin/plugin.json", "plugins/keel-guard/.claude-plugin/plugin.json"];
 const GUIDES = ["README.md", "README.it.md", "docs/getting-started.en.md", "docs/getting-started.it.md"];
@@ -88,6 +90,31 @@ function notesOutline(language, version) {
 }
 
 /**
+ * Lists the files a product receives once and then owns.
+ * @param {string} root repository root
+ * @returns {string[]} paths from the root
+ */
+function templateSources(root) {
+  return ["templates", "blueprints"].flatMap((folder) => listFiles(path.join(root, folder)).map((file) => `${folder}/${file}`))
+    .filter((file) => file.startsWith("templates/") || file.split("/")[2] === "files");
+}
+
+/**
+ * Records in which release each template was added and last changed.
+ * @param {string} root repository root
+ * @param {string} version release that contains the templates
+ * @param {import("../../../installer/upgrade.mjs").TemplateHistory} previous history up to the release before
+ * @returns {import("../../../installer/upgrade.mjs").TemplateHistory}
+ */
+export function updateTemplateHistory(root, version, previous) {
+  return Object.fromEntries(templateSources(root).map((file) => {
+    const sha = sha256(read(root, file).replaceAll("\r\n", "\n")).slice(0, 12);
+    const known = previous[file];
+    return [file, known?.sha === sha ? known : { sha, added: known?.added ?? version, changed: version }];
+  }));
+}
+
+/**
  * Plans the files of a release without writing them.
  * @param {string} root repository root
  * @param {string} version new version
@@ -104,6 +131,7 @@ export function planPrepare(root, version, date) {
     ...MANIFESTS.map((file) => ({ file, content: read(root, file).replaceAll(`"version": "${current}"`, `"version": "${version}"`) })),
     ...GUIDES.map((file) => ({ file, content: updateGuide(read(root, file), release) })),
     { file: "CHANGELOG.md", content: changelog.replace("## [Unreleased]\n", `## [Unreleased]\n\n## [${version}] - ${date}\n`) },
+    { file: TEMPLATE_HISTORY, content: `${JSON.stringify(updateTemplateHistory(root, version, JSON.parse(read(root, TEMPLATE_HISTORY))), null, 1)}\n` },
   ];
   const missing = notesFiles(version).filter(({ file }) => !fs.existsSync(path.join(root, file)));
   return [...changes, ...missing.map(({ language, file }) => ({ file, content: notesOutline(language, version) }))];
