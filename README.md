@@ -12,7 +12,7 @@ runtime and builds its own starter. Use optional blueprints for development tool
 
 ## Start here
 
-> Current release: **v0.9.0**. [Release notes](docs/releases/v0.9.0.en.md)
+> Current release: **v0.10.0**. [Release notes](docs/releases/v0.10.0.en.md)
 
 **With Claude Code** (recommended if this is your first time):
 
@@ -72,11 +72,11 @@ The default [TypeScript profile layout](standards/profiles/ts-fullstack/structur
 ## Quick start
 
 The framework repository is public: install it over HTTPS from a release tag, with no SSH key
-or deploy key. To try an unreleased revision, replace `v0.9.0` in the command with the full
+or deploy key. To try an unreleased revision, replace `v0.10.0` in the command with the full
 commit SHA. See the [installation guide](docs/getting-started.en.md).
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.9.0" "eslint@^10.17.0" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.10.0" "eslint@^10.17.0" "typescript@~5.9.3"
 pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
@@ -99,7 +99,8 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.7** — checks a pull request cannot switch off, review alone or in a team with `keel protect`, rules against empty tests, ESLint 10. [Release notes](docs/releases/v0.7.0.en.md)
 - **v0.8** — results read from the tests, a register of exceptions with an end date, optional mutation testing of changed calculations. [Release notes](docs/releases/v0.8.0.en.md)
 - **v0.9** — a short path for small changes, fewer interruptions and shorter agent instructions. [Release notes](docs/releases/v0.9.0.en.md)
-- **Next** — MCP server, Replit template and a changelog-driven `keel sync` report.
+- **v0.10** — guided upgrades with `keel sync`, diagnosis in `keel status` and a list of stable names. [Release notes](docs/releases/v0.10.0.en.md)
+- **Next** — MCP server and Replit template.
 
 For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md). To check a coding agent on a new product, use the [MVP rehearsal](docs/mvp-rehearsal.en.md).
 

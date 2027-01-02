@@ -855,9 +855,9 @@
   "changed": "0.4.0"
  },
  "blueprints/web-vite-shadcn/files/apps/web/package.json.tpl": {
-  "sha": "5a71f19f11f6",
+  "sha": "c90dcb3d1774",
   "added": "0.4.0",
-  "changed": "0.4.0"
+  "changed": "0.10.0"
  },
  "blueprints/web-vite-shadcn/files/apps/web/src/app/App.tsx": {
   "sha": "e6f201709955",

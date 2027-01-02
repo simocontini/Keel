@@ -5,6 +5,8 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-02
+
 ### Added
 - After an upgrade `keel sync` lists what is left to do by hand: the approval of the new version, the migration steps of every release in between, your files that have a newer template and the plugin commands. `keel sync --dry-run --from <version>` shows the list again (ADR-0024).
 - [What stays stable](docs/stability.en.md) lists the commands, checks, settings and files you can rely on, and what a release may change.

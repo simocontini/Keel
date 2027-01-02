@@ -1,6 +1,6 @@
 # 0024 — The upgrade says what is left to do
 
-**Status** Proposed · 2027-01-02
+**Status** Accepted · 2027-01-02 · **Deciders:** @simocontini
 
 ## Context
 `keel sync` rewrites managed files and stays silent about the rest: migration steps, files the project owns whose template changed, the approval of the new version. People had to find them in the changelog. A trial upgrade of a product created with 0.6.0 showed three failures: the documented install command stops in a workspace, nothing names the changed templates, and `keel status` asks for a file that 0.6.1 added and `keel sync` does not create.
