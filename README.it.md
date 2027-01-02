@@ -12,7 +12,7 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 
 ## Inizia qui
 
-> Versione attuale: **v0.9.0**. [Note di rilascio](docs/releases/v0.9.0.it.md)
+> Versione attuale: **v0.10.0**. [Note di rilascio](docs/releases/v0.10.0.it.md)
 
 **Con Claude Code** (consigliato se è la prima volta):
 
@@ -74,11 +74,11 @@ La [struttura TypeScript](standards/profiles/ts-fullstack/structure.md) contiene
 ## Avvio rapido
 
 Il repository del framework è pubblico: installalo via HTTPS da un tag di rilascio, senza
-chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.9.0`
+chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.10.0`
 nel comando con lo SHA completo del commit. Vedi la [guida all'installazione](docs/getting-started.it.md).
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.9.0" "eslint@^10.17.0" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.10.0" "eslint@^10.17.0" "typescript@~5.9.3"
 pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
@@ -101,7 +101,8 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.7** — controlli che una pull request non può spegnere, revisione da soli o in team con `keel protect`, regole contro i test vuoti, ESLint 10. [Note di rilascio](docs/releases/v0.7.0.it.md)
 - **v0.8** — risultati letti dai test, registro delle eccezioni con scadenza, mutation testing facoltativo sui calcoli modificati. [Note di rilascio](docs/releases/v0.8.0.it.md)
 - **v0.9** — percorso breve per le modifiche piccole, meno interruzioni e istruzioni più corte per gli agenti. [Note di rilascio](docs/releases/v0.9.0.it.md)
-- **Prossimi passi** — server MCP, template Replit e report di `keel sync` guidato dal changelog.
+- **v0.10** — aggiornamenti guidati con `keel sync`, diagnosi in `keel status` ed elenco dei nomi stabili. [Note di rilascio](docs/releases/v0.10.0.it.md)
+- **Prossimi passi** — server MCP e template Replit.
 
 Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).
 
